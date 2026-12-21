@@ -1,5 +1,7 @@
 # PiKVM Console UI
 
+[![Latest release](https://img.shields.io/github/v/release/kdw623/pikvm-console-ui)](https://github.com/kdw623/pikvm-console-ui/releases/latest) [![Downloads](https://img.shields.io/github/downloads/kdw623/pikvm-console-ui/total)](https://github.com/kdw623/pikvm-console-ui/releases)
+
 A redesigned web interface for [PiKVM](https://pikvm.org), with a cleaner console, a real phone layout, a terminal tab and uploadable themes. It installs **next to** the stock interface and changes nothing stock, so the classic UI is always one click away and one command removes it.
 
 > **Unofficial.** This is a community project by Kristopher Warnock. It's not made or supported by the PiKVM team, so please don't send them bug reports about it. Open an issue here instead.
@@ -38,9 +40,9 @@ More: [Compact layout theme](docs/screenshots/console-compact.png) · [device ho
 On the PiKVM, as root (SSH in, or use the web terminal and run `su -`):
 
 ```sh
-cd /tmp && rm -rf pikvm-console-ui-stable
-curl -fsSL https://github.com/kdw623/pikvm-console-ui/archive/refs/heads/stable.tar.gz | tar xz
-pikvm-console-ui-stable/install.sh
+cd /tmp && rm -rf pikvm-console-ui
+curl -fsSL https://github.com/kdw623/pikvm-console-ui/releases/latest/download/pikvm-console-ui.tar.gz | tar xz
+pikvm-console-ui/install.sh
 ```
 
 Then open `https://<your-pikvm>/ui/`.
@@ -50,7 +52,7 @@ Then open `https://<your-pikvm>/ui/`.
 The installer adds a `pikvm-console-ui` command, so after the first install you never need the long command again:
 
 ```sh
-pikvm-console-ui update      # get the latest stable version and install it
+pikvm-console-ui update      # get the latest release and install it
 pikvm-console-ui version     # what's installed, and what's the latest
 ```
 
@@ -159,8 +161,9 @@ python3 tests/check_themes.py          # every file in themes/
 
 ## Branches and releases
 
-- `stable` is what everyone installs and what `pikvm-console-ui update` downloads. It only moves forward to tested versions.
 - `main` is where work happens. When a version is ready, `stable` is moved up to it.
+- Every push to `stable` runs the tests and publishes a [release](https://github.com/kdw623/pikvm-console-ui/releases) named after `VERSION`, with `pikvm-console-ui.tar.gz` attached (just what the installer needs). The install command and `pikvm-console-ui update` download that file, so the downloads badge above counts installs and updates. Bump `VERSION` before pushing to `stable`; the release job refuses to reuse a version.
+- `PIKVM_CONSOLE_UI_BRANCH=main pikvm-console-ui update` installs a branch instead of the release, for testing.
 - Each page loads its stylesheets and scripts with `?v=<version>-<fingerprint of their content>`, so browsers and CDNs such as Cloudflare always fetch fresh copies after an update.
 
 ## Notes for upstream

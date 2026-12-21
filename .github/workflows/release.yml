@@ -1,0 +1,78 @@
+# Every push to the stable branch publishes a GitHub Release named after VERSION, with
+# pikvm-console-ui.tar.gz attached. The install command and `pikvm-console-ui update` download
+# that file, so the release's download count shows how many installs and updates there have been.
+name: Release
+
+on:
+  push:
+    branches: [stable]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Tests
+        run: |
+          python3 tests/check_themes.py
+          python3 tests/test_themes_service.py
+          bash -n install.sh
+          bash -n bin/pikvm-console-ui
+
+      - name: Build the download
+        id: pkg
+        run: |
+          v="$(head -n 1 VERSION | tr -d '[:space:]')"
+          [ -n "$v" ] || { echo "::error::VERSION is empty"; exit 1; }
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          # Only what the installer needs (no screenshots, tests or build sources)
+          git archive --format=tar --prefix=pikvm-console-ui/ HEAD \
+            install.sh VERSION LICENSE README.md bin server share web themes \
+            | gzip -9n > pikvm-console-ui.tar.gz
+          for f in install.sh VERSION bin/pikvm-console-ui server/kvmd-ui-themes.py share/ui/console.js web/ui/index.html; do
+            tar tzf pikvm-console-ui.tar.gz | grep -qx "pikvm-console-ui/$f" || { echo "::error::$f is missing from the download"; exit 1; }
+          done
+          ls -l pikvm-console-ui.tar.gz
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.pkg.outputs.version }}
+        run: |
+          tag="v$V"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "::error::Release $tag already exists. Bump VERSION, then push to stable again."
+            exit 1
+          fi
+          prev="$(gh release list --limit 1 --exclude-drafts --json tagName --jq '.[0].tagName // empty')"
+          {
+            echo "## Install"
+            echo '```'
+            echo "cd /tmp && rm -rf pikvm-console-ui"
+            echo "curl -fsSL https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/pikvm-console-ui.tar.gz | tar xz"
+            echo "pikvm-console-ui/install.sh"
+            echo '```'
+            echo "Already installed? Run \`pikvm-console-ui update\`."
+            echo
+            echo "## Changes"
+            if [ -n "$prev" ] && git rev-parse -q --verify "refs/tags/$prev" >/dev/null; then
+              git log --no-merges --format='- %s' "$prev..HEAD"
+            else
+              git log --no-merges --format='- %s' -1
+            fi
+          } > notes.md
+          gh release create "$tag" pikvm-console-ui.tar.gz \
+            --target "$GITHUB_SHA" --title "PiKVM Console UI $V" --notes-file notes.md --latest

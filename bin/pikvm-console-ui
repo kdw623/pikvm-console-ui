@@ -1,28 +1,46 @@
 #!/bin/bash
 # PiKVM Console UI - update, check or remove it. install.sh puts this in /usr/local/bin.
-#   pikvm-console-ui update      download the latest stable version from GitHub and install it
-#   pikvm-console-ui version     show the installed version and the latest stable one
+#   pikvm-console-ui update      download the latest release from GitHub and install it
+#   pikvm-console-ui version     show the installed version and the latest release
 #   pikvm-console-ui uninstall   remove it (uploaded themes are kept)
+# PIKVM_CONSOLE_UI_BRANCH=main pikvm-console-ui update   installs a branch instead (for testing)
 set -euo pipefail
 
 REPO="kdw623/pikvm-console-ui"
-BRANCH="${PIKVM_CONSOLE_UI_BRANCH:-stable}"
+BRANCH="${PIKVM_CONSOLE_UI_BRANCH:-}"
 LIB="${UI_LIB:-/usr/local/lib/pikvm-console-ui}"
-ARCHIVE="https://github.com/$REPO/archive/refs/heads/$BRANCH.tar.gz"
-RAW="https://raw.githubusercontent.com/$REPO/$BRANCH"
+RELEASE="https://github.com/$REPO/releases/latest/download/pikvm-console-ui.tar.gz"
+ARCHIVE="https://github.com/$REPO/archive/refs/heads/${BRANCH:-stable}.tar.gz"
+RAW="https://raw.githubusercontent.com/$REPO/${BRANCH:-stable}"
 
 die() { echo "pikvm-console-ui: $*" >&2; exit 1; }
 need_root() { [ "$(id -u)" -eq 0 ] || die "run as root (su -)"; }
 installed() { cat "$LIB/VERSION" 2>/dev/null || echo "unknown"; }
-latest() { curl -fsSL --max-time 20 "$RAW/VERSION" 2>/dev/null | head -n 1 | tr -d '[:space:]' || true; }
+latest() {
+	local url=""
+	if [ -z "$BRANCH" ]; then
+		# /releases/latest redirects to /releases/tag/v<version>
+		url="$(curl -fsSI -o /dev/null -w '%{redirect_url}' --max-time 20 "https://github.com/$REPO/releases/latest" 2>/dev/null || true)"
+		case "$url" in */releases/tag/v*) echo "${url##*/releases/tag/v}"; return ;; esac
+	fi
+	curl -fsSL --max-time 20 "$RAW/VERSION" 2>/dev/null | head -n 1 | tr -d '[:space:]' || true
+}
 
 case "${1:-}" in
 	update)
 		need_root
 		tmp="$(mktemp -d /tmp/pikvm-console-ui.XXXXXX)"
 		trap 'rm -rf "$tmp"' EXIT
-		echo "Downloading the latest version from github.com/$REPO ($BRANCH) ..."
-		curl -fsSL --max-time 180 "$ARCHIVE" | tar xz -C "$tmp" || die "download failed. Is the PiKVM online?"
+		got=""
+		if [ -z "$BRANCH" ]; then
+			echo "Downloading the latest release from github.com/$REPO ..."
+			curl -fsSL --max-time 180 -o "$tmp/pkg.tar.gz" "$RELEASE" 2>/dev/null && got=1
+		fi
+		if [ -z "$got" ]; then
+			echo "Downloading the ${BRANCH:-stable} branch from github.com/$REPO ..."
+			curl -fsSL --max-time 180 -o "$tmp/pkg.tar.gz" "$ARCHIVE" || die "download failed. Is the PiKVM online?"
+		fi
+		tar xzf "$tmp/pkg.tar.gz" -C "$tmp" && rm -f "$tmp/pkg.tar.gz" || die "the download is damaged. Try again."
 		dir="$(find "$tmp" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
 		[ -n "$dir" ] && [ -x "$dir/install.sh" ] || die "the download doesn't look right (no install.sh in it)"
 		echo "Installed: $(installed)   Downloaded: $(cat "$dir/VERSION" 2>/dev/null || echo "?")"
