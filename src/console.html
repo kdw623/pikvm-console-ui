@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<!--
+  PiKVM Console UI - a re-laid-out front end for kvmd's own web client.
+  Author: Kristopher Warnock.  Built against kvmd 4.246.
+  All device logic is kvmd's stock JavaScript (GPLv3); this page only moves
+  and restyles the elements that code drives. The stock UI at /kvm/ is untouched.
+-->
+<html lang="en" data-theme="blue">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>PiKVM Console</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="../../share/favicon-32x32.png">
+    {{themeboot}}
+    <link rel="stylesheet" href="../../share/css/vars.css">
+    <link rel="stylesheet" href="../../share/css/window.css">
+    <link rel="stylesheet" href="../../share/css/led.css">
+    <link rel="stylesheet" href="../../share/css/keypad.css">
+    <link rel="stylesheet" href="../../share/css/kvm/keyboard.css">
+    <link rel="stylesheet" href="../../share/css/tabs.css">
+    <link rel="stylesheet" href="../../share/css/kvm/about.css">
+    <link rel="stylesheet" href="../../share/ui/ui.css?v={{v}}">
+    <script type="module">
+      import {setRootPrefix} from "../../share/js/vars.js";
+      setRootPrefix("../../");
+      import {main} from "../../share/ui/console.js?v={{v}}";
+      main();
+    </script>
+  </head>
+  <body class="ui body-no-select">
+    {{icons}}
+
+    <!-- ================================================================ TOP BAR -->
+    <header id="topbar" class="menu">
+      <a class="tb-logo" href="../" title="Device home"><img src="../../share/svg/logo.svg" alt="PiKVM"></a>
+      <div class="tb-sep"></div>
+      <button class="tb-host" id="tb-host" title="Account"><span id="kvmd-node-host">PiKVM</span>{{ic chev-down sm chev}}</button>
+      <span class="tb-status"><i class="dot" id="tb-dot"></i><span id="tb-status-text">Connecting</span></span>
+      <span class="tb-health hidden" id="hw-health-dropdown" title="Raspberry Pi health warning: check power supply and cooling">
+        <img class="hidden" id="hw-health-undervoltage-led" src="../../share/svg/led-undervoltage.svg" alt="">
+        <img class="hidden" id="hw-health-overheating-led" src="../../share/svg/led-overheating.svg" alt="">
+        <span class="hidden" id="hw-health-message-undervoltage"></span>
+        <span class="hidden" id="hw-health-message-overheating"></span>
+      </span>
+      <span class="tb-health hidden" id="fan-health-dropdown" title="Fan failure: check the log">
+        <img class="hidden" id="fan-health-led" src="../../share/svg/led-fan.svg" alt="">
+      </span>
+      <div class="tb-spacer"></div>
+
+      <div class="tb-stream" title="Stream">
+        {{ic monitor}}<span id="tb-res">No signal</span><i class="sep f"></i><span id="tb-fps"></span><i class="sep m"></i><span class="mode" id="tb-mode"></span>
+      </div>
+      <div class="tb-sep tb-stream-sep a"></div>
+      <div class="tb-stream-actions">
+        <button class="icon" id="stream-screenshot-button" title="Screenshot (opens in a new tab)">{{ic camera}}</button>
+        <button class="icon" id="tb-fullscreen" title="Full screen">{{ic fullscreen}}</button>
+      </div>
+      <div class="tb-sep tb-stream-sep a"></div>
+      <div class="tb-tabs" role="tablist">
+        <button class="tb-tab active" id="tb-tab-console" role="tab" title="KVM console (Alt+1)">{{ic monitor}}<span class="tb-label">Console</span></button>
+        <button class="tb-tab feature-disabled" id="system-tool-webterm" role="tab" title="Terminal on the PiKVM (Alt+2)">{{ic terminal}}<span class="tb-label">Terminal</span><i class="live" title="Terminal session is open"></i></button>
+      </div>
+      <button class="feature-disabled" id="atx-dropdown" title="Host power">{{ic power}}<span class="tb-label">Power</span>{{ic chev-down sm}}</button>
+      <button class="icon" id="tb-settings" title="Settings">{{ic gear}}</button>
+      <button class="icon" id="tb-account" title="Account">{{ic user}}</button>
+      <button class="outlined" id="tb-tools" title="Show the tools panel">{{ic panel-open}}<span class="tb-label">Tools</span></button>
+
+      <span id="leds">
+        <img id="link-led" class="led-gray" src="../../share/svg/led-link.svg" alt="">
+        <img id="stream-led" class="led-gray" src="../../share/svg/led-video.svg" alt="">
+        <img id="hid-keyboard-led" class="led-gray" src="../../share/svg/led-hid-keyboard.svg" alt="">
+        <img id="hid-mouse-led" class="led-gray" src="../../share/svg/led-hid-mouse.svg" alt="">
+        <img id="atx-power-led" class="led-gray" src="../../share/svg/led-atx-power.svg" alt="">
+        <img id="atx-hdd-led" class="led-gray" src="../../share/svg/led-atx-hdd.svg" alt="">
+        <img id="msd-led" class="led-gray" src="../../share/svg/led-msd.svg" alt="">
+        <img id="hid-recorder-led" class="led-gray" src="../../share/svg/led-gear.svg" alt="">
+        <img id="stream-ocr-led" class="led-gray" src="../../share/svg/led-gear.svg" alt="">
+        <span id="stream-info"></span>
+        <span id="gpio-menu-button"></span>
+      </span>
+    </header>
+
+    <main id="workspace">
+      <!-- ============================================================== STAGE -->
+      <section id="stage">
+        {{stock stream-window}}
+        <div id="stage-empty">
+          <span>The stream is hidden.</span>
+          <button id="stage-show-stream">{{ic monitor}}Show stream</button>
+        </div>
+        {{stock webterm-window}}
+      </section>
+
+      <!-- Phone only: stream info and actions under the video -->
+      <div id="ui-mstrip">
+        <span class="ms-info"><span id="ui-ms-res">No signal</span><i class="sep"></i><span id="ui-ms-fps"></span></span>
+        <button class="icon ghost" id="ui-ms-term" title="Terminal">{{ic terminal}}</button>
+        <button class="icon ghost" id="ui-ms-shot" title="Screenshot">{{ic camera}}</button>
+        <button class="icon ghost" id="ui-ms-full" title="Full screen">{{ic fullscreen}}</button>
+      </div>
+
+      <!-- ============================================================== PANEL -->
+      <aside id="panel" class="menu" data-mode="tools">
+
+        <!-- ------------------------------------------------------------ TOOLS -->
+        <div class="pmode" data-mode="tools">
+          <nav class="tabs" data-group="tools">
+            <button class="tab active" data-tab="keys">{{ic keyboard}}Keys</button>
+            <button class="tab" data-tab="text">{{ic text}}Text</button>
+            <button class="tab" data-tab="macros">{{ic macros}}Macros<i class="badge"></i></button>
+            <button class="tab feature-disabled" data-tab="drive" id="msd-dropdown">{{ic drive}}Drive</button>
+          </nav>
+
+          <!-- KEYS -->
+          <div class="pbody" data-tab="keys">
+            <div class="pview active" data-view="main">
+              <div class="phead"><h2>Shortcuts</h2><button class="icon" data-collapse title="Hide panel">{{ic panel-close}}</button></div>
+              <button class="primary cad" data-keyboard-shortcut="ControlLeft AltLeft Delete" data-wm-menu-force-hide>Ctrl + Alt + Del</button>
+              <button class="sc" data-keyboard-shortcut="AltLeft Tab" data-wm-menu-force-hide><span>Switch apps</span><span class="keys"><kbd>Alt</kbd><kbd>Tab</kbd></span></button>
+              <button class="sc" data-keyboard-shortcut="AltLeft F4" data-wm-menu-force-hide><span>Close window</span><span class="keys"><kbd>Alt</kbd><kbd>F4</kbd></span></button>
+              <button class="sc" data-keyboard-shortcut="MetaLeft KeyL" data-wm-menu-force-hide><span>Lock screen</span><span class="keys"><kbd>Win</kbd><kbd>L</kbd></span></button>
+              <button class="sc" data-keyboard-shortcut="ControlLeft KeyW" data-wm-menu-force-hide><span>Close tab</span><span class="keys"><kbd>Ctrl</kbd><kbd>W</kbd></span></button>
+              <button class="sc" data-keyboard-shortcut="MetaLeft" data-wm-menu-force-hide><span>Start menu</span><span class="keys"><kbd>Win</kbd></span></button>
+              <button class="sc" data-keyboard-shortcut="PrintScreen" data-wm-menu-force-hide><span>Print screen</span><span class="keys"><kbd>PrtSc</kbd></span></button>
+              <div class="divider"></div>
+              <button class="li" data-goto="more"><span class="grow">More shortcuts</span>{{ic chev-right sm chev}}</button>
+              <div class="divider"></div>
+              <button class="block" data-wm-window-show="keyboard-window">{{ic keyboard}}On-screen keyboard</button>
+            </div>
+            <div class="pview" data-view="more">
+              <div class="phead"><button class="icon" data-back title="Back">{{ic arrow-left}}</button><h2>More shortcuts</h2><button class="icon" data-collapse title="Hide panel">{{ic panel-close}}</button></div>
+              <button class="sc" data-keyboard-shortcut="CapsLock" data-wm-menu-force-hide><span><i class="caps-led hid-keyboard-caps-led"></i>Caps Lock</span><span class="keys"><kbd>Caps Lock</kbd></span></button>
+              <button class="sc" data-keyboard-shortcut="AltLeft ShiftLeft" data-wm-menu-force-hide><span>Switch layout</span><span class="keys"><kbd>Alt</kbd><kbd>Shift</kbd></span></button>
+              <button class="sc" data-keyboard-shortcut="MetaLeft Space" data-wm-menu-force-hide><span>Change language</span><span class="keys"><kbd>Win</kbd><kbd>Space</kbd></span></button>
+              <button class="sc" data-keyboard-shortcut="AltLeft Enter" data-wm-menu-force-hide><span>Toggle full screen</span><span class="keys"><kbd>Alt</kbd><kbd>Enter</kbd></span></button>
+              <button class="sc" data-keyboard-shortcut="ControlLeft ShiftLeft" data-wm-menu-force-hide><span>Control + Shift</span><span class="keys"><kbd>Ctrl</kbd><kbd>Shift</kbd></span></button>
+              <button class="sc" data-keyboard-shortcut="ShiftLeft ShiftRight" data-wm-menu-force-hide><span>Double Shift</span><span class="keys"><kbd>Shift</kbd><kbd>Shift</kbd></span></button>
+              <button class="sc" data-keyboard-shortcut="ControlLeft AltLeft F1" data-wm-menu-force-hide><span>Console 1</span><span class="keys"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>F1</kbd></span></button>
+              <button class="sc" data-keyboard-shortcut="ControlLeft AltLeft F2" data-wm-menu-force-hide><span>Console 2</span><span class="keys"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>F2</kbd></span></button>
+              <button class="sc" data-keyboard-shortcut="Power" data-wm-menu-force-hide><span>Power key</span><span class="keys"><kbd>Power</kbd></span></button>
+              <div class="divider"></div>
+              <div class="row"><b class="grow">Linux Magic SysRq</b><a target="_blank" href="https://www.kernel.org/doc/html/latest/admin-guide/sysrq.html" title="What do these keys do?">{{ic help}}</a></div>
+              <div class="row muted">Hold <kbd>Alt</kbd><kbd>SysRq</kbd> and send a key.</div>
+              <div class="sysrq">
+                <button data-keyboard-shortcut="AltLeft PrintScreen KeyF" data-keyboard-shortcut-confirm="hid-sysrq-ask-switch" title="Call the OOM killer">F</button>
+                <button data-keyboard-shortcut="AltLeft PrintScreen KeyM" data-keyboard-shortcut-confirm="hid-sysrq-ask-switch" title="Dump memory info">M</button>
+                <button data-keyboard-shortcut="AltLeft PrintScreen KeyD" data-keyboard-shortcut-confirm="hid-sysrq-ask-switch" title="Show held locks">D</button>
+                <button data-keyboard-shortcut="AltLeft PrintScreen KeyT" data-keyboard-shortcut-confirm="hid-sysrq-ask-switch" title="Dump task list">T</button>
+                <button data-keyboard-shortcut="AltLeft PrintScreen KeyR" data-keyboard-shortcut-confirm="hid-sysrq-ask-switch" title="Keyboard out of raw mode">R</button>
+                <button data-keyboard-shortcut="AltLeft PrintScreen KeyE" data-keyboard-shortcut-confirm="hid-sysrq-ask-switch" title="SIGTERM all processes">E</button>
+                <button data-keyboard-shortcut="AltLeft PrintScreen KeyI" data-keyboard-shortcut-confirm="hid-sysrq-ask-switch" title="SIGKILL all processes">I</button>
+                <button data-keyboard-shortcut="AltLeft PrintScreen KeyS" data-keyboard-shortcut-confirm="hid-sysrq-ask-switch" title="Sync filesystems">S</button>
+                <button data-keyboard-shortcut="AltLeft PrintScreen KeyU" data-keyboard-shortcut-confirm="hid-sysrq-ask-switch" title="Remount read-only">U</button>
+                <button data-keyboard-shortcut="AltLeft PrintScreen KeyB" data-keyboard-shortcut-confirm="hid-sysrq-ask-switch" title="Reboot immediately">B</button>
+              </div>
+              <div class="row"><span class="grow">Confirm before sending</span>{{tg hid-sysrq-ask-switch checked}}</div>
+            </div>
+          </div>
+          <div class="foot" data-tab="keys">
+            <div class="row"><span class="grow">{{ic keyboard sm}} Keyboard</span><select class="inline" id="ui-keymap-mirror" title="Host keyboard layout"></select></div>
+            <div class="row"><span class="grow">{{ic mouse sm}} Mouse</span><select class="inline" id="ui-mouse-mirror" title="Mouse mode"></select></div>
+          </div>
+
+          <!-- TEXT -->
+          <div class="pbody hidden" data-tab="text">
+            <div class="pview active" data-view="main">
+              <div class="phead"><h2>Text tools</h2><button class="icon" data-collapse title="Hide panel">{{ic panel-close}}</button></div>
+              <div class="seg" style="margin-bottom:20px">
+                <input type="radio" name="ui-text-mode" id="ui-text-mode-send" value="send" checked><label for="ui-text-mode-send">Send text</label>
+                <input type="radio" name="ui-text-mode" id="ui-text-mode-read" value="read"><label for="ui-text-mode-read">Read screen</label>
+              </div>
+              <div id="ui-text-send" class="stack" style="flex:1;gap:0">
+                <div class="muted" style="margin-bottom:8px">Text to type on the host</div>
+                <textarea id="hid-pak-text" placeholder="Type or paste text here" title="Ctrl+Enter to send"></textarea>
+                <div class="row" style="margin-top:14px"><div class="grow"><div class="t">Host keyboard</div><div class="d">Match the layout on the remote computer.</div></div><select class="inline" id="hid-pak-keymap-selector"></select></div>
+                <div class="slider-row"><div class="head"><span>Delay between keys</span><span class="v" id="hid-pak-delay-value"></span></div><input type="range" id="hid-pak-delay-slider"></div>
+                <div class="divider" style="margin-top:4px"></div>
+                <div class="row"><span class="grow">Hide text</span>{{tg hid-pak-secure-switch}}</div>
+                <div class="row"><span class="grow">Confirm before sending</span>{{tg hid-pak-ask-switch checked}}</div>
+                <div class="sticky-bottom"><button class="primary block" id="hid-pak-button" disabled data-wm-menu-force-hide>{{ic keyboard}}Send keystrokes</button></div>
+              </div>
+              <div id="ui-text-read" class="hidden" style="display:flex;flex-direction:column;flex:1">
+                <div class="feature-disabled" id="stream-ocr" style="flex-direction:column;flex:1">
+                  <div class="t" style="font-weight:600">Text recognition</div>
+                  <div class="muted" style="margin:4px 0 14px">PiKVM reads the selected area locally.</div>
+                  <div class="row"><span class="grow">Language</span><select class="inline" id="stream-ocr-lang-selector"></select></div>
+                  <button class="block" id="stream-ocr-button" style="margin:10px 0 14px">{{ic scan}}Select area</button>
+                  <div class="note">{{ic info sm}}<span>Press Enter to read the selection<br>or Esc to cancel.</span></div>
+                  <div class="divider"></div>
+                  <div style="margin-bottom:8px">Recognized text</div>
+                  <textarea class="ocr-out" id="ui-ocr-result" readonly placeholder="Nothing read yet"></textarea>
+                  <div class="sticky-bottom"><button class="primary block" id="ui-ocr-copy" disabled>{{ic copy}}Copy text</button></div>
+                </div>
+                <div class="ocr-off note">{{ic info sm}}<span>Text recognition isn't available on this PiKVM.</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MACROS -->
+          <div class="pbody hidden" data-tab="macros">
+            <div class="pview active" data-view="main">
+              <div class="phead"><h2>Macros</h2><button class="icon" data-collapse title="Hide panel">{{ic panel-close}}</button></div>
+              <div class="muted">Record keyboard, mouse, power and GPIO actions, then replay them.</div>
+              <div class="timer">
+                <div id="hid-recorder-time">00:00:00.0</div>
+                <div class="sub"><span id="hid-recorder-events-count">0</span> events, including delays</div>
+              </div>
+              <div class="rec-row">
+                <button id="hid-recorder-record" disabled><i class="rec-dot"></i>Record</button>
+                <button id="hid-recorder-stop" disabled>{{ic stop}}Stop</button>
+                <button class="primary" id="hid-recorder-play" disabled>{{ic play}}Play</button>
+              </div>
+              <div class="row"><span class="grow">Repeat until stopped</span>{{tg hid-recorder-loop-switch disabled}}</div>
+              <div class="divider"></div>
+              <button class="li" id="hid-recorder-upload" disabled>{{ic file-up}}<span class="grow">Import script</span>{{ic chev-right sm chev}}</button>
+              <button class="li" id="hid-recorder-download" disabled>{{ic file-down}}<span class="grow">Export script</span>{{ic chev-right sm chev}}</button>
+              <button class="li danger" id="hid-recorder-clear" disabled>{{ic trash}}<span class="grow">Clear recording</span></button>
+              <input id="hid-recorder-new-script-file" type="file" style="display:none">
+              <div class="divider"></div>
+              <div class="note">{{ic info sm}}<span>PiKVM does not save recordings. Export a script to keep it.</span></div>
+            </div>
+          </div>
+
+          <!-- DRIVE -->
+          <div class="pbody hidden" data-tab="drive">
+            <div class="pview active" data-view="main">
+              <div class="phead"><h2>Virtual drive</h2><button class="icon" data-collapse title="Hide panel">{{ic panel-close}}</button></div>
+              <div class="drive-status">{{ic plug}}<span id="msd-status">Unavailable</span><button class="link" id="msd-reset-button">Reset</button></div>
+
+              <div class="alert hidden" id="msd-message-offline">{{ic alert}}<div><b>Virtual drive is offline</b></div></div>
+              <div class="alert hidden" id="msd-message-image-broken">{{ic alert}}<div><b>The current image is broken</b><span>The upload may have been interrupted.</span></div></div>
+              <div class="alert hidden" id="msd-message-out-of-storage">{{ic alert}}<div><b>The current image is outside storage</b><span>It was connected manually with kvmd-otgmsd.</span></div></div>
+              <div class="alert info hidden" id="msd-message-downloads">{{ic info}}<div><b>An image is being downloaded from PiKVM</b><span>Please wait.</span></div></div>
+              <div class="alert info hidden" id="msd-message-another-user-uploads">{{ic info}}<div><b>Another user is uploading an image</b></div></div>
+
+              <div style="margin-bottom:8px">Disk image</div>
+              <select id="msd-image-selector" disabled></select>
+              <div class="img-meta">{{ic disc sm}}<span id="msd-image-size">N/A</span><span>&middot;</span><span id="msd-image-proto">N/A</span></div>
+              <div class="img-actions">
+                <button id="msd-download-button" disabled>{{ic download sm}}Download</button>
+                <button id="msd-remove-button" disabled>{{ic trash sm}}Delete</button>
+                <button data-goto="images">{{ic filter sm}}Filter &amp; sort</button>
+              </div>
+              <hr id="msd-insert-hr" class="hidden">
+              <div class="two">
+                <button id="msd-new-select-button" disabled>Upload new image</button>
+                <button id="msd-remote-select-button" disabled>Bind remote image</button>
+              </div>
+              <div class="sub-box hidden" id="msd-new-sub">
+                <label class="f">Choose a local file<input id="msd-new-file" type="file"></label>
+                <label class="f">Or download from a URL<input id="msd-new-url" type="text" placeholder="http | https"></label>
+                <label class="f hidden" id="msd-new-part">Upload partition<select id="msd-new-part-selector"></select></label>
+                <button class="primary" id="msd-new-upload-button" disabled>Start uploading</button>
+                <div class="note">{{ic info sm}}<span>Keep this page open until the upload finishes. Hiding the stream speeds it up.</span></div>
+              </div>
+              <div class="sub-box hidden" id="msd-remote-sub">
+                <label class="f"><a target="_blank" href="https://docs.pikvm.org/msd/#binding-remote-images">Remote URL</a><input id="msd-remote-url-input" type="text" placeholder="http | https | smb | nfs | sftp | nbd"></label>
+                <label class="f">Username<input id="msd-remote-user-input" type="text" autocapitalize="off"></label>
+                <label class="f">Password<input id="msd-remote-passwd-input" type="password" autocapitalize="off"></label>
+                <div class="row"><span class="grow">Verify host</span>{{tg msd-remote-verify-switch checked}}</div>
+                <button class="primary" id="msd-remote-bind-button" disabled>Bind the remote image</button>
+              </div>
+              <div class="sub-box hidden" id="msd-uploading-sub">
+                <div class="row"><span class="grow muted">New image</span><span id="msd-uploading-name"></span></div>
+                <div class="row"><span class="grow muted">Upload size</span><span id="msd-uploading-size"></span></div>
+                <div class="progress" id="msd-uploading-progress"><span class="progress-value" id="msd-uploading-progress-value"></span></div>
+                <button id="msd-new-abort-button" disabled>Abort uploading</button>
+              </div>
+
+              <div class="divider"></div>
+              <div style="margin-bottom:10px">Emulation mode</div>
+              <div class="seg">
+                <input type="radio" id="msd-mode-radio-1" name="msd-mode-radio" value="1" checked><label for="msd-mode-radio-1">CD/DVD</label>
+                <input type="radio" id="msd-mode-radio-0" name="msd-mode-radio" value="0"><label for="msd-mode-radio-0">Flash drive</label>
+              </div>
+              <div class="row" style="margin-top:12px"><div class="grow"><div class="t">Allow writes</div><div class="d">CD/DVD images are read-only.</div></div>{{tg msd-rw-switch disabled}}</div>
+              <div class="alert info hidden" id="msd-message-too-big-for-dvd" style="margin-top:10px">{{ic info}}<div><b>This image is too big for CD/DVD</b><span>The mode is forced to Flash.</span></div></div>
+              <div class="alert hidden" id="msd-message-rw-enabled" style="margin-top:10px">{{ic alert}}<div><b>Writes are enabled</b><span>Don't power off PiKVM while this is on, and use read-only where you can to spare the SD card.</span></div></div>
+              <div class="divider"></div>
+              <div id="msd-storages"></div>
+              <div class="sticky-bottom">
+                <button class="primary block" id="msd-connect-button">{{ic plug}}Connect drive</button>
+                <button class="block hidden" id="msd-disconnect-button">{{ic unplug}}Disconnect drive</button>
+              </div>
+            </div>
+            <div class="pview" data-view="images">
+              <div class="phead"><button class="icon" data-back title="Back">{{ic arrow-left}}</button><h2>Disk images</h2><button class="icon" data-collapse title="Hide panel">{{ic panel-close}}</button></div>
+              <input id="msd-filter-input" type="text" placeholder="Filter images">
+              <div style="margin:16px 0 8px" class="muted">Sort</div>
+              <div class="seg">
+                <input type="radio" id="msd-sorting-radio-name" name="msd-sorting-radio" value="name" checked><label for="msd-sorting-radio-name">Name</label>
+                <input type="radio" id="msd-sorting-radio-mtime" name="msd-sorting-radio" value="mtime"><label for="msd-sorting-radio-mtime">Newest first</label>
+              </div>
+              <div class="note" style="margin-top:16px">{{ic info sm}}<span>The filter and sort apply to the Disk image list.</span></div>
+              <div class="sticky-bottom"><button class="primary block" data-back>{{ic check}}Done</button></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- --------------------------------------------------------- SETTINGS -->
+        <div class="pmode" data-mode="settings">
+          <nav class="tabs" data-group="settings">
+            <button class="tab active" data-tab="video">{{ic video}}Video</button>
+            <button class="tab" data-tab="input">{{ic mouse}}Input</button>
+            <button class="tab" data-tab="interface">{{ic layout}}Interface</button>
+            <button class="tab" data-tab="system">{{ic server}}System</button>
+          </nav>
+
+          <!-- VIDEO -->
+          <div class="pbody" data-tab="video">
+            <div class="phead"><h2>Video settings</h2><button class="icon" data-close-mode title="Close">{{ic x}}</button></div>
+            <div class="alert hidden" id="stream-message-no-webrtc">{{ic alert}}<div><b>This browser doesn't support WebRTC</b></div></div>
+            <div class="alert hidden" id="stream-message-no-vd">{{ic alert}}<div><b>Direct H.264 isn't supported here</b><span>It needs a secure (HTTPS) connection and a browser with WebCodecs.</span></div></div>
+            <div class="alert hidden" id="stream-message-no-h264">{{ic alert}}<div><b>This browser doesn't support H.264</b></div></div>
+            <div class="feature-disabled" id="stream-mode" style="margin-bottom:18px">
+              <div style="margin-bottom:10px"><a target="_blank" href="https://docs.pikvm.org/webrtc" style="color:inherit">Stream format</a></div>
+              <div class="seg cards">
+                <input type="radio" id="stream-mode-radio-janus" name="stream-mode-radio" value="janus"><label for="stream-mode-radio-janus">WebRTC<small>H.264</small></label>
+                <input type="radio" id="stream-mode-radio-media" name="stream-mode-radio" value="media"><label for="stream-mode-radio-media">Direct<small>H.264</small></label>
+                <input type="radio" id="stream-mode-radio-mjpeg" name="stream-mode-radio" value="mjpeg" checked><label for="stream-mode-radio-mjpeg">Legacy<small>MJPEG</small></label>
+              </div>
+            </div>
+            <div class="row feature-disabled" id="stream-resolution"><span class="grow">Resolution</span><select class="inline" id="stream-resolution-selector" disabled></select></div>
+            <div class="slider-row"><div class="head"><span>Frame rate limit</span><span class="v" id="stream-desired-fps-value"></span></div><input type="range" id="stream-desired-fps-slider" disabled></div>
+            <div class="slider-row feature-disabled" id="stream-quality"><div class="head"><span>JPEG quality</span><span class="v" id="stream-quality-value"></span></div><input type="range" id="stream-quality-slider" disabled></div>
+            <div class="slider-row feature-disabled" id="stream-h264-bitrate"><div class="head"><span>H.264 bitrate</span><span class="v" id="stream-h264-bitrate-value"></span></div><input type="range" id="stream-h264-bitrate-slider" disabled></div>
+            <div class="slider-row feature-disabled" id="stream-h264-gop"><div class="head"><span><a target="_blank" href="https://docs.pikvm.org/video#settings" style="color:inherit">Keyframe interval</a></span><span class="v" id="stream-h264-gop-value"></span></div><input type="range" id="stream-h264-gop-slider" disabled></div>
+            <div class="feature-disabled" id="stream-orient" style="margin:6px 0 4px">
+              <div style="margin-bottom:10px">Rotation</div>
+              <div class="seg">
+                <input type="radio" id="stream-orient-radio-0" name="stream-orient-radio" value="0" checked><label for="stream-orient-radio-0">Default</label>
+                <input type="radio" id="stream-orient-radio-90" name="stream-orient-radio" value="90"><label for="stream-orient-radio-90">90&deg;</label>
+                <input type="radio" id="stream-orient-radio-180" name="stream-orient-radio" value="180"><label for="stream-orient-radio-180">180&deg;</label>
+                <input type="radio" id="stream-orient-radio-270" name="stream-orient-radio" value="270"><label for="stream-orient-radio-270">270&deg;</label>
+              </div>
+            </div>
+            <div class="feature-disabled" id="stream-multimedia">
+              <div class="divider"></div>
+              <div class="section-label">Audio &amp; devices</div>
+              <div class="row"><div class="grow"><div class="t">Multimedia</div><div class="d">Turns everything below on or off at once.</div></div>{{tg stream-multimedia-switch}}</div>
+              <div class="feature-disabled" id="stream-audio">
+                <div class="slider-row"><div class="head"><span>Audio volume</span><span class="v" id="stream-audio-volume-value"></span></div>
+                  <div class="row" style="padding:0;min-height:0"><input type="range" id="stream-audio-volume-slider" disabled><div class="vu progress" id="stream-audio-vu-progress" title="Volume level on the remote host"><span class="progress-value" id="stream-audio-vu-value"></span></div></div></div>
+              </div>
+              <div class="feature-disabled" id="stream-mic">
+                <div class="row"><span class="grow">Microphone</span>{{tg stream-mic-switch disabled}}</div>
+                <div class="row" style="padding-top:0"><select id="stream-mic-selector" disabled></select><div class="vu progress" id="stream-mic-vu-progress" title="How well PiKVM can hear you"><span class="progress-value" id="stream-mic-vu-value"></span></div></div>
+              </div>
+              <div class="feature-disabled" id="stream-mic-raw">
+                <div class="row"><div class="grow"><div class="t">Raw microphone</div><div class="d">Turn off noise suppression and auto gain.</div></div>{{tg stream-mic-raw-switch disabled}}</div>
+              </div>
+              <div class="feature-disabled" id="stream-camera">
+                <div class="row"><span class="grow">Camera</span>{{tg stream-camera-switch disabled}}</div>
+                <select id="stream-camera-selector" disabled></select>
+              </div>
+            </div>
+            <div class="divider"></div>
+            <div class="row"><span class="grow">Show stream</span>{{tg ui-show-stream-switch checked}}</div>
+            <button class="link" id="stream-reset-button" style="align-self:flex-start;margin-top:10px">{{ic refresh sm}}Reset stream</button>
+          </div>
+
+          <!-- INPUT -->
+          <div class="pbody hidden" data-tab="input">
+            <div class="phead"><h2>Keyboard &amp; mouse</h2><button class="icon" data-close-mode title="Close">{{ic x}}</button></div>
+            <div class="section-label">Keyboard</div>
+            <div class="row"><span class="grow"><a target="_blank" href="https://docs.pikvm.org/shortcuts" style="color:inherit">Shortcut modifier</a></span><select class="inline" id="hid-keyboard-magic-selector"></select></div>
+            <div class="feature-disabled" id="hid-outputs-keyboard" style="margin:8px 0">
+              <div style="margin-bottom:8px">Keyboard mode</div>
+              <div class="seg" id="hid-outputs-keyboard-box"></div>
+            </div>
+            <div class="row"><div class="grow"><div class="t">Sync Caps Lock with host</div><div class="d">Requires a working Caps Lock light.</div></div>{{tg hid-keyboard-sync-caps-switch}}</div>
+            <div class="row"><span class="grow">Swap left Ctrl and Caps Lock</span>{{tg hid-keyboard-swap-cc-switch}}</div>
+            <div class="divider"></div>
+            <div class="section-label">Mouse</div>
+            <div class="feature-disabled" id="hid-outputs-mouse" style="margin-bottom:14px">
+              <div class="seg" id="hid-outputs-mouse-box"></div>
+            </div>
+            <div class="slider-row"><div class="head"><span>Polling interval</span><span class="v" id="hid-mouse-rate-value"></span></div><input type="range" id="hid-mouse-rate-slider"></div>
+            <div class="feature-disabled" id="hid-mouse-absolute">
+              <div class="row"><div class="grow"><div class="t">Show pointer dot</div><div class="d">Mark the pointer in absolute mode.</div></div>{{tg hid-mouse-dot-switch checked}}</div>
+            </div>
+            <div class="feature-disabled" id="hid-mouse-relative">
+              <div class="slider-row"><div class="head"><span>Relative sensitivity</span><span class="v" id="hid-mouse-sens-value"></span></div><input type="range" id="hid-mouse-sens-slider"></div>
+              <div class="slider-row feature-disabled" id="hid-mouse-boost"><div class="head"><span>Relative boost (Firefox on Wayland)</span><span class="v" id="hid-mouse-boost-value"></span></div><input type="range" id="hid-mouse-boost-slider"></div>
+              <div class="row"><span class="grow">Squash relative moves</span>{{tg hid-mouse-squash-switch checked}}</div>
+            </div>
+            <div class="slider-row"><div class="head"><span>Scroll rate</span><span class="v" id="hid-mouse-scroll-value"></span></div><input type="range" id="hid-mouse-scroll-slider"></div>
+            <div class="row"><span class="grow">Cumulative scrolling</span>{{tg hid-mouse-cumulative-scrolling-switch}}</div>
+            <div class="row"><span class="grow">Reverse vertical scrolling</span>{{tg hid-mouse-reverse-scrolling-y-switch}}</div>
+            <div class="row"><span class="grow">Reverse horizontal scrolling</span>{{tg hid-mouse-reverse-scrolling-x-switch}}</div>
+            <div class="divider"></div>
+            <button class="link" id="hid-reset-button" disabled style="align-self:flex-start">{{ic refresh sm}}Reset keyboard and mouse</button>
+          </div>
+
+          <!-- INTERFACE -->
+          <div class="pbody hidden" data-tab="interface">
+            <div class="phead"><h2>Web interface</h2><button class="icon" data-close-mode title="Close">{{ic x}}</button></div>
+            <div style="margin-bottom:10px">Theme</div>
+            <div class="theme-dd" id="ui-theme-dd">
+              <button class="theme-dd-btn" id="ui-theme-dd-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="ui-theme-list">
+                <span class="tc-swatch" id="ui-theme-dd-swatch"></span>
+                <span class="tc-text"><span class="tc-name" id="ui-theme-dd-name">Blue</span><span class="tc-meta" id="ui-theme-dd-meta">Built in</span></span>
+                {{ic chev-down dd-caret}}
+              </button>
+              <div class="theme-dd-menu hidden" id="ui-theme-list" role="listbox" aria-label="Theme"></div>
+            </div>
+            <div class="theme-actions">
+              <button id="ui-theme-upload-button">{{ic file-up sm}}Upload theme</button>
+              <input type="file" id="ui-theme-upload" accept=".json,application/json" hidden>
+              <button id="ui-theme-template">{{ic download sm}}Get template</button>
+            </div>
+            <div class="small theme-error hidden" id="ui-theme-error" role="alert"></div>
+            <div class="muted small theme-note" id="ui-theme-note"></div>
+            <div class="divider"></div>
+            <div style="margin-bottom:10px">Layout</div>
+            <div class="seg">
+              <input type="radio" id="page-ui-type-radio-auto" name="page-ui-type-radio" value="auto" checked><label for="page-ui-type-radio-auto">Auto</label>
+              <input type="radio" id="page-ui-type-radio-desktop" name="page-ui-type-radio" value="desktop"><label for="page-ui-type-radio-desktop">Desktop</label>
+              <input type="radio" id="page-ui-type-radio-mobile" name="page-ui-type-radio" value="mobile"><label for="page-ui-type-radio-mobile">Mobile</label>
+            </div>
+            <div class="muted small" style="margin-top:8px">Auto adapts input handling to your device. Changing it reloads the page.</div>
+            <div class="divider"></div>
+            <div class="section-label">Browser tab</div>
+            <div class="row"><div class="grow"><div class="t">Confirm before closing</div><div class="d">Ask before leaving the console.</div></div>{{tg page-close-ask-switch checked}}</div>
+            <div class="row"><div class="grow"><div class="t">Fill the tab by default</div><div class="d">Start with the tools panel hidden.</div></div>{{tg page-full-tab-stream-switch}}</div>
+            <div class="row"><div class="grow"><div class="t">Pause video in inactive tabs</div><div class="d">Resume when you return to the tab.</div></div>{{tg stream-suspend-switch}}</div>
+            <div class="divider"></div>
+            <div class="section-label">Default interface</div>
+            <div class="row"><div class="grow"><div class="t">Open this interface by default</div><div class="d">Your PiKVM's address and sign-in page open this interface instead of the classic one, for everyone.</div></div>{{tg ui-open-new-switch disabled}}</div>
+            <div class="small theme-error hidden" id="ui-open-new-error" role="alert"></div>
+            <div class="muted small theme-note" id="ui-open-new-note"></div>
+            <div class="divider"></div>
+            <button class="li" id="ui-preview-fullscreen">{{ic fullscreen}}<span class="grow">Preview full screen</span>{{ic chev-right sm chev}}</button>
+            <div class="spacer"></div>
+            <a class="muted small" href="../../kvm/">Open the classic PiKVM interface</a>
+          </div>
+
+          <!-- SYSTEM -->
+          <div class="pbody hidden" data-tab="system">
+            <div class="phead"><h2>System</h2><button class="icon" data-close-mode title="Close">{{ic x}}</button></div>
+            <div class="section-label">Host connection</div>
+            <div class="feature-disabled" id="v3-usb-breaker">
+              <div class="row"><div class="grow"><div class="t">Main USB connection</div><div class="d">Simulate plugging in the USB cable.</div></div><label class="tg"><input class="__gpio-switch-__v3_usb_breaker__ gpio-switch" disabled type="checkbox" id="__gpio-switch-__v3_usb_breaker__" data-gpio-channel="__v3_usb_breaker__" data-gpio-confirm-off="Turning off this switch will disconnect the main USB from the host.  Are you sure you want to continue?"><span></span></label></div>
+            </div>
+            <div class="feature-disabled" id="hid-connect">
+              <div class="row"><div class="grow"><div class="t">Connect keyboard and mouse</div><div class="d">Control the keyboard and mouse emulator.</div></div>{{tg hid-connect-switch checked}}</div>
+            </div>
+            <div class="row"><div class="grow"><div class="t">Release keys immediately</div><div class="d">Use on unreliable connections.</div></div>{{tg hid-keyboard-bad-link-switch}}</div>
+            <div class="row"><div class="grow"><div class="t">Mute keyboard and mouse</div><div class="d">Block input to the remote host.</div></div>{{tg hid-mute-switch}}</div>
+            <div class="feature-disabled" id="hid-jiggler">
+              <div class="row"><div class="grow"><div class="t"><a target="_blank" href="https://docs.pikvm.org/mouse_jiggler" style="color:inherit">Mouse jiggler</a></div><div class="d">Keep the host awake.</div></div>{{tg hid-jiggler-switch disabled}}</div>
+            </div>
+            <div class="feature-disabled" id="v4-locator">
+              <div class="row"><div class="grow"><div class="t">Locator LED</div><div class="d">Blink the light on the PiKVM case.</div></div><label class="tg"><input class="__gpio-switch-__v4_locator__ gpio-switch" disabled type="checkbox" id="__gpio-switch-__v4_locator__" data-gpio-channel="__v4_locator__" data-gpio-confirm-off=""><span></span></label></div>
+            </div>
+            <div class="feature-disabled" id="gpio-dropdown">
+              <div class="divider"></div>
+              <div class="section-label">GPIO</div>
+              <div id="gpio-menu"></div>
+            </div>
+            <div class="divider"></div>
+            <div class="section-label">Device tools</div>
+            <button class="li" id="ui-open-terminal">{{ic terminal}}<span class="grow">Open terminal</span>{{ic chev-right sm chev}}</button>
+            <button class="li" id="open-log-button">{{ic list}}<span class="grow">View log</span>{{ic chev-right sm chev}}</button>
+            <button class="li" data-wm-window-show="about-window">{{ic info}}<span class="grow">About PiKVM</span>{{ic chev-right sm chev}}</button>
+            <div class="feature-disabled" id="system-tool-wol">
+              <button class="li __gpio-button-__wol__ __gpio-button" data-gpio-channel="__wol__" data-gpio-confirm="Are you sure to send Wake-on-LAN packet to the host?">{{ic zap}}<span class="grow">Wake on LAN</span>{{ic chev-right sm chev}}</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ------------------------------------------------------------ POWER -->
+        <div class="pmode" data-mode="power">
+          <div class="ptop"><h2>{{ic power title-ic}}Host power</h2><button class="icon" data-close-mode title="Close">{{ic x}}</button></div>
+          <div class="pbody">
+            <div class="power-host">
+              <div class="name"><span id="ui-power-host">Host</span><span class="state off" id="ui-power-state"><i class="dot"></i><span>Off</span></span></div>
+              <div class="hdd">Disk activity<b id="ui-power-hdd">Idle</b></div>
+            </div>
+            <div class="power-actions">
+              <div class="section-label">Power button</div>
+              <button class="li" id="atx-power-button" disabled data-ui-confirm="short">{{ic power}}<span class="grow"><span>Short press</span><div class="d">Ask the operating system to shut down, or turn the host on.</div></span>{{ic chev-right sm chev}}</button>
+              <div class="divider"></div>
+              <div class="section-label danger">Forced actions</div>
+              <button class="li danger" id="atx-reset-button" disabled data-ui-confirm="reset">{{ic rotate}}<span class="grow"><span>Reset host</span><div class="d">Restart immediately. Unsaved work may be lost.</div></span>{{ic chev-right sm chev}}</button>
+              <button class="li danger" id="atx-power-button-long" disabled data-ui-confirm="long">{{ic power-off}}<span class="grow"><span>Force power off</span><div class="d">Hold the power button to cut power. Unsaved work may be lost.</div></span>{{ic chev-right sm chev}}</button>
+              <div class="spacer"></div>
+              <div class="divider"></div>
+              <div class="row"><span class="grow">Confirm power actions</span>{{tg ui-atx-confirm-switch checked}}</div>
+              <span class="hidden">{{tg atx-ask-switch}}</span>
+            </div>
+            <div class="confirm-view" id="ui-confirm-view">
+              <div class="big-ic" id="ui-confirm-ic">{{ic power lg}}</div>
+              <h3 id="ui-confirm-title">Press power button?</h3>
+              <p id="ui-confirm-text"></p>
+              <div class="confirm-buttons"><button id="ui-confirm-cancel">Cancel</button><button class="primary" id="ui-confirm-ok">Press button</button></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ---------------------------------------------------------- ACCOUNT -->
+        <div class="pmode" data-mode="account">
+          <div class="ptop"><h2>Account</h2><button class="icon" data-close-mode title="Close">{{ic x}}</button></div>
+          <div class="pbody">
+            <div class="acct-host">{{ic monitor}}<span id="ui-acct-host">PiKVM</span></div>
+            <button class="li" data-href="../">{{ic grid}}<span class="grow">Device home</span>{{ic chev-right sm chev}}</button>
+            <button class="li" id="ui-acct-settings">{{ic gear}}<span class="grow">Settings</span>{{ic chev-right sm chev}}</button>
+            <div class="divider"></div>
+            <button class="li" data-href="https://docs.pikvm.org">{{ic book}}<span class="grow">Documentation</span>{{ic external sm chev}}</button>
+            <button class="li" data-href="https://pikvm.org/support">{{ic lifebuoy}}<span class="grow">Support</span>{{ic external sm chev}}</button>
+            <button class="li" data-wm-window-show="about-window">{{ic info}}<span class="grow">About PiKVM</span>{{ic chev-right sm chev}}</button>
+            <div class="divider"></div>
+            <div class="sticky-bottom"><button class="block" id="ui-signout">{{ic logout}}Sign out</button></div>
+          </div>
+        </div>
+
+        <!-- --------------------------------------------------------- TERMINAL -->
+        <div class="pmode" data-mode="terminal">
+          <div class="pbody">
+            <div class="phead"><h2>Remote computer</h2></div>
+            <div class="preview"><img id="ui-preview-img" alt=""></div>
+            <button class="block" id="ui-return-console">{{ic monitor}}Switch to console</button>
+            <div class="divider"></div>
+            <div class="note">{{ic info sm}}<span>The terminal controls PiKVM itself. Use the console for the computer shown above. Switching tabs keeps this session open.</span></div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Phone only: keyboard dock (types with the phone's own keyboard) -->
+    <div id="ui-kbd-dock" class="menu hidden">
+      <div class="kd-row">
+        <input id="ui-kbd-live" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="enter" placeholder="Tap here to type on the host">
+        <button id="ui-kbd-full" title="Full PiKVM keyboard">{{ic keyboard}}Full</button>
+      </div>
+      <div class="kd-keys">
+        <button data-keyboard-shortcut="Escape">Esc</button>
+        <button data-keyboard-shortcut="Tab">Tab</button>
+        <button data-keyboard-shortcut="ArrowLeft" title="Left">&larr;</button>
+        <button data-keyboard-shortcut="ArrowUp" title="Up">&uarr;</button>
+        <button data-keyboard-shortcut="ArrowDown" title="Down">&darr;</button>
+        <button data-keyboard-shortcut="ArrowRight" title="Right">&rarr;</button>
+        <button data-keyboard-shortcut="Backspace" id="ui-kd-bksp" title="Backspace">&#9003;</button>
+        <button data-keyboard-shortcut="Enter" id="ui-kd-enter" title="Enter">&#8629;</button>
+      </div>
+      <div class="kd-keys">
+        <button data-keyboard-shortcut="ControlLeft KeyC">Ctrl C</button>
+        <button data-keyboard-shortcut="ControlLeft KeyV">Ctrl V</button>
+        <button data-keyboard-shortcut="ControlLeft KeyZ">Ctrl Z</button>
+        <button data-keyboard-shortcut="Delete">Del</button>
+        <button data-keyboard-shortcut="Home">Home</button>
+        <button data-keyboard-shortcut="End">End</button>
+        <button data-keyboard-shortcut="MetaLeft" title="Windows key">Win</button>
+      </div>
+    </div>
+
+    <!-- Phone only: keyboard and mouse docks -->
+    <nav id="ui-mbar">
+      <button id="ui-mb-kbd">{{ic keyboard}}Keyboard</button>
+      <button id="ui-mb-mouse">{{ic mouse}}Mouse</button>
+    </nav>
+
+    <div id="ui-backdrop" class="hidden"></div>
+
+    <!-- Stock floating windows, used as-is -->
+    {{stock stream-ocr-window}}
+    {{stock keyboard-window}}
+    {{stock mouse-window}}
+    {{stock about-window}}
+
+    <!-- Stock parts this layout doesn't show (PiKVM Switch support, metadata) -->
+    <div id="compat" style="display:none">
+      <ul id="compat-switch">{{stock switch-dropdown}}</ul>
+      <pre id="kvmd-meta-tips-left"></pre><pre id="kvmd-meta-tips-right"></pre>
+      <span id="kvmd-info-platform"></span><span id="kvmd-version-kvmd"></span><span id="kvmd-version-streamer"></span>
+    </div>
+  </body>
+</html>

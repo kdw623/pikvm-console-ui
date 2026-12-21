@@ -1,0 +1,16 @@
+[Unit]
+Description=PiKVM Console UI - theme service
+After=kvmd.service kvmd-pst.service
+Wants=kvmd-pst.service
+
+[Service]
+User=kvmd
+Group=kvmd
+Type=simple
+Restart=always
+RestartSec=3
+NoNewPrivileges=yes
+ExecStart=/usr/bin/python3 @LIB@/kvmd-ui-themes.py --socket /run/kvmd/ui-themes.sock --data-dir @DATA_DIR@
+
+[Install]
+WantedBy=multi-user.target

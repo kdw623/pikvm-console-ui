@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<!-- PiKVM Console UI - device home. Author: Kristopher Warnock. -->
+<html lang="en" data-theme="blue">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PiKVM</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="../share/favicon-32x32.png">
+    {{themeboot}}
+    <link rel="stylesheet" href="../share/ui/ui.css?v={{v}}">
+    <link rel="stylesheet" href="../share/ui/pages.css?v={{v}}">
+    <script type="module">
+      import {setRootPrefix} from "../share/js/vars.js";
+      setRootPrefix("../");
+      import {main} from "../share/ui/home.js?v={{v}}";
+      main();
+    </script>
+  </head>
+  <body class="ui page">
+    {{icons}}
+    <header class="page-bar">
+      <a class="tb-logo" href="./"><img src="../share/svg/logo.svg" alt="PiKVM"></a>
+      <div class="tb-spacer"></div>
+      <a class="bar-link" href="kvm/#settings">{{ic gear}}Settings</a>
+      <div class="tb-sep"></div>
+      <button class="bar-link" id="signout">{{ic logout}}Sign out</button>
+    </header>
+    <main class="home">
+      <div class="home-head">
+        <h1 id="host">PiKVM</h1>
+        <span class="tb-status"><i class="dot" id="dot"></i><span id="status">Checking</span></span>
+      </div>
+      <div class="home-grid">
+        <a class="shot" href="kvm/" title="Open the KVM console"><img id="shot" alt=""><span class="shot-empty" id="shot-empty">{{ic monitor lg}}<span>No preview</span></span></a>
+        <div class="cards" id="cards">
+          <a class="card primary" href="kvm/">
+            <div class="card-title">{{ic monitor lg}}<span>KVM console</span>{{ic arrow-right}}</div>
+            <div class="card-text">View and control the remote computer.</div>
+          </a>
+          <a class="card hidden" href="kvm/#terminal" id="card-terminal">
+            <div class="card-title">{{ic terminal lg}}<span>Terminal</span>{{ic arrow-right}}</div>
+            <div class="card-text">Open a shell on the PiKVM device.</div>
+          </a>
+        </div>
+      </div>
+      <details class="home-tips">
+        <summary>{{ic keyboard}}<span>Keyboard shortcuts in the browser</span>{{ic chev-down chev}}</summary>
+        <p>Your browser or computer may intercept keys such as <kbd>Ctrl</kbd> + <kbd>W</kbd> and <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Del</kbd>.
+        Open <b>Keys</b> in the console to send those shortcuts directly to the remote computer.</p>
+        <p><b>Chrome and Chromium app mode</b> lets the console capture more shortcuts. Start it with:</p>
+        <pre id="app-cmds"></pre>
+      </details>
+      <a class="muted small classic" href="../">Open the classic PiKVM home page</a>
+    </main>
+    <footer class="page-foot">
+      <a target="_blank" href="https://pikvm.org">PiKVM Project{{ic external sm}}</a>
+      <a target="_blank" href="https://docs.pikvm.org">Documentation{{ic external sm}}</a>
+      <a target="_blank" href="https://pikvm.org/support">Support{{ic external sm}}</a>
+    </footer>
+  </body>
+</html>

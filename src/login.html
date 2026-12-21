@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<!-- PiKVM Console UI - sign in. Author: Kristopher Warnock. -->
+<html lang="en" data-theme="blue">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign in | PiKVM</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32x32.png">
+    {{themeboot}}
+    <link rel="stylesheet" href="../ui.css?v={{v}}">
+    <link rel="stylesheet" href="../pages.css?v={{v}}">
+    <script type="module">
+      import {setRootPrefix} from "../../js/vars.js";
+      setRootPrefix("../../../");
+      import {main} from "../login.js?v={{v}}";
+      main();
+    </script>
+  </head>
+  <body class="ui page login-page">
+    {{icons}}
+    <main class="login">
+      <img class="login-logo" src="../../svg/logo.svg" alt="PiKVM">
+      <h1>Sign in</h1>
+      <div class="muted login-host" id="host"></div>
+      <form id="form" autocomplete="on" onsubmit="return false">
+        <label class="f">Username
+          <span class="field">{{ic user-plain sm}}<input id="user-input" type="text" name="username" autocapitalize="off" autocomplete="username" required autofocus></span>
+        </label>
+        <label class="f">Password
+          <span class="field">{{ic lock sm}}<input id="passwd-input" type="password" name="password" autocomplete="current-password"><button type="button" class="ghost icon reveal" id="reveal" title="Show password">{{ic eye sm}}</button></span>
+        </label>
+        <label class="f">Two-factor code
+          <span class="field">{{ic shield sm}}<input id="code-input" type="text" name="one-time-code" placeholder="6-digit code, if enabled" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]*" maxlength="6"></span>
+        </label>
+        <div class="f">Keep me signed in for</div>
+        <div class="seg">
+          <input type="radio" id="expire-3600" name="expire" value="3600"><label for="expire-3600">1 hour</label>
+          <input type="radio" id="expire-43200" name="expire" value="43200"><label for="expire-43200">12 hours</label>
+          <input type="radio" id="expire-0" name="expire" value="0"><label for="expire-0">Forever</label>
+        </div>
+        <div class="login-error hidden" id="error"></div>
+        <button class="primary block" id="login-button" type="submit">Sign in</button>
+      </form>
+    </main>
+    <footer class="page-foot">
+      <a target="_blank" href="https://pikvm.org">PiKVM Project{{ic external sm}}</a>
+      <a target="_blank" href="https://docs.pikvm.org">Documentation{{ic external sm}}</a>
+      <a target="_blank" href="https://pikvm.org/support">Support{{ic external sm}}</a>
+    </footer>
+  </body>
+</html>

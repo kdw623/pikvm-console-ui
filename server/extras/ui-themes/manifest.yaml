@@ -1,0 +1,5 @@
+# PiKVM Console UI - theme service. place: -1 keeps it off the PiKVM app menu.
+name: Console UI themes
+description: Upload and select themes for the PiKVM Console UI
+daemon: kvmd-ui-themes
+place: -1

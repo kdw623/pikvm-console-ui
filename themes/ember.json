@@ -1,0 +1,31 @@
+{
+	"format": "pikvm-console-ui-theme/1",
+	"name": "Ember",
+	"author": "Kristopher Warnock",
+	"version": "1.0",
+	"description": "Warm charcoal with an orange accent.",
+	"base": "blue",
+	"colors": {
+		"bg": "#0f0c0a",
+		"topbar": "#15110e",
+		"panel": "#181310",
+		"surface": "#1e1814",
+		"surface-2": "#28201b",
+		"surface-3": "#332923",
+		"border": "#2a221d",
+		"border-strong": "#3a2f28",
+		"text": "#efe7e1",
+		"text-dim": "#b0a299",
+		"text-faint": "#75685f",
+		"accent": "#e8742c",
+		"accent-hover": "#f5853f",
+		"accent-fg": "#ffffff",
+		"accent-text": "#ffa064",
+		"accent-soft": "rgba(232, 116, 44, 0.18)",
+		"accent-border": "#c9631f",
+		"label": "#ffa064",
+		"kbd-bg": "#1a1512",
+		"kbd-border": "#433730",
+		"track": "#33291f"
+	}
+}
