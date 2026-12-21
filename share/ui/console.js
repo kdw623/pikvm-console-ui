@@ -94,17 +94,34 @@ export function main() {
 }
 
 
-/* ---------- Theme (built-in + uploaded) ------------------------------------ */
-const __themes = {list: [], active: "blue", service: false, writable: false, reason: "", openNew: false};
+/* ---------- Themes: color + layout, built-in + uploaded --------------------- */
+const __themes = {
+	list: [], layouts: [], active: "blue", activeLayout: "standard",
+	service: false, writable: false, reason: "", openNew: false,
+};
+const STANDARD_LAYOUT = {id: "standard", name: "Standard", builtin: true};
+
+// The two theme dropdowns share one implementation
+const MENUS = {
+	colors: {dd: "ui-theme-dd", btn: "ui-theme-dd-btn", list: "ui-theme-list", swatch: "ui-theme-dd-swatch", name: "ui-theme-dd-name", meta: "ui-theme-dd-meta"},
+	layout: {dd: "ui-layout-dd", btn: "ui-layout-dd-btn", list: "ui-layout-list", swatch: null, name: "ui-layout-dd-name", meta: "ui-layout-dd-meta"},
+};
 
 function initTheme() {
-	initThemeDropdown();
+	initThemeDropdown("colors");
+	initThemeDropdown("layout");
+	document.addEventListener("pointerdown", function(ev) {
+		for (let kind of Object.keys(MENUS)) {
+			if (themeMenuOpen(kind) && !$(MENUS[kind].dd).contains(ev.target) && !ev.target.closest("div.modal")) {
+				closeThemeMenu(kind, false);
+			}
+		}
+	}, true);
 	$("ui-open-new-switch").addEventListener("change", onOpenNewChange);
 	$("ui-theme-upload-button").addEventListener("click", () => $("ui-theme-upload").click());
 	$("ui-theme-upload").addEventListener("change", onThemeUpload);
-	$("ui-theme-template").addEventListener("click", function() {
-		uiTheme.downloadJson("my-theme.json", uiTheme.makeTemplate("My theme"));
-	});
+	$("ui-theme-template").addEventListener("click", () => uiTheme.downloadText("my-colors.css", uiTheme.makeColorTemplate("My colors")));
+	$("ui-layout-template").addEventListener("click", () => uiTheme.downloadText("my-layout.css", uiTheme.makeLayoutTemplate()));
 	__themes.active = uiTheme.cachedId();
 	renderThemes();
 	refreshThemes();
@@ -112,16 +129,19 @@ function initTheme() {
 
 async function refreshThemes() {
 	try {
-		setThemeState(await uiTheme.api("GET", "state"));
-		applyActiveTheme();
+		let state = await uiTheme.api("GET", "state");
+		setThemeState(state);
+		applyActiveThemes(state);
 	} catch {
-		// No theme service: built-ins only, remembered in this browser
+		// No theme service: built-in color themes only, remembered in this browser
 		__themes.service = false;
 		__themes.writable = false;
+		__themes.layouts = [];
+		__themes.activeLayout = "standard";
 		if (!uiTheme.BUILTINS.some((t) => t.id === __themes.active)) {
 			__themes.active = "blue";
-			applyActiveTheme();
 		}
+		applyActiveThemes(null);
 		renderThemes();
 	}
 }
@@ -129,23 +149,28 @@ async function refreshThemes() {
 function setThemeState(state) {
 	__themes.service = true;
 	__themes.list = state.themes || [];
+	__themes.layouts = state.layouts || [];
 	__themes.active = state.active || "blue";
+	__themes.activeLayout = state.active_layout || "standard";
 	__themes.writable = !!state.writable;
 	__themes.reason = state.reason || "";
 	__themes.openNew = !!state.open_new_ui;
 	renderThemes();
 }
 
-function allThemes() {
-	return [...uiTheme.BUILTINS, ...__themes.list];
+/* Colors from __themes; the layout from a state that carries its CSS (null = standard) */
+function applyActiveThemes(state) {
+	uiTheme.apply(themeItems("colors").find((t) => t.id === __themes.active) || uiTheme.BUILTINS[0]);
+	let css = (state && state.active_layout !== "standard" ? state.active_layout_css : "");
+	uiTheme.applyLayout(css ? {id: state.active_layout, css: css} : null);
 }
 
-function themeById(id) {
-	return allThemes().find((t) => t.id === id);
+function themeItems(kind) {
+	return (kind === "colors" ? [...uiTheme.BUILTINS, ...__themes.list] : [STANDARD_LAYOUT, ...__themes.layouts]);
 }
 
-function applyActiveTheme() {
-	uiTheme.apply(themeById(__themes.active) || uiTheme.BUILTINS[0]);
+function activeOf(kind) {
+	return (kind === "colors" ? __themes.active : __themes.activeLayout);
 }
 
 function themeIcon(name, cls) {
@@ -167,14 +192,19 @@ function themeButton(icon, title, cls, handler) {
 	return btn;
 }
 
-function themeMenuOpen() {
-	return !$("ui-theme-list").classList.contains("hidden");
+function themeMenuOpen(kind) {
+	return !$(MENUS[kind].list).classList.contains("hidden");
 }
 
-function openThemeMenu(focusActive) {
-	let menu = $("ui-theme-list");
+function openThemeMenu(kind, focusActive) {
+	for (let other of Object.keys(MENUS)) {
+		if (other !== kind && themeMenuOpen(other)) {
+			closeThemeMenu(other, false);
+		}
+	}
+	let menu = $(MENUS[kind].list);
 	menu.classList.remove("hidden");
-	$("ui-theme-dd-btn").setAttribute("aria-expanded", "true");
+	$(MENUS[kind].btn).setAttribute("aria-expanded", "true");
 	let active = menu.querySelector(".theme-card.active") || menu.querySelector(".theme-card");
 	if (active) {
 		menu.scrollTop = Math.max(0, active.offsetTop - menu.clientHeight / 2 + active.offsetHeight / 2);
@@ -185,33 +215,28 @@ function openThemeMenu(focusActive) {
 	}
 }
 
-function closeThemeMenu(focusButton) {
-	$("ui-theme-list").classList.add("hidden");
-	$("ui-theme-dd-btn").setAttribute("aria-expanded", "false");
+function closeThemeMenu(kind, focusButton) {
+	$(MENUS[kind].list).classList.add("hidden");
+	$(MENUS[kind].btn).setAttribute("aria-expanded", "false");
 	if (focusButton) {
-		$("ui-theme-dd-btn").focus();
+		$(MENUS[kind].btn).focus();
 	}
 }
 
-function initThemeDropdown() {
-	let dd = $("ui-theme-dd");
-	let menu = $("ui-theme-list");
+function initThemeDropdown(kind) {
+	let m = MENUS[kind];
+	let menu = $(m.list);
 	// detail === 0 means the click came from the keyboard (Enter/Space): then move focus into the menu
-	$("ui-theme-dd-btn").addEventListener("click", (ev) => (themeMenuOpen() ? closeThemeMenu(false) : openThemeMenu(ev.detail === 0)));
-	document.addEventListener("pointerdown", function(ev) {
-		if (themeMenuOpen() && !dd.contains(ev.target) && !ev.target.closest("div.modal")) {
-			closeThemeMenu(false);
-		}
-	}, true);
-	dd.addEventListener("keydown", function(ev) {
-		if (ev.key === "Escape" && themeMenuOpen()) {
+	$(m.btn).addEventListener("click", (ev) => (themeMenuOpen(kind) ? closeThemeMenu(kind, false) : openThemeMenu(kind, ev.detail === 0)));
+	$(m.dd).addEventListener("keydown", function(ev) {
+		if (ev.key === "Escape" && themeMenuOpen(kind)) {
 			ev.preventDefault();
 			ev.stopPropagation();
-			closeThemeMenu(true);
+			closeThemeMenu(kind, true);
 		} else if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
 			ev.preventDefault();
-			if (!themeMenuOpen()) {
-				openThemeMenu(true);
+			if (!themeMenuOpen(kind)) {
+				openThemeMenu(kind, true);
 				return;
 			}
 			let rows = [...menu.querySelectorAll(".tc-main")];
@@ -229,8 +254,12 @@ function themeMeta(theme) {
 	].filter(Boolean).join(" · "));
 }
 
-function fillSwatch(el, theme) {
+function fillSwatch(el, kind, theme) {
 	el.replaceChildren();
+	if (kind === "layout") {
+		el.append(themeIcon("layout", "sm"));
+		return;
+	}
 	for (let color of uiTheme.swatchOf(theme)) {
 		let chip = document.createElement("i");
 		chip.style.background = color;
@@ -238,12 +267,13 @@ function fillSwatch(el, theme) {
 	}
 }
 
-function renderThemes() {
-	let list = $("ui-theme-list");
+function renderThemeMenu(kind) {
+	let m = MENUS[kind];
+	let list = $(m.list);
 	let focusedId = (list.contains(document.activeElement) ? document.activeElement.closest(".theme-card").dataset.id : null);
 	list.replaceChildren();
-	for (let theme of allThemes()) {
-		let active = (theme.id === __themes.active);
+	for (let theme of themeItems(kind)) {
+		let active = (theme.id === activeOf(kind));
 		let card = document.createElement("div");
 		card.className = "theme-card" + (active ? " active" : "");
 		card.dataset.id = theme.id;
@@ -254,8 +284,8 @@ function renderThemes() {
 		main.setAttribute("aria-selected", String(active));
 		main.title = theme.description || "";
 		let swatch = document.createElement("span");
-		swatch.className = "tc-swatch";
-		fillSwatch(swatch, theme);
+		swatch.className = "tc-swatch" + (kind === "layout" ? " tc-layout" : "");
+		fillSwatch(swatch, kind, theme);
 		let text = document.createElement("span");
 		text.className = "tc-text";
 		let name = document.createElement("span");
@@ -266,37 +296,44 @@ function renderThemes() {
 		meta.textContent = themeMeta(theme);
 		text.append(name, meta);
 		main.append(swatch, text, themeIcon("check", "tc-check"));
-		main.addEventListener("click", () => selectTheme(theme.id));
+		main.addEventListener("click", () => selectTheme(kind, theme.id));
 		card.append(main);
 
 		if (!theme.builtin) {
-			card.append(themeButton("download", `Download ${theme.name}`, "tc-dl", () => downloadTheme(theme)));
+			card.append(themeButton("download", `Download ${theme.name}`, "tc-dl", () => downloadTheme(kind, theme)));
 			if (__themes.writable) {
-				card.append(themeButton("trash", `Delete ${theme.name}`, "tc-del", () => deleteTheme(theme)));
+				card.append(themeButton("trash", `Delete ${theme.name}`, "tc-del", () => deleteTheme(kind, theme)));
 			}
 		}
 		list.append(card);
 	}
 
-	let current = themeById(__themes.active) || uiTheme.BUILTINS[0];
-	fillSwatch($("ui-theme-dd-swatch"), current);
-	$("ui-theme-dd-name").textContent = current.name;
-	$("ui-theme-dd-meta").textContent = themeMeta(current);
+	let current = themeItems(kind).find((t) => t.id === activeOf(kind)) || themeItems(kind)[0];
+	if (m.swatch) {
+		fillSwatch($(m.swatch), kind, current);
+	}
+	$(m.name).textContent = current.name;
+	$(m.meta).textContent = themeMeta(current);
 	if (focusedId) {
 		let row = list.querySelector(`.theme-card[data-id="${CSS.escape(focusedId)}"] .tc-main`);
 		if (row) {
 			row.focus();
 		}
 	}
+}
 
+function renderThemes() {
+	renderThemeMenu("colors");
+	renderThemeMenu("layout");
+	$("ui-layout-dd-btn").disabled = !__themes.service;
 	$("ui-theme-upload-button").disabled = !(__themes.service && __themes.writable);
 	let note;
 	if (!__themes.service) {
-		note = "The theme service isn't installed or isn't running, so only the built-in themes are available and your pick is saved in this browser only.";
+		note = "The theme service isn't installed or isn't running, so only the built-in color themes are available and your pick is saved in this browser only.";
 	} else if (!__themes.writable) {
 		note = `Uploads are off: ${__themes.reason} Your pick is saved in this browser only.`;
 	} else {
-		note = "Your pick applies to every browser that opens this PiKVM. Upload a .json theme file, or get a template of the colors on screen to start from.";
+		note = "Your picks apply to every browser that opens this PiKVM. Upload a .css theme file, or get a template to start from.";
 	}
 	$("ui-theme-note").textContent = note;
 	renderOpenNew();
@@ -335,6 +372,7 @@ async function onOpenNewChange() {
 	}
 }
 
+/* ---------- Theme actions ---------------------------------------------------- */
 function showThemeError(msg) {
 	let el = $("ui-theme-error");
 	el.textContent = msg;
@@ -345,43 +383,65 @@ function hideThemeError() {
 	$("ui-theme-error").classList.add("hidden");
 }
 
-async function selectTheme(id) {
-	let theme = themeById(id);
+async function selectTheme(kind, id) {
+	let theme = themeItems(kind).find((t) => t.id === id);
 	if (!theme) {
 		return;
 	}
 	hideThemeError();
-	let hadFocus = $("ui-theme-list").contains(document.activeElement);
-	closeThemeMenu(hadFocus);
-	__themes.active = id;
-	uiTheme.apply(theme);
-	renderThemes();
-	if (__themes.service && __themes.writable) {
+	closeThemeMenu(kind, $(MENUS[kind].list).contains(document.activeElement));
+	if (kind === "colors") {
+		__themes.active = id;
+		uiTheme.apply(theme); // Right away; the PiKVM catches up below
+		renderThemes();
+		if (__themes.service && __themes.writable) {
+			try {
+				setThemeState(await uiTheme.api("POST", "select", {"id": id}));
+			} catch (ex) {
+				showThemeError(`Couldn't save the theme on the PiKVM (${ex.message}). It's applied in this browser for now.`);
+			}
+		}
+	} else {
+		if (!__themes.service) {
+			return;
+		}
+		__themes.activeLayout = id;
+		renderThemes();
 		try {
-			setThemeState(await uiTheme.api("POST", "select", {"id": id}));
+			let state = await uiTheme.api("POST", "select-layout", {"id": id});
+			setThemeState(state);
+			applyActiveThemes(state);
 		} catch (ex) {
-			showThemeError(`Couldn't save the theme on the PiKVM (${ex.message}). It's applied in this browser for now.`);
+			showThemeError(`Couldn't switch the layout: ${ex.message}`);
+			refreshThemes();
 		}
 	}
 }
 
-function downloadTheme(theme) {
-	let doc = {format: uiTheme.FORMAT};
-	for (let key of ["name", "author", "version", "description", "base", "colors"]) {
-		doc[key] = theme[key];
+async function downloadTheme(kind, theme) {
+	hideThemeError();
+	try {
+		let resp = await fetch(uiTheme.API + (kind === "colors" ? "themes/" : "layouts/") + encodeURIComponent(theme.id), {cache: "no-store", credentials: "same-origin"});
+		if (!resp.ok) {
+			throw new Error(`error ${resp.status}`);
+		}
+		uiTheme.downloadText(`${theme.id}.css`, await resp.text());
+	} catch (ex) {
+		showThemeError(`Couldn't download the theme (${ex.message})`);
 	}
-	uiTheme.downloadJson(`${theme.id}.json`, doc);
 }
 
-async function deleteTheme(theme) {
-	let msg = `Delete the theme <b>${tools.escape(theme.name)}</b>?<br>It's removed for every browser that uses this PiKVM.`;
+async function deleteTheme(kind, theme) {
+	let what = (kind === "colors" ? "color theme" : "layout theme");
+	let msg = `Delete the ${what} <b>${tools.escape(theme.name)}</b>?<br>It's removed for every browser that uses this PiKVM.`;
 	if (!(await wm.confirm(msg))) {
 		return;
 	}
 	hideThemeError();
 	try {
-		setThemeState(await uiTheme.api("DELETE", "themes/" + encodeURIComponent(theme.id)));
-		applyActiveTheme();
+		let state = await uiTheme.api("DELETE", (kind === "colors" ? "themes/" : "layouts/") + encodeURIComponent(theme.id));
+		setThemeState(state);
+		applyActiveThemes(state);
 	} catch (ex) {
 		showThemeError(`Couldn't delete the theme: ${ex.message}`);
 	}
@@ -395,9 +455,9 @@ async function onThemeUpload() {
 		return;
 	}
 	hideThemeError();
-	let parsed;
+	let picked;
 	try {
-		parsed = await uiTheme.readThemeFile(file);
+		picked = await uiTheme.readThemeFile(file);
 	} catch (ex) {
 		showThemeError(`${file.name}: ${ex.message}`);
 		return;
@@ -405,7 +465,7 @@ async function onThemeUpload() {
 	try {
 		let result;
 		try {
-			result = await uiTheme.api("POST", "themes", parsed.body);
+			result = await uiTheme.api("POST", "upload", picked.body, picked.contentType);
 		} catch (ex) {
 			if (ex.status !== 409 || /Too many/.test(ex.message)) {
 				throw ex;
@@ -413,10 +473,10 @@ async function onThemeUpload() {
 			if (!(await wm.confirm(`${tools.escape(ex.message)}.<br>Replace it with the one you picked?`))) {
 				return;
 			}
-			result = await uiTheme.api("POST", "themes?replace=1", parsed.body);
+			result = await uiTheme.api("POST", "upload?replace=1", picked.body, picked.contentType);
 		}
 		setThemeState(result);
-		await selectTheme(result.saved); // Uploading a theme almost always means "show me"
+		await selectTheme(result.kind === "layout" ? "layout" : "colors", result.saved); // Uploading almost always means "show me"
 	} catch (ex) {
 		showThemeError(`${file.name}: ${ex.message}`);
 	}

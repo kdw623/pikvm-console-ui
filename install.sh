@@ -59,7 +59,7 @@ reload_nginx() {
 setup_storage() {
 	command -v kvmd-pstrun >/dev/null 2>&1 || return 1
 	local out
-	out="$(timeout 60 kvmd-pstrun -- sh -c 'mkdir -p "$KVMD_PST_DATA/ui-themes/themes" && chown -R kvmd:kvmd "$KVMD_PST_DATA/ui-themes" && echo "PST_DATA=$KVMD_PST_DATA"' 2>/dev/null)" || return 1
+	out="$(timeout 60 kvmd-pstrun -- sh -c 'mkdir -p "$KVMD_PST_DATA/ui-themes/themes" "$KVMD_PST_DATA/ui-themes/layouts" && chown -R kvmd:kvmd "$KVMD_PST_DATA/ui-themes" && echo "PST_DATA=$KVMD_PST_DATA"' 2>/dev/null)" || return 1
 	out="$(echo "$out" | sed -n 's/^PST_DATA=//p' | tail -n 1)"
 	[ -n "$out" ] || return 1
 	echo "$out/ui-themes"

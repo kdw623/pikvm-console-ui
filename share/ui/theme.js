@@ -2,19 +2,17 @@
 "use strict";
 
 /*
- * A theme is a JSON file of color values layered on a base theme (Blue or Carbon):
- *
- *   {"format": "pikvm-console-ui-theme/1", "name": "Ember", "author": "...", "version": "1.0",
- *    "description": "...", "base": "blue", "colors": {"bg": "#0f0c0a", "accent": "#e8742c", ...}}
- *
- * Uploaded themes are stored on the PiKVM by the kvmd-ui-themes service (/ui-themes/) and the
- * active theme applies to every browser. Without the service, only the built-ins are offered
- * and the pick is remembered in this browser.
+ * Themes are .css files with a header comment (@name, @author, @version, @description, @type).
+ *   - Color themes (@type colors, @base blue|carbon): one ":root { }" block of color variables.
+ *   - Layout themes (@type layout): any CSS, minus anything that loads from the network.
+ * The kvmd-ui-themes service (/ui-themes/) validates and stores them on the PiKVM, and one of
+ * each is active for every browser. Without the service, only the built-in color themes are
+ * offered and the pick is remembered in this browser.
  */
 
 export const FORMAT = "pikvm-console-ui-theme/1";
 export const API = new URL("../../ui-themes/", import.meta.url).href;
-export const MAX_BYTES = 4096;
+export const MAX_BYTES = 64 * 1024;
 
 export const TOKENS = [
 	"bg", "topbar", "panel", "surface", "surface-2", "surface-3",
@@ -33,6 +31,7 @@ export const BUILTINS = [
 // Same rule as the service: hex, or rgb()/rgba()/hsl()/hsla() made of numbers only.
 const VALUE_RE = /^(#[0-9a-fA-F]{3,4}|#[0-9a-fA-F]{6}|#[0-9a-fA-F]{8}|(rgb|rgba|hsl|hsla)\([0-9.%\s,/+\-deg]{1,60}\))$/;
 const CACHE_KEY = "ui.themeCache";
+const LAYOUT_CACHE_KEY = "ui.layoutCache";
 
 
 export function swatchOf(theme) {
@@ -86,6 +85,43 @@ export function apply(theme) {
 }
 
 
+/* Apply a layout theme ({id, css}), or the built-in Standard layout (null). Its <style> goes
+ * last in <head>, after the UI's own stylesheets, so it wins ties. */
+export function applyLayout(layout) {
+	let root = document.documentElement;
+	let style = document.getElementById("ui-theme-layout");
+	if (layout && layout.css) {
+		if (!style) {
+			style = document.createElement("style");
+			style.id = "ui-theme-layout";
+		}
+		document.head.appendChild(style); // (re)append: always last
+		style.textContent = layout.css;
+		root.dataset.layoutTheme = layout.id;
+	} else {
+		if (style) {
+			style.remove();
+		}
+		delete root.dataset.layoutTheme;
+	}
+	try {
+		if (layout && layout.css) {
+			localStorage.setItem(LAYOUT_CACHE_KEY, JSON.stringify({id: layout.id, css: layout.css}));
+		} else {
+			localStorage.removeItem(LAYOUT_CACHE_KEY);
+		}
+	} catch { /* private mode, or too big to cache */ }
+}
+
+// kvmd's scripts add stylesheets of their own later on (x-desktop.css, x-mobile.css); keep the
+// layout theme's <style> after them so it still wins ties.
+new MutationObserver(function() {
+	let style = document.getElementById("ui-theme-layout");
+	if (style && document.head.lastElementChild !== style) {
+		document.head.appendChild(style);
+	}
+}).observe(document.head, {childList: true});
+
 export function cachedId() {
 	try {
 		let cache = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
@@ -101,10 +137,10 @@ export function cachedId() {
 
 /* Talk to the theme service. Resolves with "result"; rejects with an Error whose
  * .status is the HTTP status (0 = the service isn't installed or isn't reachable). */
-export async function api(method, path, body) {
+export async function api(method, path, body, contentType="application/json") {
 	let opts = {method: method, cache: "no-store", credentials: "same-origin", headers: {"X-UI-Themes": "1"}};
 	if (body !== undefined) {
-		opts.headers["Content-Type"] = "application/json";
+		opts.headers["Content-Type"] = contentType;
 		opts.body = (typeof body === "string" ? body : JSON.stringify(body));
 	}
 	let resp;
@@ -120,7 +156,7 @@ export async function api(method, path, body) {
 		data = await resp.json();
 	} catch { /* HTML error page: nginx without the extra, or a login redirect */ }
 	if (data === null || typeof data.ok !== "boolean") {
-		let err = new Error(resp.status === 413 ? "Theme file is too big (max 4 KB)" : "The theme service isn't installed or isn't running");
+		let err = new Error(resp.status === 413 ? "Theme file is too big (max 64 KB)" : "The theme service isn't installed or isn't running");
 		err.status = (resp.status === 413 ? 413 : 0);
 		throw err;
 	}
@@ -143,52 +179,96 @@ export async function syncActive() {
 			let builtin = BUILTINS.find((b) => b.id === result.id) || BUILTINS[0];
 			apply(builtin);
 		}
+		applyLayout(result.layout || null);
 	} catch { /* no service: keep what the page already applied from the cache */ }
 }
 
 
-/* Read an uploaded file and return compact JSON text ready to send (or throw a friendly Error). */
+/* Read a picked theme file (.css, or a .json color theme from 0.4.x). The service does the real checks. */
 export async function readThemeFile(file) {
-	if (file.size > 64 * 1024) {
-		throw new Error("That file is too big to be a theme");
+	if (file.size > MAX_BYTES) {
+		throw new Error("Theme file is too big (max 64 KB)");
 	}
-	let text = await file.text();
-	let doc;
-	try {
-		doc = JSON.parse(text.replace(/^\uFEFF/, ""));
-	} catch (ex) {
-		throw new Error(`That file isn't valid JSON (${ex.message})`);
+	let text = (await file.text()).replace(/^\uFEFF/, "");
+	let isJson = /^\s*\{/.test(text);
+	if (!isJson && !/@name\s/.test(text)) {
+		throw new Error("That doesn't look like a theme: it needs a header comment with @name (get a template to see the format)");
 	}
-	if (doc === null || typeof doc !== "object" || Array.isArray(doc)) {
-		throw new Error("A theme file must be a JSON object");
-	}
-	let compact = JSON.stringify(doc);
-	if (new Blob([compact]).size > MAX_BYTES) {
-		throw new Error("Theme file is too big (max 4 KB). Remove the description or unused fields.");
-	}
-	return {doc: doc, body: compact};
+	return {body: text, contentType: (isJson ? "application/json" : "text/css")};
 }
 
 
-/* A starting point for a new theme: every color of the theme on screen right now. */
-export function makeTemplate(name) {
+/* A starting point for a color theme: every color of the theme on screen right now. */
+export function makeColorTemplate(name) {
 	let cs = getComputedStyle(document.documentElement);
-	let colors = {};
+	let decls = "";
 	for (let token of TOKENS) {
 		let value = cs.getPropertyValue("--" + token).trim();
 		if (VALUE_RE.test(value)) {
-			colors[token] = value;
+			decls += `\t--${token}: ${value};\n`;
 		}
 	}
-	return {
-		format: FORMAT,
-		name: name || "My theme",
-		author: "",
-		version: "1.0",
-		description: "",
-		base: document.documentElement.dataset.theme || "blue",
-		colors: colors,
-	};
+	return [
+		"/*",
+		` * @name ${name || "My colors"}`,
+		" * @author Your name",
+		" * @version 1.0",
+		" * @description What it looks like, in a sentence.",
+		" * @type colors",
+		` * @base ${document.documentElement.dataset.theme || "blue"}`,
+		" *",
+		" * Only color variables, in one :root block. Values: #hex, rgb(), rgba(), hsl() or hsla().",
+		" * Delete any line you don't want to change; it then comes from the base theme.",
+		" */",
+		":root {",
+		decls + "}",
+		"",
+	].join("\n");
+}
+
+/* A starting point for a layout theme. */
+export function makeLayoutTemplate() {
+	return `/*
+ * @name My layout
+ * @author Your name
+ * @version 1.0
+ * @description What it changes, in a sentence.
+ * @type layout
+ *
+ * Any CSS is allowed except things that load from the network or could leak what you type:
+ * url(), @import, image-set(), src(), backslash escapes and "<". The size limit is 64 KB.
+ * Element ids and classes: open the browser's developer tools (F12) and inspect the page.
+ * Phones (720px wide and under) have their own layout; wrap rules in a media query to target
+ * one or the other, like the examples below.
+ */
+
+/* Bigger screens only */
+@media (min-width: 721px) {
+	/* A narrower tool panel (standard: 380px) */
+	#panel { width: 340px; }
+
+	/* A shorter top bar (standard: 56px) */
+	#topbar { height: 50px; }
+}
+
+/* Phones only */
+@media (max-width: 720px) {
+	/* Bigger phone keyboard keys */
+	/* #keyboard-phone .kp-row .key { height: 42px; } */
+}
+`;
+}
+
+export function downloadText(filename, text, type="text/css") {
+	let blob = new Blob([text], {type: type});
+	let url = URL.createObjectURL(blob);
+	let a = document.createElement("a");
+	a.href = url;
+	a.download = filename;
+	document.body.appendChild(a);
+	a.click();
+	a.remove();
+	setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
 

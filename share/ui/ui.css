@@ -435,6 +435,7 @@ body:not(.mode-terminal) #stage #webterm-window { visibility: hidden !important;
 .ui .theme-card button.tc-main:focus-visible { outline: 2px solid var(--accent-border); outline-offset: -2px; }
 .tc-swatch { flex: none; display: flex; width: 40px; height: 28px; border-radius: 7px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.10); }
 .tc-swatch i { flex: 1; }
+.tc-swatch.tc-layout { align-items: center; justify-content: center; background: var(--surface-2); color: var(--text-dim); }
 .tc-text { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .tc-name { font-weight: 600; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tc-meta { color: var(--text-faint); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

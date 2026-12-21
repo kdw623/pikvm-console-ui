@@ -1,19 +1,48 @@
 """Tests for kvmd-ui-themes over its unix socket (direct and fake-pstrun writers).
 
-Run from anywhere: python3 tests/test_themes_service.py (Linux, Python 3; uses /tmp)."""
+Run from anywhere: python3 tests/test_themes_service.py (Linux, Python 3; uses /tmp).
+A fake kvmd answers the upload login check: the cookie auth_token=good is signed in.
+"""
 import http.client
+import http.server
 import json
 import os
 import shutil
 import socket
+import socketserver
 import subprocess
 import sys
+import threading
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SVC = os.path.join(ROOT, "server", "kvmd-ui-themes.py")
-EX = os.path.join(ROOT, "themes")
+THEMES = os.path.join(ROOT, "themes")
+KVMD_SOCK = "/tmp/uit-fake-kvmd.sock"
 fails = 0
+
+
+# ----- Fake kvmd: GET /auth/check -> 200 only for the right cookie -----------
+class _FakeKvmd(http.server.BaseHTTPRequestHandler):
+    def address_string(self):
+        return "x"
+
+    def log_message(self, *_):
+        pass
+
+    def do_GET(self):
+        ok = (self.path == "/auth/check" and "auth_token=good" in self.headers.get("Cookie", ""))
+        self.send_response(200 if ok else 401)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+
+def start_fake_kvmd():
+    if os.path.exists(KVMD_SOCK):
+        os.unlink(KVMD_SOCK)
+    srv = socketserver.ThreadingUnixStreamServer(KVMD_SOCK, _FakeKvmd)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv
 
 
 class UConn(http.client.HTTPConnection):
@@ -26,12 +55,15 @@ class UConn(http.client.HTTPConnection):
         self.sock.connect(self.upath)
 
 
-def req(sock, method, path, body=None, headers=None, raw=None):
+def req(sock, method, path, body=None, headers=None, raw=None, ctype=None):
     c = UConn(sock)
     h = dict(headers or {})
-    data = raw if raw is not None else (json.dumps(body).encode() if body is not None else None)
+    if raw is not None:
+        data = raw if isinstance(raw, bytes) else raw.encode("utf-8")
+    else:
+        data = (json.dumps(body).encode() if body is not None else None)
     if data is not None:
-        h.setdefault("Content-Type", "application/json")
+        h.setdefault("Content-Type", ctype or "application/json")
     c.request(method, path, body=data, headers=h)
     r = c.getresponse()
     out = r.read()
@@ -44,7 +76,7 @@ def req(sock, method, path, body=None, headers=None, raw=None):
 
 def check(name, cond, detail=""):
     global fails
-    print(("PASS " if cond else "FAIL ") + name + ("" if cond else f"  -> {detail}"))
+    print(("PASS " if cond else "FAIL ") + name + ("" if cond else f"  -> {str(detail)[:400]}"))
     if not cond:
         fails += 1
 
@@ -54,7 +86,8 @@ def start(tmp, writer, extra=()):
     if os.path.exists(sock):
         os.unlink(sock)
     p = subprocess.Popen([sys.executable, SVC, "--socket", sock, "--data-dir", f"{tmp}/data", "--writer", writer,
-                          "--tmp-dir", tmp, "--flag-file", f"{tmp}/flag", *extra], stderr=subprocess.PIPE, text=True)
+                          "--tmp-dir", tmp, "--flag-file", f"{tmp}/flag", "--kvmd-socket", KVMD_SOCK, *extra],
+                         stderr=subprocess.PIPE, text=True)
     for _ in range(50):
         if os.path.exists(sock):
             break
@@ -62,88 +95,174 @@ def start(tmp, writer, extra=()):
     return p, sock
 
 
+def read(*parts):
+    with open(os.path.join(THEMES, *parts), encoding="utf-8") as fh:
+        return fh.read()
+
+
+LAYOUT = """/*
+ * @name Test Layout
+ * @author Tester
+ * @version 1.0
+ * @description For tests.
+ * @type layout
+ */
+#panel { width: 300px; }
+.tb-label { display: none; }
+"""
+
+
 def run_suite(tmp, writer, extra=()):
     shutil.rmtree(tmp, ignore_errors=True)
     os.makedirs(f"{tmp}/data/themes")
     p, s = start(tmp, writer, extra)
     G = {"X-UI-Themes": "1"}
-    ember = json.load(open(f"{EX}/ember.json"))
-    moss = json.load(open(f"{EX}/moss.json"))
+    A = {"X-UI-Themes": "1", "Cookie": "auth_token=good"}
+    CSS = "text/css"
+    ember = read("colors", "ember.css")
+    moss = read("colors", "moss.css")
+    compact = read("layouts", "compact.css")
+
+    def up(text, headers=A, query="", ctype=CSS):
+        return req(s, "POST", "/upload" + query, None, headers, raw=text, ctype=ctype)
+
     try:
         st, j, h = req(s, "GET", "/state")
-        check(f"[{writer}] empty state", st == 200 and j["result"]["themes"] == [] and j["result"]["active"] == "blue" and j["result"]["writable"], j)
+        r = j["result"]
+        check(f"[{writer}] empty state", st == 200 and r["themes"] == [] and r["layouts"] == [] and r["active"] == "blue"
+              and r["active_layout"] == "standard" and r["writable"], j)
         check(f"[{writer}] no-store header", h.get("Cache-Control") == "no-store", h)
         check(f"[{writer}] socket mode 660", oct(os.stat(s).st_mode & 0o777) == "0o660", oct(os.stat(s).st_mode))
 
-        st, j, _ = req(s, "POST", "/themes", ember)
+        # --- upload guard + login check
+        st, j, _ = up(ember, headers={"Cookie": "auth_token=good"})
         check(f"[{writer}] upload without guard header -> 403", st == 403, (st, j))
-        st, j, _ = req(s, "POST", "/themes", ember, G)
-        check(f"[{writer}] upload ember", st == 200 and j["result"]["saved"] == "ember", (st, j))
-        st, j, _ = req(s, "POST", "/themes", moss, G)
+        st, j, _ = up(ember, headers=G)
+        check(f"[{writer}] upload not signed in -> 401", st == 401 and "Sign in" in j["result"]["error"], (st, j))
+        st, j, _ = up(ember, headers={**G, "Cookie": "auth_token=bad"})
+        check(f"[{writer}] upload with a bad cookie -> 401", st == 401, (st, j))
+
+        # --- color themes (CSS)
+        st, j, _ = up(ember)
+        check(f"[{writer}] upload ember.css", st == 200 and j["result"]["saved"] == "ember" and j["result"]["kind"] == "colors", (st, j))
+        st, j, _ = up(moss)
         names = [t["name"] for t in j["result"]["themes"]]
-        check(f"[{writer}] upload moss, list sorted", st == 200 and names == ["Ember", "Moss"], (st, names))
-        st, j, _ = req(s, "POST", "/themes", ember, G)
+        moss_t = next((t for t in j["result"]["themes"] if t["id"] == "moss"), {})
+        check(f"[{writer}] upload moss.css (base carbon), list sorted", st == 200 and names == ["Ember", "Moss"] and moss_t.get("base") == "carbon", (st, names))
+        st, j, _ = up(ember)
         check(f"[{writer}] duplicate -> 409", st == 409 and "already exists" in j["result"]["error"], (st, j))
-        ember2 = dict(ember, description="Replaced")
-        st, j, _ = req(s, "POST", "/themes?replace=1", ember2, G)
+        st, j, _ = up(ember.replace("Warm charcoal", "Replaced"), query="?replace=1")
         desc = [t["description"] for t in j["result"]["themes"] if t["id"] == "ember"]
-        check(f"[{writer}] replace=1 overwrites", st == 200 and desc == ["Replaced"], (st, desc))
+        check(f"[{writer}] replace=1 overwrites", st == 200 and desc and desc[0].startswith("Replaced"), (st, desc))
+        legacy = {"format": "pikvm-console-ui-theme/1", "name": "Legacy", "base": "blue", "colors": {"accent": "#ff00ff"}}
+        st, j, _ = up(json.dumps(legacy), ctype="application/json")
+        check(f"[{writer}] legacy .json color theme still accepted", st == 200 and j["result"]["saved"] == "legacy", (st, j))
 
-        bad = [
-            ("injection in value", dict(ember, colors={"bg": "red; } body { background: url(http://x) "}), "Not a valid color"),
-            ("url() value", dict(ember, colors={"bg": "url(http://x)"}), "Not a valid color"),
-            ("nested paren", dict(ember, colors={"bg": "rgb(1,2,3));x:y"}), "Not a valid color"),
-            ("unknown token", dict(ember, colors={"background": "#fff"}), "Unknown color names"),
-            ("unknown field", dict(ember, script="alert(1)"), "Unknown fields"),
-            ("builtin name", dict(ember, name="Carbon"), "built-in"),
-            ("no name", dict(ember, name=""), "needs a \"name\""),
-            ("bad base", dict(ember, base="light"), "\"base\" must be"),
-            ("wrong format", dict(ember, format="other/2"), "Unknown theme format"),
-            ("empty colors", dict(ember, colors={}), "at least one color"),
-            ("long name", dict(ember, name="x" * 41), "too long"),
+        hdr = "/*\n * @name Bad\n * @type colors\n */\n"
+        bad_colors = [
+            ("CSS injection via braces", hdr + ":root { --bg: red; } body { background: url(http://x/) } :root { --text: #fff; }", "single \":root { }\" block"),
+            ("url() as a value", hdr + ":root { --bg: url(http://x/); }", "Not a valid color"),
+            ("non-variable property", hdr + ":root { color: red; }", "Only color variables"),
+            ("unknown variable", hdr + ":root { --background: #fff; }", "Unknown color names"),
+            ("other selectors", hdr + "body { --bg: #000; }", "single \":root { }\" block"),
+            ("no name", "/*\n * @type colors\n */\n:root { --bg: #000; }", "needs a name"),
+            ("built-in name", "/*\n * @name Carbon\n */\n:root { --bg: #000; }", "built-in"),
+            ("bad base", "/*\n * @name X\n * @base light\n */\n:root { --bg: #000; }", "must be one of"),
+            ("bad type", "/*\n * @name X\n * @type sparkles\n */\n:root { --bg: #000; }", "@type"),
+            ("unclosed comment", hdr + ":root { --bg: #000; } /* oops", "never closed"),
+            ("empty colors", hdr + ":root { }", "at least one color"),
         ]
-        for label, doc, msg in bad:
-            st, j, _ = req(s, "POST", "/themes", doc, G)
-            check(f"[{writer}] reject {label}", st == 400 and msg in j["result"]["error"], (st, j))
-        st, j, _ = req(s, "POST", "/themes", None, G, raw=b"{not json")
-        check(f"[{writer}] reject invalid JSON", st == 400 and "valid JSON" in j["result"]["error"], (st, j))
-        st, j, _ = req(s, "POST", "/themes", None, G, raw=b"x" * 5000)
-        check(f"[{writer}] reject 5 KB body -> 413", st == 413, (st, j))
-        st, j, _ = req(s, "POST", "/themes", None, {**G, "Content-Type": "text/plain"}, raw=b"{}")
-        check(f"[{writer}] reject non-JSON content type -> 415", st == 415, (st, j))
-        ok_vals = dict(ember, name="Values", colors={"bg": "#abc", "text": "#aabbccdd", "accent": "hsl(210 50% 40%)",
-                                                      "accent-soft": "hsla(210, 50%, 40%, .2)", "--surface": "rgb(1 2 3 / 50%)"})
-        st, j, _ = req(s, "POST", "/themes", ok_vals, G)
+        for label, text, msg in bad_colors:
+            st, j, _ = up(text)
+            check(f"[{writer}] reject color theme: {label}", st == 400 and msg in j["result"]["error"], (st, j))
+        ok_vals = "/*\n * @name Values\n */\n:root { --bg: #abc; --text: #aabbccdd; --accent: hsl(210 50% 40%); --accent-soft: hsla(210, 50%, 40%, .2); --surface: rgb(1 2 3 / 50%) }"
+        st, j, _ = up(ok_vals)
         saved = next((t for t in j["result"]["themes"] if t["id"] == "values"), {}) if st == 200 else {}
-        check(f"[{writer}] accept hex3/hex8/hsl/hsla/rgb-slash and --prefix", st == 200 and saved.get("colors", {}).get("surface") == "rgb(1 2 3 / 50%)", (st, j))
+        check(f"[{writer}] accept hex3/hex8/hsl/hsla/rgb-slash, default type colors", st == 200 and saved.get("colors", {}).get("surface") == "rgb(1 2 3 / 50%)", (st, j))
 
+        # --- layout themes
+        st, j, _ = up(LAYOUT)
+        check(f"[{writer}] upload a layout theme", st == 200 and j["result"]["kind"] == "layout" and j["result"]["saved"] == "test-layout", (st, j))
+        st, j, _ = up(compact)
+        check(f"[{writer}] upload compact.css from the themes folder", st == 200 and j["result"]["saved"] == "compact", (st, j))
+        big = LAYOUT.replace("Test Layout", "Big One") + "".join(f".x{i} {{ margin: {i}px; }}\n" for i in range(900))
+        st, j, _ = up(big)
+        check(f"[{writer}] layout over 4 KB ({len(big) // 1024} KB) accepted", st == 200, (st, j))
+        lhdr = "/*\n * @name Evil\n * @type layout\n */\n"
+        bad_layouts = [
+            ("url()", lhdr + "body { background: url(https://evil.example/x.png); }", "url()"),
+            ("URL() uppercase", lhdr + "body { background: URL(https://evil.example/x.png); }", "url()"),
+            ("@import", lhdr + "@import 'https://evil.example/x.css';", "@import"),
+            ("escape trick u\\72l(", lhdr + "body { background: u\\72l(https://evil.example/); }", "Backslashes"),
+            ("image-set()", lhdr + "body { background: image-set('x.png' 1x); }", "image-set()"),
+            ("src()", lhdr + "body { background: src('x'); }", "src()"),
+            ("expression()", lhdr + "body { width: expression(alert(1)); }", "expression()"),
+            ("< (style breakout)", lhdr + "body { color: red; } </style><script>alert(1)</script>", "\"<\""),
+            ("unbalanced braces", lhdr + "body { color: red; ", "braces"),
+            ("extra closing brace", lhdr + "body { color: red; } }", "braces"),
+            ("unclosed comment", lhdr + "body { color: red; } /* oops", "never closed"),
+            ("empty", lhdr + "  /* just a comment */ ", "no CSS"),
+            ("built-in name", "/*\n * @name Standard\n * @type layout\n */\nbody { margin: 0; }", "built-in layout"),
+        ]
+        for label, text, msg in bad_layouts:
+            st, j, _ = up(text)
+            check(f"[{writer}] reject layout: {label}", st == 400 and msg in j["result"]["error"], (st, j))
+        st, j, _ = up("x" * (65 * 1024))
+        check(f"[{writer}] reject 65 KB body -> 413", st == 413, (st, j))
+        st, j, _ = up("{}", ctype="text/html")
+        check(f"[{writer}] reject wrong content type -> 415", st == 415, (st, j))
+
+        # --- selection
         st, j, _ = req(s, "POST", "/select", {"id": "moss"}, G)
-        check(f"[{writer}] set active moss", st == 200 and j["result"]["active"] == "moss", (st, j))
+        check(f"[{writer}] select color theme moss", st == 200 and j["result"]["active"] == "moss", (st, j))
+        st, j, _ = req(s, "POST", "/select-layout", {"id": "compact"}, G)
+        check(f"[{writer}] select layout compact (state carries its CSS)", st == 200 and j["result"]["active_layout"] == "compact"
+              and "@name Compact" in j["result"]["active_layout_css"], (st, j))
         st, j, _ = req(s, "GET", "/active")
-        check(f"[{writer}] /active returns tokens", st == 200 and j["result"]["id"] == "moss" and j["result"]["theme"]["base"] == "carbon", (st, j))
-        st, j, _ = req(s, "POST", "/select", {"id": "nope"}, G)
-        check(f"[{writer}] set unknown active -> 404", st == 404, (st, j))
+        r = j["result"]
+        check(f"[{writer}] /active returns colors + layout CSS", st == 200 and r["id"] == "moss" and r["theme"]["base"] == "carbon"
+              and r["layout"]["id"] == "compact" and "#panel" not in "" and "@type layout" in r["layout"]["css"], (st, j))
+        st, j, _ = req(s, "POST", "/select-layout", {"id": "nope"}, G)
+        check(f"[{writer}] select unknown layout -> 404", st == 404, (st, j))
         st, j, _ = req(s, "POST", "/select", {"id": "carbon"}, G)
-        check(f"[{writer}] set builtin active", st == 200 and j["result"]["active"] == "carbon", (st, j))
+        check(f"[{writer}] select built-in color theme", st == 200 and j["result"]["active"] == "carbon", (st, j))
+        st, j, _ = req(s, "GET", "/state")
+        check(f"[{writer}] /state lists layouts without their CSS", all("css" not in l for l in j["result"]["layouts"]) and len(j["result"]["layouts"]) == 3, j)
 
+        # --- downloads are CSS, and round-trip
         st, body, h = req(s, "GET", "/themes/ember")
-        check(f"[{writer}] download ember", st == 200 and body["name"] == "Ember" and "attachment" in h.get("Content-Disposition", ""), (st, h))
+        check(f"[{writer}] download color theme as .css", st == 200 and h.get("Content-Type", "").startswith("text/css")
+              and ":root {" in body and "@base blue" in body and "ember.css" in h.get("Content-Disposition", ""), (st, h))
+        st2, j2, _ = up(body.replace("@name Ember", "@name Ember Copy"))
+        check(f"[{writer}] downloaded color theme uploads again", st2 == 200 and j2["result"]["saved"] == "ember-copy", (st2, j2))
+        st, body, h = req(s, "GET", "/layouts/compact")
+        check(f"[{writer}] download layout as .css", st == 200 and "@type layout" in body and "compact.css" in h.get("Content-Disposition", ""), (st, h))
         st, j, _ = req(s, "GET", "/themes/..%2F..%2Fetc%2Fpasswd")
         check(f"[{writer}] path traversal -> 404", st == 404, (st, j))
 
+        # --- delete
+        st, j, _ = req(s, "DELETE", "/layouts/compact", None, G)
+        check(f"[{writer}] delete active layout falls back to standard", st == 200 and j["result"]["active_layout"] == "standard"
+              and "compact" not in [l["id"] for l in j["result"]["layouts"]], (st, j))
         req(s, "POST", "/select", {"id": "moss"}, G)
         st, j, _ = req(s, "DELETE", "/themes/moss", None, G)
-        check(f"[{writer}] delete active theme falls back to blue", st == 200 and j["result"]["active"] == "blue"
-              and "moss" not in [t["id"] for t in j["result"]["themes"]], (st, j))
+        check(f"[{writer}] delete active color theme falls back to blue", st == 200 and j["result"]["active"] == "blue", (st, j))
         st, j, _ = req(s, "DELETE", "/themes/carbon", None, G)
-        check(f"[{writer}] cannot delete builtin", st == 400, (st, j))
+        check(f"[{writer}] cannot delete built-in", st == 400, (st, j))
+        st, j, _ = req(s, "DELETE", "/layouts/standard", None, G)
+        check(f"[{writer}] cannot delete built-in layout", st == 400, (st, j))
         st, j, _ = req(s, "DELETE", "/themes/ember", None)
         check(f"[{writer}] delete without guard -> 403", st == 403, (st, j))
 
         with open(f"{tmp}/data/themes/broken.json", "w") as fh:
             fh.write("{oops")
+        os.makedirs(f"{tmp}/data/layouts", exist_ok=True)
+        with open(f"{tmp}/data/layouts/broken.css", "w") as fh:
+            fh.write("/*\n * @name Broken\n * @type layout\n */\nbody { background: url(x) }")
         st, j, _ = req(s, "GET", "/state")
-        check(f"[{writer}] broken file on disk is skipped", st == 200 and "broken" not in [t["id"] for t in j["result"]["themes"]], (st, j))
+        check(f"[{writer}] broken files on disk are skipped", st == 200 and "broken" not in [t["id"] for t in j["result"]["themes"] + j["result"]["layouts"]], (st, j))
+
+        # --- "Open this interface by default"
         flag = f"{tmp}/flag"
         st, j, _ = req(s, "GET", "/state")
         check(f"[{writer}] open_new_ui starts off, no flag", st == 200 and j["result"]["open_new_ui"] is False and not os.path.exists(flag), j)
@@ -154,7 +273,8 @@ def run_suite(tmp, writer, extra=()):
         st, j, _ = req(s, "POST", "/settings", {"open_new_ui": True}, G)
         check(f"[{writer}] turn on: state + flag file", st == 200 and j["result"]["open_new_ui"] is True and os.path.exists(flag)
               and oct(os.stat(flag).st_mode & 0o777) == "0o644", (st, j, os.path.exists(flag)))
-        p.terminate(); p.wait(5)
+        p.terminate()
+        p.wait(5)
         os.unlink(flag)  # reboot wipes /run
         p, s = start(tmp, writer, extra)
         check(f"[{writer}] flag recreated on service start", os.path.exists(flag), os.listdir(tmp))
@@ -168,6 +288,7 @@ def run_suite(tmp, writer, extra=()):
     return p.stderr.read()
 
 
+kvmd = start_fake_kvmd()
 run_suite("/tmp/uit-direct", "direct")
 
 # Fake kvmd-pstrun: records argv, requires "--", runs the command with KVMD_PST_DATA set.
@@ -193,6 +314,18 @@ st, j, _ = req(s, "POST", "/select", {"id": "carbon"}, {"X-UI-Themes": "1"})
 check("[readonly] writes refused with 503 + reason", st == 503 and "missing" in j["result"]["error"], (st, j))
 st, j, _ = req(s, "POST", "/settings", {"open_new_ui": True}, {"X-UI-Themes": "1"})
 check("[readonly] redirect setting refused with 503", st == 503 and not os.path.exists("/tmp/uit-ro/flag"), (st, j))
+p.terminate()
+p.wait(5)
+
+# kvmd unreachable: uploads fail closed
+kvmd.shutdown()
+kvmd.server_close()
+os.unlink(KVMD_SOCK)
+shutil.rmtree("/tmp/uit-nokvmd", ignore_errors=True)
+os.makedirs("/tmp/uit-nokvmd/data/themes")
+p, s = start("/tmp/uit-nokvmd", "direct")
+st, j, _ = req(s, "POST", "/upload", None, {"X-UI-Themes": "1", "Cookie": "auth_token=good"}, raw=read("colors", "ember.css"), ctype="text/css")
+check("[no kvmd] upload refused (fails closed) with 503", st == 503 and "login" in j["result"]["error"], (st, j))
 p.terminate()
 p.wait(5)
 

@@ -104,6 +104,12 @@ THEME_BOOT = ('<script>try { var c = JSON.parse(localStorage.getItem("ui.themeCa
               's.textContent = c.css; document.head.appendChild(s); } } catch (e) {}</script>')
 
 
+# Last thing in <head>, after every stylesheet, so a layout theme wins ties with the UI's own CSS
+LAYOUT_BOOT = ('<script>try { var l = JSON.parse(localStorage.getItem("ui.layoutCache") || "null"); '
+               'if (l && l.css) { document.documentElement.dataset.layoutTheme = l.id; var t = document.createElement("style"); '
+               't.id = "ui-theme-layout"; t.textContent = l.css; document.head.appendChild(t); } } catch (e) {}</script>')
+
+
 def tg(args):
     el_id, *flags = args
     return f'<label class="tg"><input type="checkbox" id="{el_id}" {" ".join(flags)}><span></span></label>'
@@ -118,6 +124,8 @@ def expand(text):
             return icons
         if kind == "themeboot":
             return THEME_BOOT
+        if kind == "layoutboot":
+            return LAYOUT_BOOT
         if kind == "ic":
             return ic(args)
         if kind == "tg":

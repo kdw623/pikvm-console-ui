@@ -26,6 +26,7 @@
       import {main} from "../../share/ui/console.js?v={{v}}";
       main();
     </script>
+    {{layoutboot}}
   </head>
   <body class="ui body-no-select">
     {{icons}}
@@ -395,24 +396,36 @@
           <!-- INTERFACE -->
           <div class="pbody hidden" data-tab="interface">
             <div class="phead"><h2>Web interface</h2><button class="icon" data-close-mode title="Close">{{ic x}}</button></div>
-            <div style="margin-bottom:10px">Theme</div>
+            <div style="margin-bottom:10px">Color theme</div>
             <div class="theme-dd" id="ui-theme-dd">
               <button class="theme-dd-btn" id="ui-theme-dd-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="ui-theme-list">
                 <span class="tc-swatch" id="ui-theme-dd-swatch"></span>
                 <span class="tc-text"><span class="tc-name" id="ui-theme-dd-name">Blue</span><span class="tc-meta" id="ui-theme-dd-meta">Built in</span></span>
                 {{ic chev-down dd-caret}}
               </button>
-              <div class="theme-dd-menu hidden" id="ui-theme-list" role="listbox" aria-label="Theme"></div>
+              <div class="theme-dd-menu hidden" id="ui-theme-list" role="listbox" aria-label="Color theme"></div>
+            </div>
+            <div style="margin:16px 0 10px">Layout theme</div>
+            <div class="theme-dd" id="ui-layout-dd">
+              <button class="theme-dd-btn" id="ui-layout-dd-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="ui-layout-list">
+                <span class="tc-swatch tc-layout" id="ui-layout-dd-swatch">{{ic layout}}</span>
+                <span class="tc-text"><span class="tc-name" id="ui-layout-dd-name">Standard</span><span class="tc-meta" id="ui-layout-dd-meta">Built in</span></span>
+                {{ic chev-down dd-caret}}
+              </button>
+              <div class="theme-dd-menu hidden" id="ui-layout-list" role="listbox" aria-label="Layout theme"></div>
             </div>
             <div class="theme-actions">
               <button id="ui-theme-upload-button">{{ic file-up sm}}Upload theme</button>
-              <input type="file" id="ui-theme-upload" accept=".json,application/json" hidden>
-              <button id="ui-theme-template">{{ic download sm}}Get template</button>
+              <input type="file" id="ui-theme-upload" accept=".css,.json,text/css,application/json" hidden>
+            </div>
+            <div class="theme-actions">
+              <button id="ui-theme-template">{{ic download sm}}Color template</button>
+              <button id="ui-layout-template">{{ic download sm}}Layout template</button>
             </div>
             <div class="small theme-error hidden" id="ui-theme-error" role="alert"></div>
             <div class="muted small theme-note" id="ui-theme-note"></div>
             <div class="divider"></div>
-            <div style="margin-bottom:10px">Layout</div>
+            <div style="margin-bottom:10px">Device type</div>
             <div class="seg">
               <input type="radio" id="page-ui-type-radio-auto" name="page-ui-type-radio" value="auto" checked><label for="page-ui-type-radio-auto">Auto</label>
               <input type="radio" id="page-ui-type-radio-desktop" name="page-ui-type-radio" value="desktop"><label for="page-ui-type-radio-desktop">Desktop</label>

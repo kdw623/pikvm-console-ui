@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""Checks the community themes in themes/ with the same rules the PiKVM uses when you upload one.
+
+  python3 tests/check_themes.py
+
+What it checks:
+  * themes/ holds only README.md, colors/*.css and layouts/*.css. No other files, no other formats.
+  * Every theme passes the theme service's own validation (the code in server/kvmd-ui-themes.py),
+    is in the right folder for its @type, and has a name, author and version.
+  * The file name matches the theme's name: "Night Owl" -> night-owl.css.
+"""
+import importlib.util
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+THEMES = os.path.join(ROOT, "themes")
+FOLDERS = {"colors": "colors", "layouts": "layout"}
+
+spec = importlib.util.spec_from_file_location("kvmd_ui_themes", os.path.join(ROOT, "server", "kvmd-ui-themes.py"))
+svc = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(svc)
+
+problems = []
+count = 0
+for dirpath, dirnames, filenames in os.walk(THEMES):
+    rel_dir = os.path.relpath(dirpath, THEMES)
+    for fname in sorted(filenames):
+        rel = os.path.normpath(os.path.join(rel_dir, fname))
+        if rel == "README.md":
+            continue
+        folder = rel_dir.split(os.sep)[0]
+        if folder not in FOLDERS or rel_dir != folder:
+            problems.append(f"{rel}: themes go straight into themes/colors/ or themes/layouts/")
+            continue
+        if not fname.endswith(".css"):
+            problems.append(f"{rel}: only .css files are allowed in themes/")
+            continue
+        path = os.path.join(dirpath, fname)
+        if os.path.getsize(path) > svc.MAX_BODY:
+            problems.append(f"{rel}: too big (max {svc.MAX_BODY // 1024} KB)")
+            continue
+        try:
+            with open(path, encoding="utf-8") as fh:
+                theme = svc.parse_theme_text(fh.read())
+        except UnicodeDecodeError:
+            problems.append(f"{rel}: must be UTF-8 text")
+            continue
+        except svc.ThemeError as ex:
+            problems.append(f"{rel}: {ex}")
+            continue
+        if theme["kind"] != FOLDERS[folder]:
+            problems.append(f"{rel}: it says @type {theme['kind']}, so it belongs in themes/{'colors' if theme['kind'] == 'colors' else 'layouts'}/")
+        if fname != theme["id"] + ".css":
+            problems.append(f"{rel}: name the file {theme['id']}.css to match \"@name {theme['name']}\"")
+        for field in ("author", "version"):
+            if not theme.get(field):
+                problems.append(f"{rel}: add \"@{field}\" to the header comment")
+        count += 1
+    dirnames[:] = sorted(dirnames)
+
+if problems:
+    print("Theme check failed:\n" + "\n".join("  - " + p for p in problems))
+    sys.exit(1)
+print(f"All {count} themes are OK.")

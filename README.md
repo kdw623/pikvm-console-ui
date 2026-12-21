@@ -10,11 +10,11 @@ A redesigned web interface for [PiKVM](https://pikvm.org), with a cleaner consol
 |---|---|
 | ![Carbon](docs/screenshots/console-carbon.png) | ![Ember](docs/screenshots/console-ember.png) |
 
-| Phone, with the compact keyboard | Theme menu |
+| Phone, with the compact keyboard | Color theme menu |
 |---|---|
 | <img src="docs/screenshots/phone-keyboard.png" width="300"> | ![Theme menu](docs/screenshots/theme-menu.png) |
 
-More: [device home](docs/screenshots/home.png) · [sign in](docs/screenshots/sign-in.png) · [terminal tab](docs/screenshots/terminal-tab.png)
+More: [Compact layout theme](docs/screenshots/console-compact.png) · [device home](docs/screenshots/home.png) · [sign in](docs/screenshots/sign-in.png) · [terminal tab](docs/screenshots/terminal-tab.png)
 
 ## Features
 
@@ -22,7 +22,7 @@ More: [device home](docs/screenshots/home.png) · [sign in](docs/screenshots/sig
 - **Tool panel** (collapsible): Keys (shortcuts, SysRq, on-screen keyboard), Text (send text to the host, read the screen with OCR), Macros and Drive.
 - **Terminal tab:** switch between Console and Terminal without losing the shell session. A live preview of the remote computer sits beside the terminal.
 - **Phones:** the video stays pinned at the top. A keyboard dock lets you type with the phone's own keyboard straight into the host, and a compact full keyboard sized for a phone is one tap away. There's also a mouse dock with big Left / Mid / Right buttons.
-- **Themes:** Blue and Carbon are built in. Upload your own `.json` themes from Settings → Interface, and the pick applies to every browser that opens the PiKVM. See [Themes](#themes).
+- **Themes:** plain `.css` files of two kinds you can mix: **color themes** (colors only) and **layout themes** (any CSS, with the risky parts blocked). Blue, Carbon and the Standard layout are built in. Upload your own in Settings → Interface, and your picks apply to every browser that opens the PiKVM. There's a [community themes folder](themes/) too.
 - **Open by default (optional):** one switch makes your PiKVM's address open this interface instead of the classic one.
 - **Host power:** confirmations appear in the panel, and they work with touch.
 
@@ -38,8 +38,8 @@ On the PiKVM, as root (SSH in, or use the web terminal and run `su -`):
 
 ```sh
 cd /tmp
-curl -L https://github.com/kdw623/pikvm-console-ui/archive/refs/tags/v0.4.2.tar.gz | tar xz
-pikvm-console-ui-0.4.2/install.sh
+curl -L https://github.com/kdw623/pikvm-console-ui/archive/refs/tags/v0.5.0.tar.gz | tar xz
+pikvm-console-ui-0.5.0/install.sh
 ```
 
 Then open `https://<your-pikvm>/ui/`.
@@ -49,7 +49,7 @@ To update, run the same commands with the newer version number from [Releases / 
 ## Uninstall
 
 ```sh
-/tmp/pikvm-console-ui-0.4.2/install.sh uninstall
+/tmp/pikvm-console-ui-0.5.0/install.sh uninstall
 ```
 
 If `/tmp` was cleared (it is on every reboot), download the same version again first. Uninstalling removes the pages, the theme service and its web server hook. Uploaded themes stay on the storage partition, and the uninstaller prints the command to delete them.
@@ -64,26 +64,31 @@ Settings → Interface → **Open this interface by default**. While it's on, yo
 
 ## Themes
 
-A theme is a small JSON file of colors layered on one of the built-in themes. Anything left out comes from the base. The easiest start is **Get template** in Settings → Interface, which downloads every color currently on screen. Two examples are in [`themes/`](themes/) (Ember and Moss), and pull requests with new themes are welcome.
+Themes are plain `.css` files with a header comment, in two kinds. You pick one of each in **Settings → Interface**, so any colors go with any layout:
 
-```json
-{
-	"format": "pikvm-console-ui-theme/1",
-	"name": "Ember",
-	"author": "Kristopher Warnock",
-	"version": "1.0",
-	"description": "Warm charcoal with an orange accent.",
-	"base": "blue",
-	"colors": { "bg": "#0f0c0a", "surface": "#1e1814", "accent": "#e8742c", "text": "#efe7e1" }
+- **Color themes** (`@type colors`): exactly one `:root { }` block of the UI's 25 color variables. Every value must be a color, so a color theme can't change anything else, which makes it safe to use from anyone.
+- **Layout themes** (`@type layout`): any CSS, such as sizes, spacing, fonts and hiding things. `url()`, `@import`, `image-set()`, `src()`, backslash escapes and `<` are blocked, so a layout theme can't load anything from the network or leak what you type. A bad one can still make the page look broken; pick the **Standard** layout to undo it.
+
+```css
+/*
+ * @name Ember
+ * @author Kristopher Warnock
+ * @version 1.0
+ * @description Warm charcoal with an orange accent.
+ * @type colors
+ * @base blue
+ */
+:root {
+	--bg: #0f0c0a;
+	--surface: #1e1814;
+	--accent: #e8742c;
+	--text: #efe7e1;
 }
 ```
 
-- `base`: `blue` or `carbon`. Pick `carbon` if your accent is light and needs dark text on it (set `accent-fg` too).
-- `colors`: any of `bg`, `topbar`, `panel`, `surface`, `surface-2`, `surface-3`, `border`, `border-strong`, `text`, `text-dim`, `text-faint`, `accent`, `accent-hover`, `accent-fg`, `accent-text`, `accent-soft`, `accent-border`, `label`, `danger`, `danger-soft`, `ok`, `warn`, `kbd-bg`, `kbd-border`, `track`.
-- Values must be `#hex`, `rgb()`, `rgba()`, `hsl()` or `hsla()` made only of numbers. Anything else is rejected, so a theme can only change colors.
-- The name sets the theme's id, so uploading a theme with the same name offers to replace it.
-- Files must be under 4 KB (kvmd-nginx's request limit). A complete theme is about 2 KB.
-- The UI is designed for dark themes. A light theme is allowed, but a few hover states are fixed white.
+To make one, use **Color template** (every color currently on screen) or **Layout template** (a commented starter) in Settings → Interface, edit it, and upload it with **Upload theme**. Files can be up to 64 KB, and a theme with the same name offers to replace the old one. Color themes in the `.json` format from 0.4 still upload.
+
+The full rules, the list of color variables and how to add yours to the repo are in the **[community themes folder](themes/)**. Only `.css` files go in it, and pull requests are checked automatically.
 
 ## How it works
 
@@ -91,7 +96,8 @@ kvmd's own JavaScript does all the device work: the stream, keyboard and mouse, 
 
 The theme service, `server/kvmd-ui-themes.py`, is a small Python service with no extra packages. It runs as the `kvmd` user on `/run/kvmd/ui-themes.sock` and plugs into kvmd-nginx as a kvmd "extra":
 
-- kvmd-nginx proxies `/ui-themes/` to it after checking the PiKVM login. Only `GET /ui-themes/active` (colors only) is public, for the sign-in page.
+- kvmd-nginx proxies `/ui-themes/` to it after checking the PiKVM login. Only `GET /ui-themes/active` (the active colors and layout CSS) is public, for the sign-in page.
+- Uploads (up to 64 KB) are bigger than kvmd-nginx's 4 KB body limit, which also applies to its login check. So `/ui-themes/upload` skips nginx's check, and the service asks kvmd's own `/auth/check` with the browser's cookie or auth headers before it saves anything. If kvmd can't be reached, the upload is refused.
 - Themes and settings are written through `kvmd-pstrun`, which makes the storage partition writable for just that one command. The root filesystem stays read-only.
 - Requests that change anything need an `X-UI-Themes: 1` header, which cross-site forms can't send.
 - The "open by default" switch is mirrored into `/run/kvmd/ui-open-new`. The extra's `location = /` and `location = /login/` redirect while that file exists, and otherwise do exactly what kvmd's own locations do.
@@ -117,8 +123,9 @@ The package manager doesn't own any of these, so `pikvm-update` leaves them alon
 | `share/ui/` | Stylesheets and scripts, installed as they are |
 | `web/` | Pages generated by `build.py` from `src/`, committed so the repo installs without building |
 | `server/` | The theme service, its systemd unit and the kvmd-nginx extra |
-| `themes/` | Example themes |
-| `tests/` | Tests for the theme service |
+| `themes/` | Community themes: `colors/` and `layouts/`, `.css` only (see its README) |
+| `tests/` | Theme service tests and the community theme checker |
+| `.github/workflows/` | Runs both on pull requests |
 | `install.sh` | Installer and uninstaller |
 
 ## Building and testing
@@ -131,10 +138,11 @@ python3 build.py /usr/share/kvmd/web web/
 
 In `src/console.html`, `{{stock id}}` pulls a stock element from `kvm/index.html` verbatim, `{{ic name}}` inserts an icon, and `{{tg id}}` inserts a toggle switch.
 
-Theme service tests (any machine with Python 3, no PiKVM needed):
+Tests (any Linux machine with Python 3, no PiKVM needed):
 
 ```sh
-python3 tests/test_themes_service.py
+python3 tests/test_themes_service.py   # the theme service, over its socket
+python3 tests/check_themes.py          # every file in themes/
 ```
 
 ## Notes for upstream

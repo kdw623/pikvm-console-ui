@@ -1,0 +1,26 @@
+/*
+ * @name Moss
+ * @author Kristopher Warnock
+ * @version 1.0
+ * @description Near-black with a soft green accent. Built on Carbon.
+ * @type colors
+ * @base carbon
+ */
+:root {
+	--bg: #070908;
+	--topbar: #0c0f0d;
+	--panel: #0f1210;
+	--surface: #151a17;
+	--surface-2: #1d2420;
+	--surface-3: #27302b;
+	--border: #1f2622;
+	--border-strong: #2e3832;
+	--accent: #7fd49a;
+	--accent-hover: #9be3b1;
+	--accent-fg: #07130b;
+	--accent-text: #9be3b1;
+	--accent-soft: rgba(127, 212, 154, 0.12);
+	--accent-border: #5fae7a;
+	--label: #7fae8e;
+	--track: #26302a;
+}
