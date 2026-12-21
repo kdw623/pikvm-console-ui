@@ -15,6 +15,7 @@ body.ui.page { overflow: auto; display: flex; flex-direction: column; min-height
 .home-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 44px; align-items: start; }
 .shot { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; border: 1px solid var(--border-strong); }
 .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.shot img:not([src]) { visibility: hidden; }
 .shot-empty { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 8px; align-items: center; justify-content: center; color: var(--text-faint); }
 .shot img[src] + .shot-empty { display: none; }
 .cards { display: flex; flex-direction: column; gap: 22px; }

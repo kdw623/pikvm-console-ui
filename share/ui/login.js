@@ -61,6 +61,8 @@ function login(ev) {
 		setBusy(false);
 		if (http.status === 403) {
 			showError("Wrong username, password, or two-factor code.");
+		} else if (http.status === 429) { // Only the multi-PiKVM hub does this
+			showError("Too many failed sign-ins. Wait a few minutes, then try again.");
 		} else if (http.status === 400) {
 			showError("Those credentials contain characters PiKVM doesn't accept.");
 		} else {

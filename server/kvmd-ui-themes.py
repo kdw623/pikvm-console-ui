@@ -616,6 +616,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
         body = self._read_json()
         return (str(body.get("id", "")) if isinstance(body, dict) else "")
 
+    def _signed_in(self):  # The multi-PiKVM hub (pikvm-console-hub) replaces this with its own login
+        return kvmd_auth_ok(self.server.kvmd_socket, self.headers)
+
     def _guard(self):
         if self.headers.get("X-UI-Themes") != "1":
             raise ThemeError("Missing X-UI-Themes header", 403)
@@ -647,7 +650,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 if parts == ["upload"]:
                     text = self._read_body(json_only=False)  # Read it first, so nginx never sees a reset
                     # nginx skips its login check for this one path (see the extra), so check it here
-                    if not kvmd_auth_ok(self.server.kvmd_socket, self.headers):
+                    if not self._signed_in():
                         raise ThemeError("Sign in to PiKVM first", 401)
                     theme = parse_theme_text(text)
                     replace = query.get("replace", ["0"])[0] in ("1", "true")

@@ -19,11 +19,11 @@
     <link rel="stylesheet" href="../../share/css/kvm/keyboard.css">
     <link rel="stylesheet" href="../../share/css/tabs.css">
     <link rel="stylesheet" href="../../share/css/kvm/about.css">
-    <link rel="stylesheet" href="../../share/ui/ui.css?v=0.7.0-515253d4">
+    <link rel="stylesheet" href="../../share/ui/ui.css?v=0.7.3-ae1592c9">
     <script type="module">
       import {setRootPrefix} from "../../share/js/vars.js";
       setRootPrefix("../../");
-      import {main} from "../../share/ui/console.js?v=0.7.0-515253d4";
+      import {main} from "../../share/ui/console.js?v=0.7.3-ae1592c9";
       main();
     </script>
     <script>try { var l = JSON.parse(localStorage.getItem("ui.layoutCache") || "null"); if (l && l.css) { document.documentElement.dataset.layoutTheme = l.id; var t = document.createElement("style"); t.id = "ui-theme-layout"; t.textContent = l.css; document.head.appendChild(t); } } catch (e) {}</script>
@@ -559,11 +559,13 @@
             <div class="row"><div class="grow"><div class="t">Fill the tab by default</div><div class="d">Start with the tools panel hidden.</div></div><label class="tg"><input type="checkbox" id="page-full-tab-stream-switch" ><span></span></label></div>
             <div class="row"><div class="grow"><div class="t">Pause video in inactive tabs</div><div class="d">Resume when you return to the tab.</div></div><label class="tg"><input type="checkbox" id="stream-suspend-switch" ><span></span></label></div>
             <div class="divider"></div>
+            <div id="ui-default-interface">
             <div class="section-label">Default interface</div>
             <div class="row"><div class="grow"><div class="t">Open this interface by default</div><div class="d">Your PiKVM's address and sign-in page open this interface instead of the classic one, for everyone.</div></div><label class="tg"><input type="checkbox" id="ui-open-new-switch" disabled><span></span></label></div>
             <div class="small theme-error hidden" id="ui-open-new-error" role="alert"></div>
             <div class="muted small theme-note" id="ui-open-new-note"></div>
             <div class="divider"></div>
+            </div>
             <button class="li" id="ui-preview-fullscreen"><svg class="ic"><use href="#i-fullscreen"/></svg><span class="grow">Preview full screen</span><svg class="ic sm chev"><use href="#i-chev-right"/></svg></button>
             <div class="spacer"></div>
             <a class="muted small" href="../../kvm/">Open the classic PiKVM interface</a>
@@ -637,7 +639,7 @@
           <div class="ptop"><h2>Account</h2><button class="icon" data-close-mode title="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
           <div class="pbody">
             <div class="acct-host"><svg class="ic"><use href="#i-monitor"/></svg><span id="ui-acct-host">PiKVM</span></div>
-            <button class="li" data-href="../"><svg class="ic"><use href="#i-grid"/></svg><span class="grow">Device home</span><svg class="ic sm chev"><use href="#i-chev-right"/></svg></button>
+            <button class="li" id="ui-acct-home" data-href="../"><svg class="ic"><use href="#i-grid"/></svg><span class="grow">Device home</span><svg class="ic sm chev"><use href="#i-chev-right"/></svg></button>
             <button class="li" id="ui-acct-settings"><svg class="ic"><use href="#i-gear"/></svg><span class="grow">Settings</span><svg class="ic sm chev"><use href="#i-chev-right"/></svg></button>
             <div class="divider"></div>
             <button class="li" data-href="https://docs.pikvm.org"><svg class="ic"><use href="#i-book"/></svg><span class="grow">Documentation</span><svg class="ic sm chev"><use href="#i-external"/></svg></button>

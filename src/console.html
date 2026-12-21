@@ -465,11 +465,13 @@
             <div class="row"><div class="grow"><div class="t">Fill the tab by default</div><div class="d">Start with the tools panel hidden.</div></div>{{tg page-full-tab-stream-switch}}</div>
             <div class="row"><div class="grow"><div class="t">Pause video in inactive tabs</div><div class="d">Resume when you return to the tab.</div></div>{{tg stream-suspend-switch}}</div>
             <div class="divider"></div>
+            <div id="ui-default-interface">
             <div class="section-label">Default interface</div>
             <div class="row"><div class="grow"><div class="t">Open this interface by default</div><div class="d">Your PiKVM's address and sign-in page open this interface instead of the classic one, for everyone.</div></div>{{tg ui-open-new-switch disabled}}</div>
             <div class="small theme-error hidden" id="ui-open-new-error" role="alert"></div>
             <div class="muted small theme-note" id="ui-open-new-note"></div>
             <div class="divider"></div>
+            </div>
             <button class="li" id="ui-preview-fullscreen">{{ic fullscreen}}<span class="grow">Preview full screen</span>{{ic chev-right sm chev}}</button>
             <div class="spacer"></div>
             <a class="muted small" href="../../kvm/">Open the classic PiKVM interface</a>
@@ -543,7 +545,7 @@
           <div class="ptop"><h2>Account</h2><button class="icon" data-close-mode title="Close">{{ic x}}</button></div>
           <div class="pbody">
             <div class="acct-host">{{ic monitor}}<span id="ui-acct-host">PiKVM</span></div>
-            <button class="li" data-href="../">{{ic grid}}<span class="grow">Device home</span>{{ic chev-right sm chev}}</button>
+            <button class="li" id="ui-acct-home" data-href="../">{{ic grid}}<span class="grow">Device home</span>{{ic chev-right sm chev}}</button>
             <button class="li" id="ui-acct-settings">{{ic gear}}<span class="grow">Settings</span>{{ic chev-right sm chev}}</button>
             <div class="divider"></div>
             <button class="li" data-href="https://docs.pikvm.org">{{ic book}}<span class="grow">Documentation</span>{{ic external sm chev}}</button>

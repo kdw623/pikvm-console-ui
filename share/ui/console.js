@@ -17,6 +17,7 @@ import {Session} from "../js/kvm/session.js";
 import {clipboard} from "../js/kvm/clipboard.js";
 // Loaded with this file's ?v= so a CDN (e.g. Cloudflare) can't serve a stale copy after an update
 const uiTheme = await import(new URL("./theme.js" + new URL(import.meta.url).search, import.meta.url).href);
+const hub = await import(new URL("./hub.js" + new URL(import.meta.url).search, import.meta.url).href);
 
 
 const BUILT_FOR_KVMD = "4.246";
@@ -78,6 +79,7 @@ export function main() {
 	initPanel();
 	initTopBar();
 	initStatus();
+	initHub();
 	initPower();
 	initText();
 	initMirrors();
@@ -692,7 +694,9 @@ function initTopBar() {
 	$("tb-settings").addEventListener("click", () => toggleMode("settings"));
 	$("atx-dropdown").addEventListener("click", () => toggleMode("power"));
 	$("tb-account").addEventListener("click", () => toggleMode("account"));
-	$("tb-host").addEventListener("click", () => toggleMode("account"));
+	if (!hub.UNIT) { // On a hub it's the machine switcher
+		$("tb-host").addEventListener("click", () => toggleMode("account"));
+	}
 	$("ui-acct-settings").addEventListener("click", () => setMode("settings"));
 	$("tb-tools").addEventListener("click", () => { setCollapsed(false); setMode("tools"); });
 
@@ -747,11 +751,11 @@ function initStatus() {
 	}, {attributes: true, attributeFilter: ["class"]});
 
 	watch($("kvmd-node-host"), function() {
-		let host = $("kvmd-node-host").innerText.trim() || "PiKVM";
+		let host = hubName || $("kvmd-node-host").innerText.trim() || "PiKVM";
 		$("ui-power-host").innerText = host;
 		$("ui-acct-host").innerText = host;
 		document.title = `${host} | PiKVM Console`;
-		if (host !== "PiKVM") {
+		if (host !== "PiKVM" && !hub.UNIT) {
 			store.set("ui.host", host);
 		}
 	});
@@ -779,6 +783,38 @@ function initStatus() {
 		document.querySelector(".tb-stream .sep.m").classList.toggle("hidden", !mode);
 		$("tb-res").parentElement.title = text;
 	});
+}
+
+
+/* ---------- On a multi-PiKVM hub (hub.js) ---------------------------------- */
+let hubName = "";
+
+function initHub() {
+	if (!hub.UNIT) {
+		return;
+	}
+	// The hub's name for this machine replaces the PiKVM's host name. kvmd keeps writing that one
+	// into #kvmd-node-host, so it stays in the page, hidden.
+	let label = document.createElement("span");
+	label.id = "ui-hub-name";
+	label.textContent = $("kvmd-node-host").innerText;
+	$("kvmd-node-host").after(label);
+	$("kvmd-node-host").classList.add("hidden");
+	hub.initSwitcher($("tb-host"), function(name) {
+		hubName = name;
+		label.textContent = name;
+		$("ui-power-host").innerText = name;
+		$("ui-acct-host").innerText = name;
+		document.title = `${name} | PiKVM Console`;
+	});
+
+	let logo = document.querySelector("#topbar .tb-logo");
+	logo.href = hub.ROOT + "ui/";
+	logo.title = "All machines";
+	logo.addEventListener("click", () => { window.onbeforeunload = null; });
+	$("ui-acct-home").dataset.href = hub.ROOT + "ui/";
+	$("ui-acct-home").querySelector(".grow").textContent = "All machines";
+	$("ui-default-interface").classList.add("hidden"); // The hub always opens this interface
 }
 
 
