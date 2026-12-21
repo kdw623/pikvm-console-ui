@@ -614,6 +614,16 @@ body:has(#hid-recorder-led[class*="yellow"]) .tab[data-tab="macros"] .badge { ba
 .ui div.window { background: var(--panel); border: 1px solid var(--border-strong); border-radius: 12px; box-shadow: var(--shadow); color: var(--text); }
 .ui div.window div.window-header { border-bottom: 1px solid var(--border); }
 .ui div.window div.window-header div.window-buttons { background: transparent; top: 2px; right: 4px; gap: 2px; }
+/* kvmd's window title bars are 20px tall and clip anything taller (overflow: hidden), which cut
+   the bottom off the bigger buttons above. On bigger screens, make the bar tall enough for them.
+   (The stream and terminal windows hide their bars; the About window has its own; on phones the
+   keyboard and mouse windows are docks without a title bar.) */
+@media (min-width: 721px) {
+	.ui div.window:not(#stream-window):not(#webterm-window):not(#about-window):not(.window-full-tab) { padding-top: 37px; }
+	.ui div.window:not(#stream-window):not(#webterm-window):not(#about-window) > div.window-header { height: 36px; }
+	.ui div.window:not(#stream-window):not(#webterm-window):not(#about-window) > div.window-header div.window-grab { height: 36px; padding: 0 0 0 16px; line-height: 36px; font-size: 13px; }
+	.ui div.window:not(#stream-window):not(#webterm-window):not(#about-window) > div.window-header div.window-buttons { top: 4px; right: 6px; align-items: center; }
+}
 .ui div.window div.window-header div.window-buttons button { height: 28px; width: 32px; padding: 0; border: 0; background: none; color: var(--text-dim); border-radius: 6px; font-size: 17px; line-height: 1; }
 .ui div.window div.window-header button:hover { background: var(--surface-2); color: var(--text); }
 div.modal { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); z-index: 2147483647; display: flex; align-items: center; justify-content: center; }
