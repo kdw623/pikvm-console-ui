@@ -39,7 +39,7 @@ jobs:
           [ -n "$v" ] || { echo "::error::VERSION is empty"; exit 1; }
           echo "version=$v" >> "$GITHUB_OUTPUT"
           # Only what the installer needs (no screenshots, tests or build sources)
-          git archive --format=tar --prefix=pikvm-console-ui/ HEAD \
+          git -c tar.umask=0022 archive --format=tar --prefix=pikvm-console-ui/ HEAD \
             install.sh VERSION LICENSE README.md bin server share web themes \
             | gzip -9n > pikvm-console-ui.tar.gz
           for f in install.sh VERSION bin/pikvm-console-ui server/kvmd-ui-themes.py share/ui/console.js web/ui/index.html; do
