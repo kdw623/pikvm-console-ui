@@ -1,0 +1,191 @@
+/*
+ * @name Cyberpunk
+ * @author Kristopher Warnock
+ * @version 1.0
+ * @description Circuit traces with light pulses running along them, neon glow on controls and angled cards. Glows in your color theme's accent; made for the Cyberpunk colors.
+ * @type layout
+ */
+
+/* Everything below draws with the active color theme's colors:
+   --accent is the main neon (cyan in Cyberpunk), --label the second one (magenta).
+   The video itself is never covered or tinted. */
+:root {
+	--cp-a: var(--accent);
+	--cp-b: var(--label);
+	--cp-glow: color-mix(in srgb, var(--accent) 55%, transparent);
+	--cp-glow-b: color-mix(in srgb, var(--label) 55%, transparent);
+	--cp-faint: color-mix(in srgb, var(--accent) 6%, transparent);
+	--cp-trace: color-mix(in srgb, var(--accent) 17%, transparent);
+	--cp-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+
+	/* The circuit board, drawn with gradients only: a fine grid, brighter traces every
+	   160px down and 192px across, pads where traces cross, and a few magenta vias. */
+	--cp-board:
+		radial-gradient(circle at 0 0, var(--cp-b) 0 1.5px, color-mix(in srgb, var(--cp-b) 25%, transparent) 2px 3.5px, transparent 4px),
+		radial-gradient(circle at 96px 80px, var(--cp-a) 0 1.5px, var(--cp-trace) 2px 3.5px, transparent 4px),
+		repeating-linear-gradient(180deg, transparent 0 79px, var(--cp-trace) 79px 81px, transparent 81px 160px),
+		repeating-linear-gradient(90deg, transparent 0 95px, var(--cp-trace) 95px 97px, transparent 97px 192px),
+		repeating-linear-gradient(180deg, var(--cp-faint) 0 1px, transparent 1px 32px),
+		repeating-linear-gradient(90deg, var(--cp-faint) 0 1px, transparent 1px 32px);
+	--cp-board-size: 384px 320px, 192px 160px, auto, auto, auto, auto;
+
+	/* A lighter board for behind text: grid and pads only */
+	--cp-board-light:
+		radial-gradient(circle at 96px 80px, var(--cp-trace) 0 2px, transparent 2.5px),
+		repeating-linear-gradient(180deg, var(--cp-faint) 0 1px, transparent 1px 32px),
+		repeating-linear-gradient(90deg, var(--cp-faint) 0 1px, transparent 1px 32px);
+	--cp-board-light-size: 192px 160px, auto, auto;
+}
+
+@keyframes cp-run-x {
+	from { background-position: -240px 0; }
+	to { background-position: calc(100% + 240px) 0; }
+}
+@keyframes cp-run-y {
+	from { background-position: 0 -200px; }
+	to { background-position: 0 calc(100% + 200px); }
+}
+/* One full repeat of the slanted pulse pattern along a trace: 1128px / sin(70deg) */
+@keyframes cp-flow {
+	from { transform: translateX(0); }
+	to { transform: translateX(1200.39px); }
+}
+@keyframes cp-breathe {
+	0%, 100% { opacity: 0.55; }
+	50% { opacity: 1; }
+}
+
+
+/* ---------- Top bar: a glowing trace along the bottom with a pulse running across ---------- */
+#topbar, .page-bar {
+	border-bottom-color: color-mix(in srgb, var(--cp-a) 45%, transparent);
+	box-shadow: 0 1px 16px -6px var(--cp-glow);
+	background-image:
+		repeating-linear-gradient(90deg, var(--cp-faint) 0 1px, transparent 1px 32px),
+		repeating-linear-gradient(180deg, var(--cp-faint) 0 1px, transparent 1px 32px);
+}
+.page-bar { position: relative; }
+#topbar::after, .page-bar::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: -1px;
+	height: 2px;
+	pointer-events: none;
+	background: linear-gradient(90deg, transparent, var(--cp-a) 35%, #fff 50%, var(--cp-a) 65%, transparent) no-repeat;
+	background-size: 240px 100%;
+	filter: drop-shadow(0 0 4px var(--cp-a));
+	animation: cp-run-x 5s linear infinite;
+}
+
+/* Connection dot, host name and the numbers */
+.dot.ok { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 18%, transparent), 0 0 10px var(--ok); animation: cp-breathe 2.4s ease-in-out infinite; }
+#tb-host { text-shadow: 0 0 12px var(--cp-glow); }
+#tb-res, #tb-fps, #tb-mode, #ui-ms-res, #ui-ms-fps { font-family: var(--cp-mono); font-size: 0.92em; letter-spacing: 0.02em; }
+
+/* Console / Terminal tabs */
+.ui #topbar .tb-tab.active { box-shadow: 0 0 0 1px color-mix(in srgb, var(--cp-a) 55%, transparent), 0 0 14px -3px var(--cp-glow); }
+
+
+/* ---------- Tool panel (bigger screens): circuit board behind, a magenta pulse down its edge ---------- */
+@media (min-width: 721px) {
+	#panel {
+		border-left-color: color-mix(in srgb, var(--cp-a) 40%, transparent);
+		box-shadow: -1px 0 18px -8px var(--cp-glow);
+		background-image: var(--cp-board-light);
+		background-size: var(--cp-board-light-size);
+	}
+	#panel::before {
+		content: "";
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		left: -1px;
+		width: 2px;
+		z-index: 5;
+		pointer-events: none;
+		background: linear-gradient(180deg, transparent, var(--cp-b) 35%, #fff 50%, var(--cp-b) 65%, transparent) no-repeat;
+		background-size: 100% 200px;
+		filter: drop-shadow(0 0 4px var(--cp-b));
+		animation: cp-run-y 6.5s linear infinite;
+	}
+}
+
+
+/* ---------- Controls: neon glow ---------- */
+.tabs .tab.active { text-shadow: 0 0 10px var(--cp-glow); }
+.tabs .tab.active::after { background: var(--cp-a); box-shadow: 0 0 10px 1px var(--cp-glow); }
+
+.section-label { text-shadow: 0 0 10px var(--cp-glow-b); letter-spacing: 0.03em; }
+.phead h2 { text-shadow: 0 0 18px color-mix(in srgb, var(--cp-a) 30%, transparent); }
+
+.ui button.primary { box-shadow: 0 0 0 1px var(--cp-a), 0 0 18px -4px var(--cp-glow); }
+.ui button.primary:hover:not(:disabled) { box-shadow: 0 0 0 1px var(--accent-hover), 0 0 24px -2px var(--cp-glow); }
+.ui .confirm-view.danger button.primary { box-shadow: 0 0 0 1px var(--danger), 0 0 18px -4px color-mix(in srgb, var(--danger) 60%, transparent); }
+.ui button:not(.primary):not(.tab):not(.tc-main):hover:not(:disabled) {
+	border-color: color-mix(in srgb, var(--cp-a) 45%, var(--border-strong));
+	box-shadow: 0 0 12px -5px var(--cp-glow);
+}
+
+label.tg input:checked + span { box-shadow: 0 0 12px -2px var(--cp-glow); }
+.ui input[type=range]::-webkit-slider-thumb { box-shadow: 0 0 10px 1px var(--cp-glow); }
+.ui input[type=range]::-moz-range-thumb { box-shadow: 0 0 10px 1px var(--cp-glow); }
+.ui input:focus, .ui textarea:focus, .ui select:focus { box-shadow: 0 0 0 3px var(--accent-soft), 0 0 16px -4px var(--cp-glow); }
+
+.ui button.theme-dd-btn[aria-expanded="true"] { box-shadow: 0 0 16px -6px var(--cp-glow); }
+.theme-dd-menu {
+	border-color: color-mix(in srgb, var(--cp-a) 35%, var(--border-strong));
+	box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5), 0 0 26px -10px var(--cp-glow);
+}
+
+
+/* ---------- Device home and sign-in pages: the full circuit board, with pulses flowing ---------- */
+body.ui.page { isolation: isolate; }
+body.ui.page::before {
+	content: "";
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	background-image: var(--cp-board);
+	background-size: var(--cp-board-size);
+}
+/* Light pulses running along the horizontal traces: three uneven pulses per repeat, on
+   slanted stripes, so every trace's pulses sit somewhere different (58px apart per row).
+   The layer only slides sideways, which is cheap to animate. */
+body.ui.page::after {
+	content: "";
+	position: fixed;
+	top: 0;
+	bottom: 0;
+	left: -1201px;
+	width: calc(100% + 1201px);
+	z-index: -1;
+	pointer-events: none;
+	background: repeating-linear-gradient(70deg,
+		transparent 0 180px, var(--cp-glow) 230px, var(--cp-a) 250px, #fff 254px, transparent 258px 610px,
+		var(--cp-glow) 650px, var(--cp-a) 666px, #fff 669px, transparent 672px 980px,
+		var(--cp-glow) 1040px, var(--cp-a) 1064px, #fff 1068px, transparent 1072px 1128px);
+	-webkit-mask-image: repeating-linear-gradient(180deg, transparent 0 74px, rgba(0, 0, 0, 0.35) 77px, #000 79px 81px, rgba(0, 0, 0, 0.35) 83px, transparent 86px 160px);
+	mask-image: repeating-linear-gradient(180deg, transparent 0 74px, rgba(0, 0, 0, 0.35) 77px, #000 79px 81px, rgba(0, 0, 0, 0.35) 83px, transparent 86px 160px);
+	will-change: transform;
+	animation: cp-flow 9s linear infinite;
+}
+
+/* Cards with clipped corners */
+.card {
+	clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
+	border-color: color-mix(in srgb, var(--cp-a) 28%, var(--border-strong));
+	background: color-mix(in srgb, var(--surface) 90%, transparent);
+	box-shadow: inset 0 0 28px -14px var(--cp-glow);
+}
+.card:hover { border-color: color-mix(in srgb, var(--cp-a) 65%, transparent); box-shadow: inset 0 0 36px -12px var(--cp-glow); }
+.login-logo { filter: brightness(0) invert(1) drop-shadow(0 0 10px var(--cp-glow)); }
+
+
+/* ---------- If the system asks for less motion: keep the look, stop the movement ---------- */
+@media (prefers-reduced-motion: reduce) {
+	#topbar::after, .page-bar::after, #panel::before, body.ui.page::after { display: none; }
+	.dot.ok { animation: none; }
+}
