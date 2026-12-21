@@ -38,8 +38,8 @@ On the PiKVM, as root (SSH in, or use the web terminal and run `su -`):
 
 ```sh
 cd /tmp
-curl -L https://github.com/kdw623/pikvm-console-ui/archive/refs/tags/v0.5.0.tar.gz | tar xz
-pikvm-console-ui-0.5.0/install.sh
+curl -L https://github.com/kdw623/pikvm-console-ui/archive/refs/tags/v0.5.1.tar.gz | tar xz
+pikvm-console-ui-0.5.1/install.sh
 ```
 
 Then open `https://<your-pikvm>/ui/`.
@@ -49,7 +49,7 @@ To update, run the same commands with the newer version number from [Releases / 
 ## Uninstall
 
 ```sh
-/tmp/pikvm-console-ui-0.5.0/install.sh uninstall
+/tmp/pikvm-console-ui-0.5.1/install.sh uninstall
 ```
 
 If `/tmp` was cleared (it is on every reboot), download the same version again first. Uninstalling removes the pages, the theme service and its web server hook. Uploaded themes stay on the storage partition, and the uninstaller prints the command to delete them.

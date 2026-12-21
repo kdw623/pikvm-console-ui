@@ -206,7 +206,6 @@ label.tg input:checked + span { background: var(--accent); }
 label.tg input:checked + span::after { transform: translateX(20px); background: #fff; }
 [data-theme="carbon"] label.tg input:checked + span::after { background: #0a0a0a; }
 label.tg input:disabled + span { opacity: 0.45; }
-label.tg input:focus-visible + span { box-shadow: 0 0 0 3px var(--accent-soft); }
 
 /* Range slider */
 .ui input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; background: transparent; margin: 0; cursor: pointer; --p: 50%; }
@@ -220,6 +219,30 @@ label.tg input:focus-visible + span { box-shadow: 0 0 0 3px var(--accent-soft); 
 /* Segmented control: div.seg > (input[type=radio] + label)* */
 .seg { display: flex; gap: 0; padding: 3px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px; }
 .seg input[type=radio] { position: absolute; opacity: 0; pointer-events: none; }
+
+/* Keyboard focus: one clear ring on everything you can Tab to. :focus-visible means it only
+   shows for keyboard use, never after a mouse click or a tap. Text fields keep their own
+   border-and-glow focus style. */
+.ui button:focus-visible,
+.ui a:focus-visible,
+.ui summary:focus-visible,
+.ui [role="button"]:focus-visible,
+.ui input[type=range]:focus-visible,
+.ui label.tg input:focus-visible + span,
+.seg input[type=radio]:focus-visible + label {
+	outline: 2px solid var(--accent-border);
+	outline-offset: 2px;
+}
+/* Inside tight rows and strips, keep the ring inside the control so nothing clips it */
+.tabs .tab:focus-visible,
+.ui .tb-tabs button:focus-visible,
+.seg input[type=radio]:focus-visible + label,
+.ui .theme-card button:focus-visible,
+.ui .theme-dd-btn:focus-visible,
+#keyboard-phone .kp-pg:focus-visible {
+	outline-offset: -2px;
+}
+
 .seg label { flex: 1; text-align: center; padding: 8px 10px; border-radius: 7px; color: var(--text-dim); cursor: pointer; transition: background-color 120ms ease, color 120ms ease; white-space: nowrap; line-height: 1.2; }
 .seg label:hover { color: var(--text); }
 .seg input[type=radio]:checked + label { background: var(--surface-3); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.35); }
@@ -432,7 +455,6 @@ body:not(.mode-terminal) #stage #webterm-window { visibility: hidden !important;
 }
 .ui .theme-card button.tc-main:hover:not(:disabled) { background: none; }
 .ui .theme-card button.tc-main:active:not(:disabled) { transform: none; }
-.ui .theme-card button.tc-main:focus-visible { outline: 2px solid var(--accent-border); outline-offset: -2px; }
 .tc-swatch { flex: none; display: flex; width: 40px; height: 28px; border-radius: 7px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.10); }
 .tc-swatch i { flex: 1; }
 .tc-swatch.tc-layout { align-items: center; justify-content: center; background: var(--surface-2); color: var(--text-dim); }
