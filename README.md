@@ -20,6 +20,7 @@ More: [Compact layout theme](docs/screenshots/console-compact.png) · [device ho
 
 - **Console:** a top bar with host status, resolution, fps and stream mode, plus screenshot, full screen, Terminal, Power, Settings and Account.
 - **Tool panel** (collapsible): Keys (shortcuts, SysRq, on-screen keyboard), Text (send text to the host, read the screen with OCR), Macros and Drive.
+- **Windows, Mac or Linux:** pick the computer the PiKVM controls at the top of the Keys panel. Shortcuts change to match (Ctrl+Alt+Del or Force Quit ⌘⌥Esc, Win+L or Super+L, ⌘Tab, Spotlight, a terminal, text consoles, Magic SysRq on Linux), and the on-screen keyboards relabel and reorder their modifier keys (Ctrl Opt Cmd on a Mac, Super on Linux). The pick is saved for the whole PiKVM.
 - **Terminal tab:** switch between Console and Terminal without losing the shell session. A live preview of the remote computer sits beside the terminal.
 - **Phones:** the video stays pinned at the top. A keyboard dock lets you type with the phone's own keyboard straight into the host, and a compact full keyboard sized for a phone is one tap away. There's also a mouse dock with big Left / Mid / Right buttons.
 - **Themes:** plain `.css` files of two kinds you can mix: **color themes** (colors only) and **layout themes** (any CSS, with the risky parts blocked). Blue, Carbon and the Standard layout are built in. Upload your own in Settings → Interface, and your picks apply to every browser that opens the PiKVM. There's a [community themes folder](themes/) too.
@@ -120,7 +121,7 @@ What goes where:
 | Theme service | `/usr/local/lib/pikvm-console-ui/kvmd-ui-themes.py`, unit `kvmd-ui-themes.service` |
 | Update command | `/usr/local/bin/pikvm-console-ui`, plus a copy of `install.sh` and `VERSION` in `/usr/local/lib/pikvm-console-ui/` |
 | Web server hook | `/usr/share/kvmd/extras/ui-themes/` |
-| Uploaded themes and settings | `/var/lib/kvmd/pst/data/ui-themes/` (persistent storage partition) |
+| Uploaded themes and settings (open by default, Windows/Mac/Linux) | `/var/lib/kvmd/pst/data/ui-themes/` (persistent storage partition) |
 | "Open by default" flag | `/run/kvmd/ui-open-new` |
 
 The package manager doesn't own any of these, so `pikvm-update` leaves them alone. If they ever disappear, run the installer again.

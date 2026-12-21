@@ -73,6 +73,7 @@ export function main() {
 
 	new Session();
 
+	initHostOs();
 	initTheme();
 	initPanel();
 	initTopBar();
@@ -91,6 +92,100 @@ export function main() {
 		setMode("settings");
 		history.replaceState(null, "", location.pathname);
 	}
+}
+
+
+/* ---------- Host computer: Windows / Mac / Linux ------------------------------
+ * Picks which shortcuts show (the .os-only items in the page) and how the on-screen keyboards
+ * label and order their modifier keys. Saved for the whole PiKVM through the theme service
+ * when it's there, and in this browser either way. */
+const HOST_OS = {
+	win: {meta: "Win", alt: "Alt", mac: false, hint: "Hold Shift, Ctrl, Alt or Win to latch it."},
+	mac: {meta: "Cmd", alt: "Opt", mac: true, hint: "Hold Shift, Ctrl, Opt or Cmd to latch it."},
+	linux: {meta: "Super", alt: "Alt", mac: false, hint: "Hold Shift, Ctrl, Alt or Super to latch it."},
+};
+
+function initHostOs() {
+	for (let radio of document.querySelectorAll("input[name=ui-host-os]")) {
+		radio.addEventListener("change", function() {
+			if (radio.checked) {
+				applyHostOs(radio.value, true);
+			}
+		});
+	}
+	applyHostOs(document.documentElement.dataset.hostOs || "win", false);
+}
+
+function setKeyLabel(key, text) {
+	let label = key.querySelector(".label");
+	if (!label) {
+		return;
+	}
+	// kvmd's keys are "<b>&bull;</b><br>Win": keep the latch dot, change the word
+	let words = [...label.childNodes].filter((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+	if (words.length) {
+		words[words.length - 1].textContent = text + " ";
+	} else {
+		label.textContent = text;
+	}
+	if (key.closest("#keyboard-phone")) {
+		key.classList.toggle("sm", text.length > 3);
+	}
+}
+
+/* Put key `first` before key `second` (or after, if !firstFirst); both keep their handlers */
+function orderKeys(root, first, second, firstFirst) {
+	let a = root.querySelector(`[data-keypad-code="${first}"]`);
+	let b = root.querySelector(`[data-keypad-code="${second}"]`);
+	if (!a || !b || a.parentNode !== b.parentNode) {
+		return;
+	}
+	let aFirst = !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+	if (firstFirst && !aFirst) {
+		b.before(a);
+	} else if (!firstFirst && aFirst) {
+		a.before(b);
+	}
+}
+
+function applyHostOs(os, save) {
+	if (!HOST_OS[os]) {
+		os = "win";
+	}
+	let spec = HOST_OS[os];
+	let changed = (document.documentElement.dataset.hostOs !== os);
+	document.documentElement.dataset.hostOs = os;
+	try {
+		localStorage.setItem("ui.hostOs", os);
+	} catch { /* private mode */ }
+	let radio = $("ui-host-os-" + os);
+	if (radio) {
+		radio.checked = true;
+	}
+	for (let id of ["keyboard-desktop", "keyboard-mobile", "keyboard-phone"]) {
+		let root = $(id);
+		if (!root) {
+			continue;
+		}
+		for (let [code, text] of [["MetaLeft", spec.meta], ["MetaRight", spec.meta], ["AltLeft", spec.alt], ["AltRight", spec.alt]]) {
+			for (let key of root.querySelectorAll(`[data-keypad-code="${code}"]`)) {
+				setKeyLabel(key, text);
+			}
+		}
+		// Windows and Linux: Ctrl Win Alt ... Alt Win. Mac: control option command ... command option.
+		orderKeys(root, "MetaLeft", "AltLeft", !spec.mac);
+		orderKeys(root, "AltRight", "MetaRight", !spec.mac);
+	}
+	let hint = document.querySelector("#keyboard-phone .kp-hint");
+	if (hint) {
+		hint.textContent = "Blue key flips the top row. " + spec.hint;
+	}
+	if (save && __themes.service && __themes.writable) {
+		uiTheme.api("POST", "settings", {"host_os": os}).then(setThemeState).catch(function(ex) {
+			console.warn("Couldn't save the host system on the PiKVM:", ex.message);
+		});
+	}
+	return changed;
 }
 
 
@@ -156,6 +251,9 @@ function setThemeState(state) {
 	__themes.reason = state.reason || "";
 	__themes.openNew = !!state.open_new_ui;
 	renderThemes();
+	if (state.host_os) {
+		applyHostOs(state.host_os, false); // The PiKVM's setting wins over this browser's
+	}
 }
 
 /* Colors from __themes; the layout from a state that carries its CSS (null = standard) */

@@ -280,6 +280,22 @@ def run_suite(tmp, writer, extra=()):
         check(f"[{writer}] flag recreated on service start", os.path.exists(flag), os.listdir(tmp))
         st, j, _ = req(s, "POST", "/settings", {"open_new_ui": False}, G)
         check(f"[{writer}] turn off: flag removed", st == 200 and j["result"]["open_new_ui"] is False and not os.path.exists(flag), (st, j))
+        # --- host OS setting, kept alongside "open by default"
+        st, j, _ = req(s, "GET", "/state")
+        check(f"[{writer}] host_os defaults to win", st == 200 and j["result"]["host_os"] == "win", j)
+        st, j, _ = req(s, "POST", "/settings", {"host_os": "mac"}, G)
+        check(f"[{writer}] set host_os mac", st == 200 and j["result"]["host_os"] == "mac" and j["result"]["open_new_ui"] is False, (st, j))
+        st, j, _ = req(s, "POST", "/settings", {"open_new_ui": True}, G)
+        check(f"[{writer}] open_new_ui on keeps host_os", st == 200 and j["result"]["host_os"] == "mac" and j["result"]["open_new_ui"] is True and os.path.exists(flag), (st, j))
+        st, j, _ = req(s, "POST", "/settings", {"host_os": "linux"}, G)
+        check(f"[{writer}] host_os change keeps open_new_ui and the flag", st == 200 and j["result"]["open_new_ui"] is True and os.path.exists(flag), (st, j))
+        st, j, _ = req(s, "POST", "/settings", {"host_os": "amiga"}, G)
+        check(f"[{writer}] bad host_os -> 400", st == 400 and "host_os" in j["result"]["error"], (st, j))
+        st, j, _ = req(s, "POST", "/settings", {"theme": "x"}, G)
+        check(f"[{writer}] unknown setting -> 400", st == 400, (st, j))
+        st, j, _ = req(s, "POST", "/settings", {}, G)
+        check(f"[{writer}] empty settings -> 400", st == 400, (st, j))
+        req(s, "POST", "/settings", {"open_new_ui": False, "host_os": "win"}, G)
         leftovers = [f for f in os.listdir(tmp) if f.startswith(".ui-themes-")]
         check(f"[{writer}] no temp files left behind", not leftovers, leftovers)
     finally:

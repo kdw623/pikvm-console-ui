@@ -47,7 +47,7 @@ API (paths as seen by this service; the browser uses /ui-themes/<path>):
   DELETE /layouts/<id>      delete a layout theme
   POST   /select            {"id": "<color theme id>"}
   POST   /select-layout     {"id": "<layout id>" or "standard"}
-  POST   /settings          {"open_new_ui": true|false}
+  POST   /settings          {"open_new_ui": true|false, "host_os": "win"|"mac"|"linux"} (either or both)
 Changing requests must carry the header "X-UI-Themes: 1" (cross-site forms can't send it).
 """
 
@@ -82,6 +82,8 @@ VALUE_RE = re.compile(r"^(#[0-9a-fA-F]{3,4}|#[0-9a-fA-F]{6}|#[0-9a-fA-F]{8}|(rgb
 TEXT_LIMITS = {"name": 40, "author": 60, "version": 20, "description": 200}
 HEADER_FIELDS = ("name", "author", "version", "description", "type", "base")
 MAX_BODY = 64 * 1024
+SETTINGS = {"open_new_ui": False, "host_os": "win"}  # Defaults; host_os = the computer the PiKVM controls
+HOST_OSES = ("win", "mac", "linux")
 MAX_THEMES = 50
 # Blocked in layout themes (checked on lowercased CSS with comments removed; backslashes are
 # blocked too, so none of these can be spelled with CSS escapes).
@@ -458,17 +460,29 @@ class Store:
             raise ThemeError("No such layout theme", 404)
         self.write_json(self.layout_path, {"id": layout_id})
 
-    # --- "Open this interface by default"
-    def open_new_ui(self):
+    # --- Settings: "Open this interface by default" and the host's operating system
+    def settings(self):
+        out = dict(SETTINGS)
         try:
             with open(self.settings_path, encoding="utf-8") as fh:
-                return (json.load(fh).get("open_new_ui") is True)
+                saved = json.load(fh)
+            if isinstance(saved.get("open_new_ui"), bool):
+                out["open_new_ui"] = saved["open_new_ui"]
+            if saved.get("host_os") in HOST_OSES:
+                out["host_os"] = saved["host_os"]
         except Exception:
-            return False
+            pass
+        return out
 
-    def set_open_new_ui(self, enabled):
-        self.write_json(self.settings_path, {"open_new_ui": bool(enabled)})
-        self.sync_flag()
+    def open_new_ui(self):
+        return self.settings()["open_new_ui"]
+
+    def update_settings(self, changes):
+        merged = self.settings()
+        merged.update(changes)
+        self.write_json(self.settings_path, merged)
+        if "open_new_ui" in changes:
+            self.sync_flag()
 
     def sync_flag(self):
         if not self.flag_file:
@@ -565,7 +579,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             "writable": writable,
             "reason": reason,
             "tokens": list(TOKENS),
-            "open_new_ui": self.store.open_new_ui(),
+            **self.store.settings(),
         }
 
     def _route(self):
@@ -652,10 +666,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     return self._ok(self._state())
                 if parts == ["settings"]:
                     body = self._read_json()
-                    if not isinstance(body, dict) or not isinstance(body.get("open_new_ui"), bool):
-                        raise ThemeError("Expected {\"open_new_ui\": true or false}")
-                    self.store.set_open_new_ui(body["open_new_ui"])
-                    log("Open the Console UI by default: " + ("on" if body["open_new_ui"] else "off"))
+                    if not isinstance(body, dict) or not body or set(body) - set(SETTINGS):
+                        raise ThemeError("Expected settings: " + ", ".join(SETTINGS))
+                    if "open_new_ui" in body and not isinstance(body["open_new_ui"], bool):
+                        raise ThemeError("\"open_new_ui\" must be true or false")
+                    if "host_os" in body and body["host_os"] not in HOST_OSES:
+                        raise ThemeError("\"host_os\" must be one of: " + ", ".join(HOST_OSES))
+                    self.store.update_settings(body)
+                    log("Settings: " + ", ".join(f"{key}={value}" for (key, value) in body.items()))
                     return self._ok(self._state())
             elif method == "DELETE":
                 self._guard()

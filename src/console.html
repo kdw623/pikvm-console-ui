@@ -116,13 +116,30 @@
           <div class="pbody" data-tab="keys">
             <div class="pview active" data-view="main">
               <div class="phead"><h2>Shortcuts</h2><button class="icon" data-collapse title="Hide panel">{{ic panel-close}}</button></div>
-              <button class="primary cad" data-keyboard-shortcut="ControlLeft AltLeft Delete" data-wm-menu-force-hide>Ctrl + Alt + Del</button>
-              <button class="sc" data-keyboard-shortcut="AltLeft Tab" data-wm-menu-force-hide><span>Switch apps</span><span class="keys"><kbd>Alt</kbd><kbd>Tab</kbd></span></button>
-              <button class="sc" data-keyboard-shortcut="AltLeft F4" data-wm-menu-force-hide><span>Close window</span><span class="keys"><kbd>Alt</kbd><kbd>F4</kbd></span></button>
-              <button class="sc" data-keyboard-shortcut="MetaLeft KeyL" data-wm-menu-force-hide><span>Lock screen</span><span class="keys"><kbd>Win</kbd><kbd>L</kbd></span></button>
-              <button class="sc" data-keyboard-shortcut="ControlLeft KeyW" data-wm-menu-force-hide><span>Close tab</span><span class="keys"><kbd>Ctrl</kbd><kbd>W</kbd></span></button>
-              <button class="sc" data-keyboard-shortcut="MetaLeft" data-wm-menu-force-hide><span>Start menu</span><span class="keys"><kbd>Win</kbd></span></button>
-              <button class="sc" data-keyboard-shortcut="PrintScreen" data-wm-menu-force-hide><span>Print screen</span><span class="keys"><kbd>PrtSc</kbd></span></button>
+              <div class="seg host-os" role="radiogroup" aria-label="The computer this PiKVM controls">
+                <input type="radio" name="ui-host-os" id="ui-host-os-win" value="win"><label for="ui-host-os-win">Windows</label>
+                <input type="radio" name="ui-host-os" id="ui-host-os-mac" value="mac"><label for="ui-host-os-mac">Mac</label>
+                <input type="radio" name="ui-host-os" id="ui-host-os-linux" value="linux"><label for="ui-host-os-linux">Linux</label>
+              </div>
+              <button class="primary cad os-only os-win os-linux" data-keyboard-shortcut="ControlLeft AltLeft Delete" data-wm-menu-force-hide>Ctrl + Alt + Del</button>
+              <button class="primary cad os-only os-mac" data-keyboard-shortcut="MetaLeft AltLeft Escape" data-wm-menu-force-hide title="Command + Option + Esc">Force Quit &nbsp;&#8984; &#8997; Esc</button>
+              <button class="sc os-only os-win os-linux" data-keyboard-shortcut="AltLeft Tab" data-wm-menu-force-hide><span>Switch apps</span><span class="keys"><kbd>Alt</kbd><kbd>Tab</kbd></span></button>
+              <button class="sc os-only os-win os-linux" data-keyboard-shortcut="AltLeft F4" data-wm-menu-force-hide><span>Close window</span><span class="keys"><kbd>Alt</kbd><kbd>F4</kbd></span></button>
+              <button class="sc os-only os-win" data-keyboard-shortcut="MetaLeft KeyL" data-wm-menu-force-hide><span>Lock screen</span><span class="keys"><kbd>Win</kbd><kbd>L</kbd></span></button>
+              <button class="sc os-only os-win" data-keyboard-shortcut="ControlLeft KeyW" data-wm-menu-force-hide><span>Close tab</span><span class="keys"><kbd>Ctrl</kbd><kbd>W</kbd></span></button>
+              <button class="sc os-only os-win" data-keyboard-shortcut="MetaLeft" data-wm-menu-force-hide><span>Start menu</span><span class="keys"><kbd>Win</kbd></span></button>
+              <button class="sc os-only os-win" data-keyboard-shortcut="PrintScreen" data-wm-menu-force-hide><span>Print screen</span><span class="keys"><kbd>PrtSc</kbd></span></button>
+              <button class="sc os-only os-linux" data-keyboard-shortcut="MetaLeft KeyL" data-wm-menu-force-hide><span>Lock screen</span><span class="keys"><kbd>Super</kbd><kbd>L</kbd></span></button>
+              <button class="sc os-only os-linux" data-keyboard-shortcut="ControlLeft AltLeft KeyT" data-wm-menu-force-hide><span>Open a terminal</span><span class="keys"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>T</kbd></span></button>
+              <button class="sc os-only os-linux" data-keyboard-shortcut="MetaLeft" data-wm-menu-force-hide><span>Activities / app menu</span><span class="keys"><kbd>Super</kbd></span></button>
+              <button class="sc os-only os-linux" data-keyboard-shortcut="PrintScreen" data-wm-menu-force-hide><span>Screenshot</span><span class="keys"><kbd>PrtSc</kbd></span></button>
+              <button class="sc os-only os-linux" data-keyboard-shortcut="ControlLeft AltLeft F3" data-wm-menu-force-hide><span>Text console</span><span class="keys"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>F3</kbd></span></button>
+              <button class="sc os-only os-mac" data-keyboard-shortcut="MetaLeft Tab" data-wm-menu-force-hide><span>Switch apps</span><span class="keys"><kbd title="Command">&#8984;</kbd><kbd>Tab</kbd></span></button>
+              <button class="sc os-only os-mac" data-keyboard-shortcut="MetaLeft KeyQ" data-wm-menu-force-hide><span>Quit app</span><span class="keys"><kbd title="Command">&#8984;</kbd><kbd>Q</kbd></span></button>
+              <button class="sc os-only os-mac" data-keyboard-shortcut="MetaLeft KeyW" data-wm-menu-force-hide><span>Close window</span><span class="keys"><kbd title="Command">&#8984;</kbd><kbd>W</kbd></span></button>
+              <button class="sc os-only os-mac" data-keyboard-shortcut="ControlLeft MetaLeft KeyQ" data-wm-menu-force-hide><span>Lock screen</span><span class="keys"><kbd title="Control">&#8963;</kbd><kbd title="Command">&#8984;</kbd><kbd>Q</kbd></span></button>
+              <button class="sc os-only os-mac" data-keyboard-shortcut="MetaLeft Space" data-wm-menu-force-hide><span>Spotlight search</span><span class="keys"><kbd title="Command">&#8984;</kbd><kbd>Space</kbd></span></button>
+              <button class="sc os-only os-mac" data-keyboard-shortcut="ShiftLeft MetaLeft Digit5" data-wm-menu-force-hide><span>Screenshot tools</span><span class="keys"><kbd title="Shift">&#8679;</kbd><kbd title="Command">&#8984;</kbd><kbd>5</kbd></span></button>
               <div class="divider"></div>
               <button class="li" data-goto="more"><span class="grow">More shortcuts</span>{{ic chev-right sm chev}}</button>
               <div class="divider"></div>
@@ -131,14 +148,23 @@
             <div class="pview" data-view="more">
               <div class="phead"><button class="icon" data-back title="Back">{{ic arrow-left}}</button><h2>More shortcuts</h2><button class="icon" data-collapse title="Hide panel">{{ic panel-close}}</button></div>
               <button class="sc" data-keyboard-shortcut="CapsLock" data-wm-menu-force-hide><span><i class="caps-led hid-keyboard-caps-led"></i>Caps Lock</span><span class="keys"><kbd>Caps Lock</kbd></span></button>
-              <button class="sc" data-keyboard-shortcut="AltLeft ShiftLeft" data-wm-menu-force-hide><span>Switch layout</span><span class="keys"><kbd>Alt</kbd><kbd>Shift</kbd></span></button>
-              <button class="sc" data-keyboard-shortcut="MetaLeft Space" data-wm-menu-force-hide><span>Change language</span><span class="keys"><kbd>Win</kbd><kbd>Space</kbd></span></button>
-              <button class="sc" data-keyboard-shortcut="AltLeft Enter" data-wm-menu-force-hide><span>Toggle full screen</span><span class="keys"><kbd>Alt</kbd><kbd>Enter</kbd></span></button>
+              <button class="sc os-only os-win" data-keyboard-shortcut="ControlLeft ShiftLeft Escape" data-wm-menu-force-hide><span>Task Manager</span><span class="keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>Esc</kbd></span></button>
+              <button class="sc os-only os-win" data-keyboard-shortcut="MetaLeft KeyD" data-wm-menu-force-hide><span>Show desktop</span><span class="keys"><kbd>Win</kbd><kbd>D</kbd></span></button>
+              <button class="sc os-only os-win" data-keyboard-shortcut="AltLeft ShiftLeft" data-wm-menu-force-hide><span>Switch layout</span><span class="keys"><kbd>Alt</kbd><kbd>Shift</kbd></span></button>
+              <button class="sc os-only os-win" data-keyboard-shortcut="MetaLeft Space" data-wm-menu-force-hide><span>Change language</span><span class="keys"><kbd>Win</kbd><kbd>Space</kbd></span></button>
+              <button class="sc os-only os-win" data-keyboard-shortcut="AltLeft Enter" data-wm-menu-force-hide><span>Toggle full screen</span><span class="keys"><kbd>Alt</kbd><kbd>Enter</kbd></span></button>
+              <button class="sc os-only os-linux" data-keyboard-shortcut="MetaLeft Space" data-wm-menu-force-hide><span>Switch input source</span><span class="keys"><kbd>Super</kbd><kbd>Space</kbd></span></button>
+              <button class="sc os-only os-linux" data-keyboard-shortcut="ControlLeft AltLeft F1" data-wm-menu-force-hide><span>Console 1</span><span class="keys"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>F1</kbd></span></button>
+              <button class="sc os-only os-linux" data-keyboard-shortcut="ControlLeft AltLeft F2" data-wm-menu-force-hide><span>Console 2</span><span class="keys"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>F2</kbd></span></button>
+              <button class="sc os-only os-mac" data-keyboard-shortcut="ControlLeft Space" data-wm-menu-force-hide><span>Switch input source</span><span class="keys"><kbd title="Control">&#8963;</kbd><kbd>Space</kbd></span></button>
+              <button class="sc os-only os-mac" data-keyboard-shortcut="ControlLeft ArrowUp" data-wm-menu-force-hide><span>Mission Control</span><span class="keys"><kbd title="Control">&#8963;</kbd><kbd>&uarr;</kbd></span></button>
+              <button class="sc os-only os-mac" data-keyboard-shortcut="ControlLeft MetaLeft KeyF" data-wm-menu-force-hide><span>Toggle full screen</span><span class="keys"><kbd title="Control">&#8963;</kbd><kbd title="Command">&#8984;</kbd><kbd>F</kbd></span></button>
+              <button class="sc os-only os-mac" data-keyboard-shortcut="MetaLeft KeyM" data-wm-menu-force-hide><span>Minimize window</span><span class="keys"><kbd title="Command">&#8984;</kbd><kbd>M</kbd></span></button>
+              <button class="sc os-only os-mac" data-keyboard-shortcut="MetaLeft KeyH" data-wm-menu-force-hide><span>Hide app</span><span class="keys"><kbd title="Command">&#8984;</kbd><kbd>H</kbd></span></button>
               <button class="sc" data-keyboard-shortcut="ControlLeft ShiftLeft" data-wm-menu-force-hide><span>Control + Shift</span><span class="keys"><kbd>Ctrl</kbd><kbd>Shift</kbd></span></button>
               <button class="sc" data-keyboard-shortcut="ShiftLeft ShiftRight" data-wm-menu-force-hide><span>Double Shift</span><span class="keys"><kbd>Shift</kbd><kbd>Shift</kbd></span></button>
-              <button class="sc" data-keyboard-shortcut="ControlLeft AltLeft F1" data-wm-menu-force-hide><span>Console 1</span><span class="keys"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>F1</kbd></span></button>
-              <button class="sc" data-keyboard-shortcut="ControlLeft AltLeft F2" data-wm-menu-force-hide><span>Console 2</span><span class="keys"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>F2</kbd></span></button>
               <button class="sc" data-keyboard-shortcut="Power" data-wm-menu-force-hide><span>Power key</span><span class="keys"><kbd>Power</kbd></span></button>
+              <div class="os-only os-linux">
               <div class="divider"></div>
               <div class="row"><b class="grow">Linux Magic SysRq</b><a target="_blank" href="https://www.kernel.org/doc/html/latest/admin-guide/sysrq.html" title="What do these keys do?">{{ic help}}</a></div>
               <div class="row muted">Hold <kbd>Alt</kbd><kbd>SysRq</kbd> and send a key.</div>
@@ -155,6 +181,7 @@
                 <button data-keyboard-shortcut="AltLeft PrintScreen KeyB" data-keyboard-shortcut-confirm="hid-sysrq-ask-switch" title="Reboot immediately">B</button>
               </div>
               <div class="row"><span class="grow">Confirm before sending</span>{{tg hid-sysrq-ask-switch checked}}</div>
+              </div>
             </div>
           </div>
           <div class="foot" data-tab="keys">
@@ -557,13 +584,18 @@
         <button data-keyboard-shortcut="Enter" id="ui-kd-enter" title="Enter">&#8629;</button>
       </div>
       <div class="kd-keys">
-        <button data-keyboard-shortcut="ControlLeft KeyC">Ctrl C</button>
-        <button data-keyboard-shortcut="ControlLeft KeyV">Ctrl V</button>
-        <button data-keyboard-shortcut="ControlLeft KeyZ">Ctrl Z</button>
+        <button class="os-only os-win os-linux" data-keyboard-shortcut="ControlLeft KeyC">Ctrl C</button>
+        <button class="os-only os-win os-linux" data-keyboard-shortcut="ControlLeft KeyV">Ctrl V</button>
+        <button class="os-only os-win os-linux" data-keyboard-shortcut="ControlLeft KeyZ">Ctrl Z</button>
+        <button class="os-only os-mac" data-keyboard-shortcut="MetaLeft KeyC" title="Command + C">&#8984; C</button>
+        <button class="os-only os-mac" data-keyboard-shortcut="MetaLeft KeyV" title="Command + V">&#8984; V</button>
+        <button class="os-only os-mac" data-keyboard-shortcut="MetaLeft KeyZ" title="Command + Z">&#8984; Z</button>
         <button data-keyboard-shortcut="Delete">Del</button>
         <button data-keyboard-shortcut="Home">Home</button>
         <button data-keyboard-shortcut="End">End</button>
-        <button data-keyboard-shortcut="MetaLeft" title="Windows key">Win</button>
+        <button class="os-only os-win" data-keyboard-shortcut="MetaLeft" title="Windows key">Win</button>
+        <button class="os-only os-mac" data-keyboard-shortcut="MetaLeft" title="Command key">Cmd</button>
+        <button class="os-only os-linux" data-keyboard-shortcut="MetaLeft" title="Super key">Super</button>
       </div>
     </div>
 

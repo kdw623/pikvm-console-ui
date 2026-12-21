@@ -426,6 +426,13 @@ body:not(.mode-terminal) #stage #webterm-window { visibility: hidden !important;
 .section-label { color: var(--label); font-size: 13.5px; font-weight: 500; margin: 4px 0 12px; }
 [data-theme="carbon"] .section-label { text-transform: uppercase; letter-spacing: .06em; font-size: 12px; }
 .section-label.danger { color: var(--danger); }
+/* ---------- Host computer: Windows / Mac / Linux --------------------------- */
+/* Items marked .os-only show only for their systems; no data-host-os means Windows. */
+html:not([data-host-os="mac"]):not([data-host-os="linux"]) .os-only:not(.os-win),
+html[data-host-os="mac"] .os-only:not(.os-mac),
+html[data-host-os="linux"] .os-only:not(.os-linux) { display: none !important; }
+.seg.host-os { margin: 0 0 12px; }
+
 /* ---------- Themes (Settings > Interface): dropdown with swatches ----------- */
 .theme-dd { position: relative; }
 .ui button.theme-dd-btn {

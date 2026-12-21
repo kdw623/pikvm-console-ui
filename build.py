@@ -106,7 +106,7 @@ def ic(args):
 
 
 THEME_BOOT = ('<script>try { var c = JSON.parse(localStorage.getItem("ui.themeCache") || "null"), d = document.documentElement; '
-              'd.dataset.theme = (c && c.base) || localStorage.getItem("ui.theme") || "blue"; '
+              'd.dataset.theme = (c && c.base) || localStorage.getItem("ui.theme") || "blue"; d.dataset.hostOs = localStorage.getItem("ui.hostOs") || "win"; '
               'if (c && c.css) { d.dataset.customTheme = c.id; var s = document.createElement("style"); s.id = "ui-theme-custom"; '
               's.textContent = c.css; document.head.appendChild(s); } } catch (e) {}</script>')
 
