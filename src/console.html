@@ -271,8 +271,8 @@
               </div>
               <hr id="msd-insert-hr" class="hidden">
               <div class="two">
-                <button id="msd-new-select-button" disabled>Upload new image</button>
-                <button id="msd-remote-select-button" disabled>Bind remote image</button>
+                <button id="msd-new-select-button" disabled>Upload image</button>
+                <button id="msd-remote-select-button" disabled>Bind remote</button>
               </div>
               <div class="sub-box hidden" id="msd-new-sub">
                 <label class="f">Choose a local file<input id="msd-new-file" type="file"></label>
@@ -508,6 +508,15 @@
             <div class="feature-disabled" id="system-tool-wol">
               <button class="li __gpio-button-__wol__ __gpio-button" data-gpio-channel="__wol__" data-gpio-confirm="Are you sure to send Wake-on-LAN packet to the host?">{{ic zap}}<span class="grow">Wake on LAN</span>{{ic chev-right sm chev}}</button>
             </div>
+            <div class="divider"></div>
+            <div class="section-label">This interface</div>
+            <div class="row"><div class="grow"><div class="t">PiKVM Console UI <span id="ui-version">{{version}}</span></div><div class="d" id="ui-update-status" role="status"></div></div><button id="ui-update-check">Check now</button></div>
+            <div class="hidden" id="ui-update-box">
+              <div class="t">Version <span id="ui-update-latest"></span> is available</div>
+              <div class="muted small">In the terminal, run <b>su -</b> first, then this command. Your themes and settings are kept. <a target="_blank" rel="noopener" href="https://github.com/kdw623/pikvm-console-ui/releases/latest">What's new</a></div>
+              <div class="cmd"><code>pikvm-console-ui update</code><button class="icon" id="ui-update-copy" title="Copy the command">{{ic copy}}</button></div>
+            </div>
+            <div class="row" id="ui-update-auto-row"><div class="grow"><div class="t">Check for updates daily</div><div class="d">Your browser asks GitHub for the latest version number.</div></div>{{tg ui-update-auto-switch}}</div>
           </div>
         </div>
 

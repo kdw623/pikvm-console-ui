@@ -1,7 +1,7 @@
 /*
  * @name Ember
  * @author Kristopher Warnock
- * @version 1.0
+ * @version 1.1
  * @description Warm charcoal with an orange accent.
  * @type colors
  * @base blue
@@ -17,10 +17,10 @@
 	--border-strong: #3a2f28;
 	--text: #efe7e1;
 	--text-dim: #b0a299;
-	--text-faint: #75685f;
+	--text-faint: #96877d;
 	--accent: #e8742c;
 	--accent-hover: #f5853f;
-	--accent-fg: #ffffff;
+	--accent-fg: #1a0c03;
 	--accent-text: #ffa064;
 	--accent-soft: rgba(232, 116, 44, 0.18);
 	--accent-border: #c9631f;

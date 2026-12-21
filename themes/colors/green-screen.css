@@ -1,7 +1,7 @@
 /*
  * @name Green Screen
  * @author Kristopher Warnock
- * @version 1.0
+ * @version 1.1
  * @description Green phosphor on black, like an old terminal. Pair it with the Green Screen layout theme for falling code and scanlines.
  * @type colors
  * @base carbon
@@ -17,7 +17,7 @@
 	--border-strong: #1b4621;
 	--text: #b8ffc4;
 	--text-dim: #5fd27a;
-	--text-faint: #2f8046;
+	--text-faint: #369250;
 	--accent: #33ff66;
 	--accent-hover: #6bff92;
 	--accent-fg: #001a06;

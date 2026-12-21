@@ -32,6 +32,18 @@ jobs:
           bash -n install.sh
           bash -n bin/pikvm-console-ui
 
+      - name: Screen tests (real browser, fake PiKVM)
+        run: |
+          pip install -q playwright beautifulsoup4
+          git clone -q --depth 1 --branch v4.246 https://github.com/pikvm/kvmd "$RUNNER_TEMP/kvmd"
+          python3 tests/test_ui.py "$RUNNER_TEMP/kvmd/web" --shots "$RUNNER_TEMP/shots"
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: screenshots
+          path: ${{ runner.temp }}/shots
+
       - name: Build the download
         id: pkg
         run: |

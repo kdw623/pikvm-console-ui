@@ -1,0 +1,32 @@
+# Runs the screen tests on every pull request and push that touches the interface.
+name: Check interface
+
+on:
+  pull_request:
+    paths: ["src/**", "share/**", "web/**", "themes/**", "server/**", "build.py", "VERSION", "tests/test_ui.py", ".github/workflows/check-ui.yml"]
+  push:
+    branches: [main]
+    paths: ["src/**", "share/**", "web/**", "themes/**", "server/**", "build.py", "VERSION", "tests/test_ui.py", ".github/workflows/check-ui.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Screen tests (real browser, fake PiKVM)
+        run: |
+          pip install -q playwright beautifulsoup4
+          git clone -q --depth 1 --branch v4.246 https://github.com/pikvm/kvmd "$RUNNER_TEMP/kvmd"
+          python3 tests/test_ui.py "$RUNNER_TEMP/kvmd/web" --shots "$RUNNER_TEMP/shots"
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: screenshots
+          path: ${{ runner.temp }}/shots

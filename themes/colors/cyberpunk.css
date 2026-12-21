@@ -1,7 +1,7 @@
 /*
  * @name Cyberpunk
  * @author Kristopher Warnock
- * @version 1.0
+ * @version 1.1
  * @description Neon cyan on near-black with hot magenta section labels. Pair it with the Cyberpunk layout theme for glowing, pulsing circuits.
  * @type colors
  * @base carbon
@@ -17,7 +17,7 @@
 	--border-strong: #263056;
 	--text: #e4f9ff;
 	--text-dim: #8db4c8;
-	--text-faint: #587184;
+	--text-faint: #69869b;
 	--accent: #00eaff;
 	--accent-hover: #5df3ff;
 	--accent-fg: #001519;

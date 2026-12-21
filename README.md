@@ -16,6 +16,10 @@ A redesigned web interface for [PiKVM](https://pikvm.org), with a cleaner consol
 |---|---|
 | <img src="docs/screenshots/phone-keyboard.png" width="300"> | ![Theme menu](docs/screenshots/theme-menu.png) |
 
+| Cyberpunk theme | Green Screen theme |
+|---|---|
+| ![Cyberpunk](docs/screenshots/console-cyberpunk.png) | ![Green Screen](docs/screenshots/console-green-screen.png) |
+
 More: [Compact layout theme](docs/screenshots/console-compact.png) · [device home](docs/screenshots/home.png) · [sign in](docs/screenshots/sign-in.png) · [terminal tab](docs/screenshots/terminal-tab.png)
 
 ## Features
@@ -25,7 +29,7 @@ More: [Compact layout theme](docs/screenshots/console-compact.png) · [device ho
 - **Windows, Mac or Linux:** pick the computer the PiKVM controls at the top of the Keys panel. Shortcuts change to match (Ctrl+Alt+Del or Force Quit ⌘⌥Esc, Win+L or Super+L, ⌘Tab, Spotlight, a terminal, text consoles, Magic SysRq on Linux), and the on-screen keyboards relabel and reorder their modifier keys (Ctrl Opt Cmd on a Mac, Super on Linux). The pick is saved for the whole PiKVM.
 - **Terminal tab:** switch between Console and Terminal without losing the shell session. A live preview of the remote computer sits beside the terminal.
 - **Phones:** the video stays pinned at the top. A keyboard dock lets you type with the phone's own keyboard straight into the host, and a compact full keyboard sized for a phone is one tap away. There's also a mouse dock with big Left / Mid / Right buttons.
-- **Themes:** plain `.css` files of two kinds you can mix: **color themes** (colors only) and **layout themes** (any CSS, with the risky parts blocked). Blue, Carbon and the Standard layout are built in. Upload your own in Settings → Interface, and your picks apply to every browser that opens the PiKVM. There's a [community themes folder](themes/) too.
+- **Themes:** plain `.css` files of two kinds you can mix: **color themes** (colors only) and **layout themes** (any CSS, with the risky parts blocked). Blue, Carbon and the Standard layout are built in. Upload your own in Settings → Interface, and your picks apply to every browser that opens the PiKVM. The [community themes folder](themes/) has more, including animated Cyberpunk and Green Screen (falling code) themes.
 - **Open by default (optional):** one switch makes your PiKVM's address open this interface instead of the classic one.
 - **Host power:** confirmations appear in the panel, and they work with touch.
 
@@ -55,6 +59,8 @@ The installer adds a `pikvm-console-ui` command, so after the first install you 
 pikvm-console-ui update      # get the latest release and install it
 pikvm-console-ui version     # what's installed, and what's the latest
 ```
+
+When a newer version is out, the gear gets a dot and Settings → System shows the command to run. For that, your browser (not the PiKVM) asks GitHub for the latest version number once a day. You can turn it off there.
 
 Updates keep your uploaded themes, your theme picks and the "open by default" setting.
 
@@ -138,8 +144,8 @@ The package manager doesn't own any of these, so `pikvm-update` leaves them alon
 | `server/` | The theme service, its systemd unit and the kvmd-nginx extra |
 | `bin/` | The `pikvm-console-ui` command (update, version, uninstall) |
 | `themes/` | Community themes: `colors/` and `layouts/`, `.css` only (see its README) |
-| `tests/` | Theme service tests and the community theme checker |
-| `.github/workflows/` | Runs both on pull requests |
+| `tests/` | Theme service tests, screen tests and the community theme checker |
+| `.github/workflows/` | Runs the tests on pull requests, and publishes releases |
 | `install.sh` | Installer and uninstaller |
 
 ## Building and testing
@@ -157,7 +163,10 @@ Tests (any Linux machine with Python 3, no PiKVM needed):
 ```sh
 python3 tests/test_themes_service.py   # the theme service, over its socket
 python3 tests/check_themes.py          # every file in themes/
+python3 tests/test_ui.py <kvmd web>    # the pages in a real browser (needs Chrome, playwright and beautifulsoup4)
 ```
+
+`<kvmd web>` is `web/` in a clone of [pikvm/kvmd](https://github.com/pikvm/kvmd) or a copy of the PiKVM's `/usr/share/kvmd/web`. Add `--shots DIR` to save screenshots.
 
 ## Branches and releases
 

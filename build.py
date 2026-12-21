@@ -127,6 +127,8 @@ def expand(text):
         kind, *args = m.group(1).split()
         if kind == "v":
             return ASSET_VERSION
+        if kind == "version":
+            return VERSION
         if kind == "icons":
             return icons
         if kind == "themeboot":
