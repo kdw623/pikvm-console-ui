@@ -7,14 +7,20 @@
 # Also installs the theme service (kvmd-ui-themes), which stores uploaded themes and the
 # "Open this interface by default" switch on PiKVM's persistent storage partition, and
 # plugs into kvmd-nginx as a kvmd "extra".
-#   ./install.sh            install or update
-#   ./install.sh uninstall  remove it (uploaded themes are kept on the storage partition)
+# It also adds the `pikvm-console-ui` command, so later on you just run:
+#   pikvm-console-ui update      get the latest stable version from GitHub and install it
+#   pikvm-console-ui version     installed vs. latest
+#   pikvm-console-ui uninstall   remove it (uploaded themes are kept on the storage partition)
+#
+#   ./install.sh            install or update from this folder
+#   ./install.sh uninstall  remove it
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 WEB="${KVMD_WEB:-/usr/share/kvmd/web}"
 EXTRA="${KVMD_EXTRAS:-/usr/share/kvmd/extras}/ui-themes"
 LIB="${UI_LIB:-/usr/local/lib/pikvm-console-ui}"
+BIN="${UI_BIN:-/usr/local/bin}"
 UNIT="${UI_UNIT_DIR:-/etc/systemd/system}/kvmd-ui-themes.service"
 NGINX_DIR="${KVMD_NGINX_DIR:-/etc/kvmd/nginx}"
 DEFAULT_DATA="/var/lib/kvmd/pst/data/ui-themes"
@@ -25,9 +31,13 @@ die() { echo "install.sh: $*" >&2; exit 1; }
 note() { echo "  $*"; }
 [ "$(id -u)" -eq 0 ] || die "run as root (su -)"
 [ -d "$WEB/kvm" ] && [ -d "$WEB/share" ] || die "kvmd web files not found at $WEB"
-[ -d "$HERE/web/ui" ] && [ -d "$HERE/web/share/ui/login" ] || die "package is incomplete (missing web/)"
-[ -f "$HERE/share/ui/console.js" ] || die "package is incomplete (missing share/ui/)"
-[ -f "$HERE/server/kvmd-ui-themes.py" ] || die "package is incomplete (missing server/)"
+
+check_package() {
+	[ -d "$HERE/web/ui" ] && [ -d "$HERE/web/share/ui/login" ] || die "package is incomplete (missing web/)"
+	[ -f "$HERE/share/ui/console.js" ] || die "package is incomplete (missing share/ui/)"
+	[ -f "$HERE/server/kvmd-ui-themes.py" ] || die "package is incomplete (missing server/)"
+	[ -f "$HERE/bin/pikvm-console-ui" ] || die "package is incomplete (missing bin/)"
+}
 
 remount_rw() {
 	if command -v rw >/dev/null 2>&1; then
@@ -85,8 +95,8 @@ remove_theme_service() {
 	if command -v systemctl >/dev/null 2>&1; then
 		systemctl disable --now kvmd-ui-themes >/dev/null 2>&1 || true
 	fi
-	rm -rf "$EXTRA" "$LIB"
-	rm -f "$UNIT" "${UI_FLAG_FILE:-/run/kvmd/ui-open-new}"
+	rm -rf "$EXTRA"
+	rm -f "$LIB/kvmd-ui-themes.py" "$UNIT" "${UI_FLAG_FILE:-/run/kvmd/ui-open-new}"
 	if command -v systemctl >/dev/null 2>&1; then
 		systemctl daemon-reload
 	fi
@@ -94,6 +104,7 @@ remove_theme_service() {
 
 case "${1:-install}" in
 	install)
+		check_package
 		kvmd_ver="$(pacman -Q kvmd 2>/dev/null | awk '{print $2}' | cut -d- -f1 || true)"
 		if [ -n "$kvmd_ver" ] && [ "$kvmd_ver" != "$BUILT_FOR" ]; then
 			echo "note: built for kvmd $BUILT_FOR, this PiKVM runs $kvmd_ver."
@@ -130,13 +141,20 @@ case "${1:-install}" in
 			remove_theme_service
 		fi
 
+		# 3. The update command, plus what it needs to uninstall later
+		install -D -m 0755 "$HERE/bin/pikvm-console-ui" "$BIN/pikvm-console-ui"
+		install -D -m 0644 "$HERE/install.sh" "$LIB/install.sh"
+		install -D -m 0644 "$HERE/VERSION" "$LIB/VERSION"
+
 		echo "Open https://<your-pikvm>/ui/   (classic interface: /kvm/)"
+		echo "To update later, run: pikvm-console-ui update"
 		;;
 	uninstall)
 		remount_rw
 		remove_theme_service
 		reload_nginx
-		rm -rf "$WEB/ui" "$WEB/share/ui"
+		rm -rf "$WEB/ui" "$WEB/share/ui" "$LIB"
+		rm -f "$BIN/pikvm-console-ui"
 		echo "PiKVM Console UI removed. The stock interface was never touched."
 		note "Your PiKVM's address and sign-in page are back to the classic interface."
 		note "Uploaded themes and settings are still on the storage partition. To delete them too:"

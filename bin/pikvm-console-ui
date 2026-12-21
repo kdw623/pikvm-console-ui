@@ -1,0 +1,58 @@
+#!/bin/bash
+# PiKVM Console UI - update, check or remove it. install.sh puts this in /usr/local/bin.
+#   pikvm-console-ui update      download the latest stable version from GitHub and install it
+#   pikvm-console-ui version     show the installed version and the latest stable one
+#   pikvm-console-ui uninstall   remove it (uploaded themes are kept)
+set -euo pipefail
+
+REPO="kdw623/pikvm-console-ui"
+BRANCH="${PIKVM_CONSOLE_UI_BRANCH:-stable}"
+LIB="${UI_LIB:-/usr/local/lib/pikvm-console-ui}"
+ARCHIVE="https://github.com/$REPO/archive/refs/heads/$BRANCH.tar.gz"
+RAW="https://raw.githubusercontent.com/$REPO/$BRANCH"
+
+die() { echo "pikvm-console-ui: $*" >&2; exit 1; }
+need_root() { [ "$(id -u)" -eq 0 ] || die "run as root (su -)"; }
+installed() { cat "$LIB/VERSION" 2>/dev/null || echo "unknown"; }
+latest() { curl -fsSL --max-time 20 "$RAW/VERSION" 2>/dev/null | head -n 1 | tr -d '[:space:]' || true; }
+
+case "${1:-}" in
+	update)
+		need_root
+		tmp="$(mktemp -d /tmp/pikvm-console-ui.XXXXXX)"
+		trap 'rm -rf "$tmp"' EXIT
+		echo "Downloading the latest version from github.com/$REPO ($BRANCH) ..."
+		curl -fsSL --max-time 180 "$ARCHIVE" | tar xz -C "$tmp" || die "download failed. Is the PiKVM online?"
+		dir="$(find "$tmp" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+		[ -n "$dir" ] && [ -x "$dir/install.sh" ] || die "the download doesn't look right (no install.sh in it)"
+		echo "Installed: $(installed)   Downloaded: $(cat "$dir/VERSION" 2>/dev/null || echo "?")"
+		"$dir/install.sh"
+		;;
+	version)
+		now="$(installed)"
+		echo "Installed: $now"
+		new="$(latest)"
+		if [ -z "$new" ]; then
+			echo "Latest:    (couldn't reach GitHub)"
+		elif [ "$new" = "$now" ]; then
+			echo "Latest:    $new (you're up to date)"
+		else
+			echo "Latest:    $new   ->  run: pikvm-console-ui update"
+		fi
+		;;
+	uninstall)
+		need_root
+		[ -f "$LIB/install.sh" ] || die "can't find $LIB/install.sh. Download the repo and run its install.sh uninstall."
+		tmp="$(mktemp -d /tmp/pikvm-console-ui.XXXXXX)"
+		trap 'rm -rf "$tmp"' EXIT
+		cp "$LIB/install.sh" "$tmp/install.sh"   # The uninstaller deletes $LIB, so run a copy
+		bash "$tmp/install.sh" uninstall
+		;;
+	""|help|-h|--help)
+		echo "usage: pikvm-console-ui update | version | uninstall"
+		;;
+	*)
+		echo "usage: pikvm-console-ui update | version | uninstall" >&2
+		exit 1
+		;;
+esac

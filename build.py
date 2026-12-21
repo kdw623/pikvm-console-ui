@@ -4,6 +4,7 @@
 Usage: build.py <stock-web-root> <out-dir>
   stock-web-root: a copy of /usr/share/kvmd/web from the target kvmd version
 """
+import hashlib
 import re
 import sys
 from pathlib import Path
@@ -12,6 +13,12 @@ from bs4 import BeautifulSoup
 
 ROOT = Path(__file__).resolve().parent
 VERSION = (ROOT / "VERSION").read_text().strip()
+# The ?v= on stylesheets and scripts: the version plus a fingerprint of their content, so browsers
+# and CDNs fetch fresh copies after any change, even one shipped without a version bump.
+_assets = hashlib.sha1()
+for _f in sorted((ROOT / "share" / "ui").glob("*.*")):
+    _assets.update(_f.name.encode() + b"\0" + _f.read_bytes())
+ASSET_VERSION = VERSION + "-" + _assets.hexdigest()[:8]
 STOCK = Path(sys.argv[1])
 OUT = Path(sys.argv[2])
 
@@ -119,7 +126,7 @@ def expand(text):
     def sub(m):
         kind, *args = m.group(1).split()
         if kind == "v":
-            return VERSION
+            return ASSET_VERSION
         if kind == "icons":
             return icons
         if kind == "themeboot":
