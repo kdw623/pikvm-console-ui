@@ -20,6 +20,8 @@ jobs:
         with:
           python-version: "3.12"
       - name: Community themes (CSS only, valid, right folder)
-        run: python3 tests/check_themes.py
+        run: |
+          python3 tests/check_themes.py
+          git diff --exit-code themes/index.json || { echo "::error::Run tests/check_themes.py and commit themes/index.json"; exit 1; }
       - name: Theme service
         run: python3 tests/test_themes_service.py

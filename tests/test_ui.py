@@ -178,6 +178,9 @@ class Env:
         """Back to the default themes and settings"""
         for path, body in (("select", {"id": "blue"}), ("select-layout", {"id": "standard"}), ("settings", {"host_os": "win", "open_new_ui": False})):
             self.themes("POST", "/" + path, json.dumps(body).encode(), {"content-type": "application/json", "x-ui-themes": "1"})
+        state = json.loads(self.themes("GET", "/state")[1])["result"]
+        for path in [f"/themes/{t['id']}" for t in state["themes"]] + [f"/layouts/{t['id']}" for t in state["layouts"]]:
+            self.themes("DELETE", path, headers={"x-ui-themes": "1"})
         for macro in json.loads(self.themes("GET", "/macros")[1])["result"]["macros"]:
             self.themes("DELETE", "/macros/" + macro["id"], headers={"x-ui-themes": "1"})
 
@@ -202,6 +205,7 @@ class Page:
 
     def __init__(self, env, path="/ui/kvm/", size=(1400, 900), phone=False, latest=VERSION, storage=None, macros=True):
         self.env, self.posts, self.errors, self.github = env, [], [], 0
+        self.community, self.newer = [], {}  # Asked from the repo's themes/ folder; {theme id: pretend version}; community = None: offline
         self.latest, self.macros = latest, macros
         if phone:
             self.ctx = env.browser.new_context(**env.pw.devices["iPhone 13"])
@@ -212,6 +216,7 @@ class Page:
         self.ctx.route(lambda url: not url.startswith(env.base), self.outside)
         self.ctx.route("**/api/**", self.api)
         self.ctx.route("https://api.github.com/**", self.release)
+        self.ctx.route("https://raw.githubusercontent.com/**", self.repo)
         self.ctx.route("**/ui-themes/**", self.themes)
         self.ctx.route("**/streamer/stream**", lambda r: r.fulfill(body=DESK, content_type="image/svg+xml"))
         self.ctx.route("**/extras/webterm/**", lambda r: r.fulfill(body="<body>[root@pikvm ~]#</body>", content_type="text/html"))
@@ -245,6 +250,22 @@ class Page:
         if self.latest is None:
             return route.abort()
         return route.fulfill(json={"tag_name": "v" + self.latest}, headers={"Access-Control-Allow-Origin": "*"})
+
+    def repo(self, route):
+        path = route.request.url.split("/kdw623/pikvm-console-ui/main/themes/", 1)[1]
+        if self.community is None:
+            return route.abort()
+        self.community.append(path)
+        text = (REPO / "themes" / path).read_text(encoding="utf-8")
+        for theme_id, version in self.newer.items():
+            if path == "index.json":
+                index = json.loads(text)
+                for theme in index["colors"] + index["layouts"]:
+                    theme["version"] = (version if theme["id"] == theme_id else theme["version"])
+                text = json.dumps(index)
+            elif path.endswith(f"/{theme_id}.css"):
+                text = re.sub(r"@version .*", f"@version {version}", text, count=1)
+        return route.fulfill(body=text, content_type="text/plain; charset=utf-8", headers={"Access-Control-Allow-Origin": "*"})
 
     def themes(self, route):
         req = route.request
@@ -530,6 +551,90 @@ def upload_and_use_themes(env):
     eq(p.js("document.documentElement.dataset.layoutTheme"), "compact")
     eq(p.js("document.head.lastElementChild.id"), "ui-theme-layout", "last style")
     return p
+
+
+@test
+def community_themes_are_linked(env):
+    """The lists come from themes/ in the repo, and picking one adds it"""
+    p = Page(env)
+    p.settings("interface")
+    eq(p.community, [], "asked GitHub before a list was opened")
+    names = lambda box: p.js(f"[...document.querySelectorAll('#{box} .theme-card')].map(c => c.dataset.id)")
+    p.click("#ui-theme-dd-btn", 700)
+    eq(names("ui-theme-list"), ["blue", "carbon"] + sorted(f.stem for f in (REPO / "themes/colors").glob("*.css")))
+    p.click("#ui-theme-list .theme-card[data-id=retro-95] .tc-main", 900)
+    eq(p.js("document.documentElement.dataset.customTheme"), "retro-95")
+    p.click("#ui-layout-dd-btn", 700)
+    eq(names("ui-layout-list"), ["standard"] + sorted(f.stem for f in (REPO / "themes/layouts").glob("*.css")))
+    p.click("#ui-layout-list .theme-card[data-id=retro-95] .tc-main", 900)
+    eq(p.js("document.documentElement.dataset.layoutTheme"), "retro-95")
+    eq(p.community, ["index.json", "colors/retro-95.css", "layouts/retro-95.css"], "requests to GitHub")
+    state = json.loads(env.themes("GET", "/state")[1])["result"]
+    eq((state["active"], state["active_layout"]), ("retro-95", "retro-95"), "saved on the PiKVM")
+    return p
+
+
+@test
+def community_theme_update(env):
+    p = Page(env)
+    p.settings("interface")
+    p.pg.set_input_files("#ui-theme-upload", str(REPO / "themes/layouts/compact.css"))
+    p.pg.wait_for_timeout(700)
+    p.newer = {"compact": "7.5"}
+    p.click("#ui-layout-dd-btn", 700)
+    eq(p.js("document.querySelectorAll('#ui-layout-list .tc-up').length"), 1, "update buttons")
+    p.click("#ui-layout-list .theme-card[data-id=compact] .tc-up", 900)
+    eq(p.js("document.querySelectorAll('#ui-layout-list .tc-up').length"), 0, "update buttons after updating")
+    assert "v7.5" in p.text("#ui-layout-dd-meta"), "still the old version"
+    eq(p.js("document.documentElement.dataset.layoutTheme"), "compact")
+    return p
+
+
+@test
+def community_themes_offline(env):
+    p = Page(env)
+    p.community = None
+    p.settings("interface")
+    p.click("#ui-theme-dd-btn", 700)
+    eq(p.text("#ui-theme-list .theme-dd-group"), "Couldn't get the community themes from GitHub.")
+    p.click("#ui-theme-list .theme-card[data-id=carbon] .tc-main", 500)
+    eq(p.js("document.documentElement.dataset.theme"), "carbon")
+
+
+@test
+def light_and_retro_themes(env):
+    """Every community color + layout pair: nothing sticks out, on a computer and on a phone, and hover text stays readable"""
+    problems = {}
+    for path in sorted((REPO / "themes/layouts").glob("*.css")):
+        env.reset()
+        for kind, select in (("colors", "select"), ("layouts", "select-layout")):
+            css = REPO / "themes" / kind / path.name
+            if css.exists():
+                eq(env.themes("POST", "/upload", css.read_bytes(), {"content-type": "text/css", "x-ui-themes": "1"})[0], 200, path.stem)
+                env.themes("POST", "/" + select, json.dumps({"id": path.stem}).encode(), {"content-type": "application/json", "x-ui-themes": "1"})
+        for phone in (False, True):
+            p = Page(env, phone=phone)
+            go = (p.tap if phone else p.click)
+            bad = []
+            for tab in ("keys", "text", "macros", "drive"):
+                go(f".tab[data-tab={tab}]")
+                bad += [tab] * bool(p.sideways() or p.spill(".pbody"))
+            go("#tb-settings")
+            for tab in ("video", "input", "interface", "system"):
+                go(f".tab[data-tab={tab}]")
+                bad += [tab] * bool(p.sideways() or p.spill(".pbody"))
+            go(".pmode[data-mode=settings] .pbody:not(.hidden) [data-close-mode]")
+            if not phone:
+                assert p.visible(".tab[data-tab=keys]"), f"{path.stem}: the close button doesn't work"
+                p.click(".tab[data-tab=keys]")
+                p.pg.hover("[data-wm-window-show=keyboard-window]")
+                (text, back) = p.js("(() => { const cs = getComputedStyle(document.querySelector('[data-wm-window-show=keyboard-window]')); return [cs.color, cs.backgroundColor]; })()")
+                bad += ["hover text"] * (text == back)
+            bad += p.errors
+            if bad:
+                problems[path.stem + (" on a phone" if phone else "")] = bad
+            p.ctx.close()
+    eq(problems, {})
 
 
 CONTRAST = """(() => { const cs = getComputedStyle(document.documentElement);

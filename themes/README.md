@@ -1,6 +1,8 @@
 # Community themes
 
-Themes for PiKVM Console UI, made by its users. Everything in here is a plain `.css` file. To use one, download it and upload it on your PiKVM in **Settings → Interface → Upload theme**. It applies to every browser that opens that PiKVM.
+Themes for PiKVM Console UI, made by its users. Everything in here is a plain `.css` file. To use one, open **Settings → Interface** on your PiKVM or [hub](https://github.com/kdw623/pikvm-console-hub), open the **Color theme** or **Layout theme** list, and pick it. It applies to every browser that opens that PiKVM or hub. (Before version 0.10.0: download the file, then use **Upload theme**.)
+
+This folder is the only place where these themes live. Every PiKVM and hub lists them straight from the `main` branch, so a theme that's added or updated here shows up everywhere within minutes, without a release.
 
 There are two kinds, and you can mix them: one color theme plus one layout theme at a time.
 
@@ -47,7 +49,7 @@ Variables: `--bg`, `--topbar`, `--panel`, `--surface`, `--surface-2`, `--surface
 
 Values: `#hex`, `rgb()`, `rgba()`, `hsl()` or `hsla()`, made only of numbers. Anything else is rejected.
 
-The UI is designed for dark themes. Light themes are allowed, but a few hover states are fixed white.
+The UI is designed for dark themes, but light ones work too: on a light `--topbar`, `--bg` or `--panel`, the logo and the hover text turn dark by themselves. See [`colors/classic-7-5.css`](colors/classic-7-5.css).
 
 ## Layout themes
 
@@ -61,6 +63,7 @@ Tips:
 
 - The page is the same on desktop and phone, but phones (720px wide and under) get their own layout rules. Wrap your rules in `@media (min-width: 721px) { }` or `@media (max-width: 720px) { }` to target one, like [`layouts/compact.css`](layouts/compact.css) does.
 - To find element ids and classes, open your browser's developer tools (F12) and inspect the page.
+- The same layout theme styles the console, the home and sign-in pages, and the hub's pages (`.machine`, `.hub-dialog`, `.hub-menu`).
 - Layout themes load after the UI's own CSS, so a rule with the same selector wins. Use `!important` only if you have to.
 
 ## Making one
@@ -72,10 +75,12 @@ Tips:
 ## Adding yours to this folder
 
 1. Fork the repo and put your file in `colors/` or `layouts/`, named after the theme: `@name Night Owl` → `night-owl.css`.
-2. Run the checker. It applies the same rules as the PiKVM, plus the folder rules above:
+2. Run the checker. It applies the same rules as the PiKVM, plus the folder rules above, and adds your theme to `index.json`, the list that PiKVMs and hubs show:
    ```sh
    python3 tests/check_themes.py
    ```
-3. Open a pull request with a screenshot of your theme on desktop (and on a phone for layout themes).
+3. Open a pull request with both files and a screenshot of your theme on desktop (and on a phone for layout themes).
+
+Changing a theme that's already here? Raise its `@version`, or nobody who has it is offered the update.
 
 Only `.css` files are accepted in this folder: no images, fonts, scripts or other formats. Pull requests run the same check automatically.

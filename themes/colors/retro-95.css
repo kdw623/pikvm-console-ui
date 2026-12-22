@@ -1,0 +1,35 @@
+/*
+ * @name Retro 95
+ * @author Kristopher Warnock
+ * @version 1.0
+ * @description Mid-90s PC: gray windows, navy title bars and that teal desktop. Pair it with the Retro 95 layout theme for the full look.
+ * @type colors
+ * @base blue
+ */
+:root {
+	--bg: #008080;
+	--topbar: #c0c0c0;
+	--panel: #c0c0c0;
+	--surface: #ffffff;
+	--surface-2: #cccccc;
+	--surface-3: #dddddd;
+	--border: #9a9a9a;
+	--border-strong: #808080;
+	--text: #000000;
+	--text-dim: #222222;
+	--text-faint: #404040;
+	--accent: #000080;
+	--accent-hover: #0000a8;
+	--accent-fg: #ffffff;
+	--accent-text: #000080;
+	--accent-soft: rgba(0, 0, 128, 0.16);
+	--accent-border: #000080;
+	--label: #000080;
+	--danger: #a00000;
+	--danger-soft: rgba(160, 0, 0, 0.14);
+	--ok: #008000;
+	--warn: #c08000;
+	--kbd-bg: #dddddd;
+	--kbd-border: #808080;
+	--track: #808080;
+}

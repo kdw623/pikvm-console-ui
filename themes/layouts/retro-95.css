@@ -1,0 +1,541 @@
+/*
+ * @name Retro 95
+ * @author Kristopher Warnock
+ * @version 1.0
+ * @description Mid-90s PC desktop: beveled buttons, a taskbar on top, title bars, property-sheet tabs and chunky scroll bars. Made for the Retro 95 colors, but any color theme works.
+ * @type layout
+ */
+
+/* Everything here draws with the active color theme's colors: --panel is the gray that windows and
+   buttons are made of, --accent the title bars, --surface the text fields and --bg the desktop.
+   The bevel's light and dark edges come from --panel, so dark colors get matching bevels. */
+:root {
+	--r9-face: var(--panel);
+	--r9-hi: color-mix(in srgb, var(--panel) 8%, #fff);
+	--r9-lt: color-mix(in srgb, var(--panel) 50%, #fff);
+	--r9-sh: color-mix(in srgb, var(--panel) 66%, #000);
+	--r9-dk: #0a0a0a;
+	--r9-raised: inset -1px -1px var(--r9-dk), inset 1px 1px var(--r9-hi), inset -2px -2px var(--r9-sh), inset 2px 2px var(--r9-lt);
+	--r9-pressed: inset -1px -1px var(--r9-hi), inset 1px 1px var(--r9-dk), inset -2px -2px var(--r9-lt), inset 2px 2px var(--r9-sh);
+	--r9-field: inset -1px -1px var(--r9-hi), inset 1px 1px var(--r9-sh), inset -2px -2px var(--r9-lt), inset 2px 2px var(--r9-dk);
+	--r9-window: inset -1px -1px var(--r9-dk), inset 1px 1px var(--r9-lt), inset -2px -2px var(--r9-sh), inset 2px 2px var(--r9-hi);
+	--r9-well: inset -1px -1px var(--r9-hi), inset 1px 1px var(--r9-sh);
+	--r9-checker: conic-gradient(var(--r9-hi) 25%, var(--r9-face) 0 50%, var(--r9-hi) 0 75%, var(--r9-face) 0) 0 0 / 2px 2px;
+	--cs-control-hovered-fg: var(--text);
+	--cs-key-hovered-fg: var(--text);
+	--cs-window-header-grabbed-bg: var(--accent);
+	--cs-window-header-grabbed-fg: var(--accent-fg);
+	--r9-font: "MS Sans Serif", "Microsoft Sans Serif", "Pixelated MS Sans Serif", Tahoma, Geneva, Arial, sans-serif;
+
+	/* A down arrow, one row of pixels at a time, and the raised button it sits on (for lists) */
+	--r9-list-button:
+		linear-gradient(var(--text), var(--text)) calc(100% - 7px) calc(50% - 2px) / 8px 1px no-repeat,
+		linear-gradient(var(--text), var(--text)) calc(100% - 8px) calc(50% - 1px) / 6px 1px no-repeat,
+		linear-gradient(var(--text), var(--text)) calc(100% - 9px) 50% / 4px 1px no-repeat,
+		linear-gradient(var(--text), var(--text)) calc(100% - 10px) calc(50% + 1px) / 2px 1px no-repeat,
+		linear-gradient(var(--r9-dk), var(--r9-dk)) calc(100% - 2px) 2px / 1px calc(100% - 4px) no-repeat,
+		linear-gradient(var(--r9-dk), var(--r9-dk)) calc(100% - 2px) calc(100% - 2px) / 18px 1px no-repeat,
+		linear-gradient(var(--r9-sh), var(--r9-sh)) calc(100% - 3px) 3px / 1px calc(100% - 6px) no-repeat,
+		linear-gradient(var(--r9-sh), var(--r9-sh)) calc(100% - 3px) calc(100% - 3px) / 16px 1px no-repeat,
+		linear-gradient(var(--r9-hi), var(--r9-hi)) calc(100% - 3px) 2px / 17px 1px no-repeat,
+		linear-gradient(var(--r9-hi), var(--r9-hi)) calc(100% - 19px) 2px / 1px calc(100% - 5px) no-repeat,
+		linear-gradient(var(--r9-face), var(--r9-face)) calc(100% - 2px) 2px / 18px calc(100% - 4px) no-repeat;
+}
+/* Newer browsers: bevels as many shades lighter or darker as the original's, whatever the color */
+@supports (color: oklch(from red l c h)) {
+	:root {
+		--r9-hi: oklch(from var(--panel) calc(l + 0.2) calc(c * 0.7) h);
+		--r9-lt: oklch(from var(--panel) calc(l + 0.09) c h);
+		--r9-sh: oklch(from var(--panel) calc(l - 0.2) c h);
+	}
+}
+
+
+/* ---------- Square corners, no smooth transitions, the right font ---------- */
+body.ui { font-family: var(--r9-font); font-size: 13px; }
+body.ui *:not(.dot, .caps-led, .rec-dot, .live, .badge) { border-radius: 0 !important; }
+body.ui *, body.ui *::before, body.ui *::after { transition: none !important; }
+.ui button, .ui input, .ui select, .ui textarea, .ui kbd { font-family: inherit; }
+::selection { background: var(--accent); color: var(--accent-fg); }
+svg.ic { stroke-linecap: square; stroke-linejoin: miter; }
+
+
+/* ---------- Buttons ---------- */
+.ui button, .ui .btn, .ui input[type=file]::file-selector-button {
+	background: var(--r9-face);
+	border: 0;
+	box-shadow: var(--r9-raised);
+	color: var(--text);
+}
+.ui button:hover:not(:disabled) { background: var(--r9-face); }
+.ui button:active:not(:disabled) { transform: none; box-shadow: var(--r9-pressed); padding-top: 2px; }
+.ui button:disabled { opacity: 1; color: var(--r9-sh); text-shadow: 1px 1px 0 var(--r9-hi); }
+.ui button.primary, .ui .confirm-view.danger button.primary,
+div.modal div.modal-window div.modal-buttons button:last-child {
+	background: var(--r9-face);
+	border: 0;
+	color: var(--text);
+	font-weight: 700;
+	box-shadow: 0 0 0 1px var(--r9-dk), var(--r9-raised);
+}
+.ui button.primary:hover:not(:disabled) { background: var(--r9-face); }
+.ui button.primary:active:not(:disabled) { box-shadow: 0 0 0 1px var(--r9-dk), var(--r9-pressed); }
+.ui button.primary:disabled { color: var(--r9-sh); box-shadow: var(--r9-raised); }
+.ui .confirm-view.danger button.primary { color: var(--danger); }
+.ui button.link, .ui button.ghost, .ui button.li, .ui button.sc, .ui .img-actions button, .ui .theme-card button.tc-main, .ui .macro button.macro-main {
+	background: none;
+	box-shadow: none;
+	text-shadow: none;
+}
+.ui button.li:active:not(:disabled), .ui button.sc:active:not(:disabled), .ui .theme-card button.tc-main:active:not(:disabled), .ui .macro button.macro-main:active:not(:disabled), .ui .img-actions button:active:not(:disabled) { box-shadow: none; }
+.ui button.ghost:hover:not(:disabled) { background: none; box-shadow: var(--r9-well); }
+
+/* Keyboard focus: the dotted box just inside the edge */
+.ui button:focus-visible, .ui a:focus-visible, .ui summary:focus-visible, .ui [role="button"]:focus-visible,
+.ui input[type=range]:focus-visible, .ui label.tg input:focus-visible + span, .ui .seg input[type=radio]:focus-visible + label {
+	outline: 1px dotted var(--text);
+	outline-offset: -4px;
+}
+
+/* Lists you pick from turn navy under the pointer, like a menu */
+@media (hover: hover) {
+	.ui button.sc:hover:not(:disabled), .ui button.li:hover:not(:disabled) { background: var(--accent); color: var(--accent-fg); }
+	.ui button.sc:hover kbd { color: var(--text); }
+	.ui button.li:hover:not(:disabled) .d, .ui button.li:hover:not(:disabled) .ic, .ui button.li:hover:not(:disabled) .chev { color: inherit; }
+	.theme-card:hover, .macro:hover { background: var(--accent); }
+	.theme-card:hover .tc-name, .theme-card:hover .tc-meta, .theme-card:hover .tc-check, .macro:hover .macro-main, .macro:hover .macro-main * { color: var(--accent-fg); }
+}
+.ui button.sc, .ui button.li { padding-left: 6px; padding-right: 6px; }
+.ui button.sc:active:not(:disabled), .ui button.li:active:not(:disabled) { padding-top: 0; }
+
+kbd {
+	background: var(--r9-face);
+	border: 0;
+	box-shadow: var(--r9-raised);
+	font: 400 12px/1 var(--r9-font);
+	color: var(--text);
+}
+.ui button.sc:active kbd { transform: none; box-shadow: var(--r9-pressed); }
+
+
+/* ---------- Fields, lists, check boxes, radio buttons, sliders ---------- */
+.ui input[type=text], .ui input[type=password], .ui input[type=url], .ui textarea, .ui select, .ui select.inline {
+	background-color: var(--surface);
+	border: 0;
+	box-shadow: var(--r9-field);
+	color: var(--text);
+}
+.ui input:focus, .ui textarea:focus, .ui select:focus { box-shadow: var(--r9-field), 0 0 0 1px var(--accent); }
+.ui input:disabled, .ui textarea:disabled, .ui select:disabled { background-color: var(--r9-face); color: var(--r9-sh); }
+.ui select, .ui select.inline {
+	background: var(--r9-list-button), var(--surface);
+	padding: 6px 28px 6px 8px;
+	text-align: left;
+}
+.ui select.inline { padding: 5px 28px 5px 8px; }
+.ui select.inline:hover { background: var(--r9-list-button), var(--surface); }
+.ui select option { background: var(--surface); }
+
+/* On/off switches are check boxes */
+label.tg { width: 20px; height: 20px; }
+label.tg::after { content: ""; position: absolute; inset: -11px -8px; }
+label.tg span { background: var(--surface); box-shadow: var(--r9-field); }
+html[data-theme] label.tg input:checked + span { background: var(--surface); }
+label.tg span::after { display: none; }
+html[data-theme] label.tg input:checked + span::after {
+	display: block;
+	top: 4px;
+	left: 4px;
+	width: 12px;
+	height: 12px;
+	transform: none;
+	background: var(--text);
+	clip-path: polygon(8% 38%, 38% 66%, 92% 10%, 92% 40%, 38% 96%, 8% 68%);
+}
+label.tg input:disabled + span { opacity: 1; background: var(--r9-face); }
+
+/* Choices are radio buttons in a group box */
+.seg {
+	flex-wrap: wrap;
+	gap: 2px 6px;
+	padding: 5px 10px;
+	background: none;
+	border: 1px solid var(--r9-sh);
+	box-shadow: 1px 1px var(--r9-hi), inset 1px 1px var(--r9-hi);
+}
+.seg label, html[data-theme] .seg input[type=radio]:checked + label {
+	display: flex;
+	flex: 1 0 auto;
+	align-items: center;
+	gap: 7px;
+	padding: 6px 0;
+	text-align: left;
+	background: none;
+	box-shadow: none;
+	color: var(--text);
+}
+.seg label::before {
+	content: "";
+	flex: none;
+	width: 14px;
+	height: 14px;
+	border-radius: 50%;
+	background: var(--surface);
+	box-shadow: inset 1px 1px var(--r9-sh), inset 2px 2px var(--r9-dk), inset -1px -1px var(--r9-lt), 1px 1px var(--r9-hi);
+}
+.seg input[type=radio]:checked + label::before { background: radial-gradient(circle, var(--text) 0 2.6px, transparent 3px), var(--surface); }
+.seg input[type=radio]:disabled + label { opacity: 1; color: var(--r9-sh); text-shadow: 1px 1px 0 var(--r9-hi); }
+/* ... except the ones with two lines of text, which are buttons that stay down */
+.seg.cards { flex-wrap: nowrap; padding: 0; border: 0; box-shadow: none; gap: 4px; }
+.seg.cards label { display: block; flex: 1 1 0; padding: 8px 6px; border: 0; text-align: center; background: var(--r9-face); box-shadow: var(--r9-raised); }
+.seg.cards label::before { display: none; }
+html[data-theme] .seg.cards input[type=radio]:checked + label { display: block; flex: 1 1 0; padding: 9px 6px 7px; text-align: center; background: var(--r9-checker); box-shadow: var(--r9-pressed); color: var(--text); font-weight: 700; }
+html[data-theme] .seg.cards label small, html[data-theme] .seg.cards input[type=radio]:checked + label small { color: inherit; opacity: 1; font-weight: 400; }
+
+.ui input[type=range] { height: 26px; }
+.ui input[type=range]::-webkit-slider-runnable-track { height: 2px; background: var(--r9-dk); box-shadow: 1px 1px var(--r9-hi), -1px -1px var(--r9-sh); }
+.ui input[type=range]::-moz-range-track { height: 2px; background: var(--r9-dk); box-shadow: 1px 1px var(--r9-hi), -1px -1px var(--r9-sh); }
+.ui input[type=range]::-moz-range-progress { background: none; }
+.ui input[type=range]::-webkit-slider-thumb { width: 12px; height: 22px; margin-top: -10px; border: 0; border-radius: 0; background: var(--r9-face); box-shadow: var(--r9-raised); }
+.ui input[type=range]::-moz-range-thumb { width: 12px; height: 22px; border: 0; border-radius: 0; background: var(--r9-face); box-shadow: var(--r9-raised); }
+.ui input[type=range]:disabled { opacity: 1; }
+.ui input[type=range]:disabled::-webkit-slider-runnable-track { background: var(--r9-sh); }
+
+.progress, .vu.progress { height: 18px; background: var(--surface); box-shadow: var(--r9-field); padding: 3px; }
+.vu.progress { height: 14px; }
+.progress::before { bottom: 24px; color: var(--text); }
+.progress .progress-value { background: repeating-linear-gradient(90deg, var(--accent) 0 8px, transparent 8px 10px); }
+
+
+/* ---------- Scroll bars ---------- */
+.ui .pbody, .ui .signins-list { scrollbar-width: auto; scrollbar-color: auto; }
+.ui *::-webkit-scrollbar { width: 16px; height: 16px; background: var(--r9-checker); }
+.ui *::-webkit-scrollbar-track { background: var(--r9-checker); }
+.ui *::-webkit-scrollbar-thumb, .ui *::-webkit-scrollbar-corner { background: var(--r9-face); }
+.ui *::-webkit-scrollbar-thumb { box-shadow: var(--r9-raised); }
+.ui *::-webkit-scrollbar-button:single-button { display: block; width: 16px; height: 16px; background: var(--r9-face); box-shadow: var(--r9-raised); }
+.ui *::-webkit-scrollbar-button:single-button:vertical:decrement {
+	background:
+		linear-gradient(var(--text), var(--text)) 7px 6px / 2px 1px no-repeat,
+		linear-gradient(var(--text), var(--text)) 6px 7px / 4px 1px no-repeat,
+		linear-gradient(var(--text), var(--text)) 5px 8px / 6px 1px no-repeat,
+		linear-gradient(var(--text), var(--text)) 4px 9px / 8px 1px no-repeat,
+		var(--r9-face);
+}
+.ui *::-webkit-scrollbar-button:single-button:vertical:increment {
+	background:
+		linear-gradient(var(--text), var(--text)) 4px 6px / 8px 1px no-repeat,
+		linear-gradient(var(--text), var(--text)) 5px 7px / 6px 1px no-repeat,
+		linear-gradient(var(--text), var(--text)) 6px 8px / 4px 1px no-repeat,
+		linear-gradient(var(--text), var(--text)) 7px 9px / 2px 1px no-repeat,
+		var(--r9-face);
+}
+
+
+/* ---------- Top bar: the taskbar. The host's name is the start button ---------- */
+#topbar, .page-bar {
+	background: var(--r9-face);
+	border-bottom: 0;
+	box-shadow: inset 0 1px var(--r9-lt), inset 0 2px var(--r9-hi), inset 0 -1px var(--r9-dk), inset 0 -2px var(--r9-sh);
+}
+.tb-sep { width: 2px; background: linear-gradient(90deg, var(--r9-sh) 50%, var(--r9-hi) 50%); }
+.ui #topbar button, .ui .bar-link { background: var(--r9-face); color: var(--text); font-weight: 400; box-shadow: var(--r9-raised); }
+.ui #topbar button:hover:not(:disabled), .ui .bar-link:hover { background: var(--r9-face); }
+.ui #topbar button.on { background: var(--r9-checker); color: var(--text); box-shadow: var(--r9-pressed); }
+.ui #topbar button:active:not(:disabled), .ui .bar-link:active, .ui #topbar button[aria-expanded="true"] { box-shadow: var(--r9-pressed); }
+.ui #topbar .tb-host { font-size: 14px; font-weight: 700 !important; }
+.tb-host .chev { color: var(--text); }
+.tb-tabs { gap: 4px; padding: 0; background: none; border: 0; }
+.ui #topbar .tb-tab { padding: 0 12px; color: var(--text); box-shadow: var(--r9-raised); }
+.ui #topbar .tb-tab:hover:not(:disabled) { background: var(--r9-face); }
+html[data-theme] body.ui #topbar .tb-tab.active { background: var(--r9-checker); color: var(--text); font-weight: 700; box-shadow: var(--r9-pressed); }
+.tb-stream { height: 30px; padding: 0 12px; color: var(--text); box-shadow: var(--r9-well); }
+.tb-stream .ic, .tb-status { color: var(--text); }
+.tb-stream-actions { gap: 4px; }
+.dot.ok { box-shadow: none; }
+.dot { box-shadow: 0 0 0 1px var(--r9-dk) !important; }
+@media (min-width: 721px) {
+	#topbar { height: 46px; padding: 0 8px 0 12px; }
+	#workspace { height: calc(100% - 46px); }
+	.ui #topbar button, .ui #topbar .tb-tab { height: 30px; }
+	.ui #topbar button.icon { width: 32px; }
+	.ui button { height: 34px; }
+	.ui button.cad { height: 40px; }
+	.ui button.sc { height: 38px; }
+	kbd { height: 24px; min-width: 26px; }
+	.ui input[type=text], .ui input[type=password], .ui input[type=url] { padding: 7px 8px; }
+}
+@media (min-width: 721px) and (max-width: 1020px) {
+	#panel { top: 46px; }
+}
+
+
+/* ---------- Tool panel: a window with a title bar and property-sheet tabs ---------- */
+#panel {
+	padding: 3px;
+	background: var(--r9-face);
+	border: 0;
+	box-shadow: var(--r9-window);
+}
+#panel::before {
+	flex: none;
+	height: 24px;
+	padding: 0 6px;
+	font-weight: 700;
+	line-height: 24px;
+	background: var(--accent);
+	color: var(--accent-fg);
+	content: "PiKVM Tools";
+}
+#panel[data-mode="settings"]::before { content: "PiKVM Properties"; }
+#panel[data-mode="power"]::before { content: "Host Power"; }
+#panel[data-mode="account"]::before { content: "Account"; }
+#panel[data-mode="terminal"]::before { content: "Preview"; }
+.pmode { height: auto; flex: 1; }
+
+/* The close and hide buttons live in the title bar */
+.ui .phead button[data-collapse], .ui .phead button[data-close-mode], .ui .ptop button[data-close-mode] {
+	position: absolute;
+	z-index: 2;
+	top: 6px;
+	right: 6px;
+	width: 20px !important;
+	height: 18px !important;
+	padding: 0;
+	background: var(--r9-face);
+	color: var(--text);
+	box-shadow: var(--r9-raised);
+}
+.ui .phead button[data-close-mode]::after, .ui .ptop button[data-close-mode]::after { content: ""; position: absolute; inset: -8px -6px; }
+.ui .phead button[data-close-mode] .ic, .ui .ptop button[data-close-mode] .ic { width: 12px; height: 12px; stroke-width: 4; stroke-linecap: butt; }
+.ui .phead button[data-collapse] .ic { display: none; }
+.ui .phead button[data-collapse] { background: linear-gradient(var(--text), var(--text)) 5px 12px / 7px 2px no-repeat, var(--r9-face); }
+.ui .phead button[data-back] { box-shadow: var(--r9-raised); background: var(--r9-face); color: var(--text); }
+.phead { margin-bottom: 14px; }
+.phead h2, .ptop h2 { font-size: 15px; font-weight: 700; letter-spacing: 0; }
+/* The title bar already says it */
+#panel .ptop { padding: 8px 0 0; border-bottom: 0; }
+#panel .ptop h2 { position: absolute; clip-path: inset(50%); }
+
+.tabs { gap: 0; padding: 8px 8px 0; border-bottom: 0; position: relative; z-index: 1; }
+.tabs .tab {
+	flex-direction: row;
+	justify-content: center;
+	gap: 5px;
+	margin: 2px 0 0;
+	padding: 6px 4px !important;
+	font-size: 13px;
+	color: var(--text);
+	box-shadow: inset 1px 0 var(--r9-hi), inset 0 1px var(--r9-hi), inset -1px 0 var(--r9-dk), inset -2px 0 var(--r9-sh);
+}
+.tabs .tab:active:not(:disabled) { box-shadow: inset 1px 0 var(--r9-hi), inset 0 1px var(--r9-hi), inset -1px 0 var(--r9-dk), inset -2px 0 var(--r9-sh); }
+.tabs .tab .ic { width: 15px; height: 15px; }
+.tabs .tab.active { z-index: 1; margin: 0 -2px -1px; padding-bottom: 8px !important; color: var(--text); background: var(--r9-face) !important; }
+.tabs .tab.active::after { display: none; }
+.tabs .tab .badge { top: 5px; right: 6px; }
+.pbody {
+	margin: 0 8px 8px;
+	padding: 16px 14px;
+	border: 1px solid;
+	border-color: var(--r9-hi) var(--r9-dk) var(--r9-dk) var(--r9-hi);
+	box-shadow: inset -1px -1px var(--r9-sh);
+}
+.foot { margin: 0 8px 8px; padding: 2px 12px; border: 1px solid var(--r9-sh); box-shadow: 1px 1px var(--r9-hi), inset 1px 1px var(--r9-hi); }
+.foot .row { min-height: 40px; }
+.pbody:has(+ .foot:not(.hidden)) { margin-bottom: 6px; }
+
+.section-label { font-weight: 700; }
+html[data-theme] .section-label { text-transform: none; letter-spacing: 0; font-size: 13px; }
+.divider, .ui hr { height: 2px; border: 0; background: linear-gradient(var(--r9-sh) 50%, var(--r9-hi) 50%); }
+.power-host, .drive-status { border-bottom: 1px solid var(--r9-sh); box-shadow: 0 1px var(--r9-hi); }
+.power-host .state { color: var(--text); }
+.confirm-view .big-ic, .confirm-view.danger .big-ic { width: auto; justify-content: flex-start; background: none; }
+.confirm-view .big-ic .ic { width: 36px; height: 36px; }
+.preview { border: 0; padding: 2px; box-shadow: var(--r9-field); }
+.sub-box, .alert, #ui-update-box { background: none; border: 1px solid var(--r9-sh); box-shadow: 1px 1px var(--r9-hi), inset 1px 1px var(--r9-hi); }
+#ui-update-box code { background: var(--surface); border: 0; box-shadow: var(--r9-field); }
+
+/* The macro timer: a red LED counter */
+.timer { padding: 14px; background: none; border: 1px solid var(--r9-sh); box-shadow: 1px 1px var(--r9-hi), inset 1px 1px var(--r9-hi); }
+.timer #hid-recorder-time { display: inline-block; padding: 6px 12px; background: #000; color: #ff2a2a; box-shadow: var(--r9-well); font-family: "DSEG7 Classic", "Courier New", ui-monospace, monospace; font-weight: 700; letter-spacing: 0.08em; }
+.timer .sub { color: var(--text); }
+
+/* Theme lists */
+.ui button.theme-dd-btn, .ui button.theme-dd-btn:hover:not(:disabled) { background: var(--r9-list-button), var(--surface); border: 0; padding: 6px 28px 6px 8px; box-shadow: var(--r9-field); }
+.ui button.theme-dd-btn:active:not(:disabled) { padding-top: 6px; }
+.theme-dd-btn .dd-caret { display: none; }
+.theme-dd-menu { top: 100%; padding: 1px; gap: 0; background: var(--surface); border: 1px solid var(--r9-dk); box-shadow: none; }
+.theme-card.active { background: var(--accent-soft); }
+.ui .theme-card button.icon { height: 26px; width: 26px; background: var(--r9-face); color: var(--text); box-shadow: var(--r9-raised); }
+.ui .theme-card button.icon:hover:not(:disabled) { background: var(--r9-face); }
+.theme-dd-group { margin: 0; padding: 3px 8px; border: 0; background: var(--r9-face); color: var(--text); }
+.tc-swatch { border: 1px solid var(--r9-dk); }
+.tc-swatch.tc-layout { background: var(--r9-face); color: var(--text); }
+.ui .macro button.icon { box-shadow: var(--r9-raised); background: var(--r9-face); color: var(--text); }
+
+
+/* ---------- Windows and message boxes ---------- */
+.ui div.window:not(#stream-window):not(#webterm-window) { background: var(--r9-face); border: 0; box-shadow: var(--r9-window); }
+.ui div.window:not(#stream-window):not(#webterm-window) > div.window-header { width: auto; border: 0; margin: 3px; background: var(--accent); }
+.ui div.window:not(#stream-window):not(#webterm-window) > div.window-header div.window-grab { background: none; color: var(--accent-fg); font-weight: 700; }
+.ui div.window div.window-header div.window-buttons button, .ui #about-window > .window-header .window-buttons button {
+	width: 20px;
+	height: 18px;
+	font-size: 13px;
+	background: var(--r9-face);
+	color: var(--text);
+	box-shadow: var(--r9-raised);
+}
+.ui div.window div.window-header button:hover { background: var(--r9-face); color: var(--text); }
+.ui #about-window > .window-header, .ui #about-window > .window-header .window-grab { height: 26px; line-height: 26px; font-size: 13px; }
+.ui #about-window > .window-header .window-grab { padding-left: 6px; }
+.ui #about-window > .window-header .window-buttons { top: 4px; right: 4px; }
+.ui #about > table td.logo img { filter: var(--logo-filter, brightness(0) invert(0.9)); }
+.ui #about div.tabs-box div.tab div.code { background: var(--surface); border: 0; box-shadow: var(--r9-field); }
+@media (min-width: 721px) {
+	.ui div.window:not(#stream-window):not(#webterm-window):not(#about-window):not(.window-full-tab) { padding-top: 34px; }
+	.ui div.window:not(#stream-window):not(#webterm-window):not(#about-window) > div.window-header { width: auto; left: 0; right: 0; height: 24px; }
+	.ui div.window:not(#stream-window):not(#webterm-window):not(#about-window) > div.window-header div.window-grab { height: 24px; line-height: 24px; padding-left: 6px; }
+	.ui div.window:not(#stream-window):not(#webterm-window):not(#about-window) > div.window-header div.window-buttons { top: 3px; right: 3px; }
+}
+.ui div.keypad div.key { border: 0; box-shadow: var(--r9-raised); background-color: var(--r9-face); color: var(--text); }
+.ui div.keypad div.key.pressed { box-shadow: var(--r9-pressed); }
+.ui div.keypad div.key.holded { background-color: var(--accent) !important; color: var(--accent-fg) !important; }
+.ui div.keypad div.key.locked { background-color: var(--danger); color: #fff; }
+
+div.modal { background: none; }
+div.modal div.modal-window { padding: 3px; background: var(--r9-face); border: 0; box-shadow: var(--r9-window), 0 0 0 1px var(--r9-dk); }
+div.modal div.modal-window div.modal-header { padding: 0 6px; font-size: 13px; line-height: 24px; background: var(--accent); color: var(--accent-fg); }
+div.modal div.modal-window div.modal-content { padding: 20px 18px; color: var(--text); }
+div.modal div.modal-window div.modal-buttons { justify-content: center; padding: 0 18px 14px; }
+div.modal div.modal-window div.modal-buttons button { flex: 0 1 130px; height: 32px; }
+.toast { background: #ffffe1; border: 1px solid #000; box-shadow: none; color: #000; }
+.toast b, .ui .toast button, .ui .toast button:hover:not(:disabled) { color: #000; }
+.toast .ic { color: inherit; }
+
+/* The machine switcher on a hub opens like a start menu */
+.hub-menu { padding: 3px 3px 3px 30px; background: var(--r9-face); border: 0; box-shadow: var(--r9-window); }
+.hub-menu::before {
+	content: "PiKVM Hub";
+	position: absolute;
+	top: 3px;
+	bottom: 3px;
+	left: 3px;
+	width: 24px;
+	padding-top: 8px;
+	overflow: hidden;
+	writing-mode: vertical-rl;
+	transform: rotate(180deg);
+	font-size: 15px;
+	font-weight: 700;
+	line-height: 24px;
+	white-space: nowrap;
+	background: var(--r9-sh);
+	color: var(--r9-hi);
+}
+.hub-menu a { min-height: 38px; }
+.hub-menu a.on { background: none; color: var(--text); font-weight: 700; }
+.hub-menu a:hover, .hub-menu a:focus-visible, .hub-menu a.on:hover { background: var(--accent); color: var(--accent-fg); }
+.hub-menu a:hover .muted { color: inherit; }
+.hub-menu a.all { margin-top: 4px; border-top: 1px solid var(--r9-sh); box-shadow: inset 0 1px var(--r9-hi); }
+
+.term-bar { background: var(--r9-face); border-bottom: 1px solid var(--r9-dk); }
+
+
+/* ---------- Device home, sign-in and hub pages: windows on the desktop ---------- */
+.home-head h1 { font-size: 26px; font-weight: 700; letter-spacing: 0; }
+.home-head, .home-head .tb-status, .page-foot a, .page-foot .muted, .classic { color: var(--accent-fg); }
+.page-foot a:hover { color: var(--accent-fg); text-decoration: underline; }
+.page-foot { gap: 32px; }
+.home-tips, .card, .login, .machine, .hub-empty, .hub-dialog {
+	background: var(--r9-face);
+	border: 0;
+	box-shadow: var(--r9-window);
+	padding: 3px;
+}
+.card, .card.primary, html[data-theme="carbon"] .card.primary { background: var(--r9-face); }
+.card:hover { transform: none; }
+.card-title, .home-tips summary, .login h1, .hub-dialog .ptop, .machine-foot {
+	min-height: 24px;
+	margin: 0;
+	padding: 0 6px;
+	gap: 6px;
+	font-size: 13px;
+	font-weight: 700;
+	line-height: 24px;
+	letter-spacing: 0;
+	background: var(--r9-sh);
+	color: var(--accent-fg);
+}
+.card.primary .card-title, .card:hover .card-title, .home-tips summary, .login h1, .hub-dialog .ptop, .machine:hover .machine-foot { background: var(--accent); }
+.card-title .ic.lg { width: 16px; height: 16px; }
+.card-title .ic:first-child, .card-title .ic:last-child, .home-tips summary .ic { width: 16px; height: 16px; color: inherit; }
+.card-text { margin: 0; padding: 18px 12px; font-size: 13px; color: var(--text); }
+.home-tips p, .home-tips pre { margin: 12px 14px; color: var(--text); }
+.home-tips pre { background: var(--surface); border: 0; box-shadow: var(--r9-field); }
+.home-grid .shot { border: 0; box-shadow: var(--r9-window); padding: 5px; background: var(--r9-face); }
+.home-grid .shot img { background: #000; }
+
+body.login-page { background: var(--bg); }
+body.login-page { padding-top: 24px; }
+.login { flex: none; margin: auto; padding: 3px; }
+.login h1 { order: -1; width: 100%; }
+.login-logo { margin: 24px 0 8px; height: 30px; filter: var(--logo-filter, brightness(0) invert(0.9)); }
+.login-host { margin-bottom: 8px; font-size: 13px; }
+.login form { padding: 0 18px 18px; }
+.ui .login .field input { height: 36px; padding-left: 36px; font-size: 13px; }
+.login .field .ic { left: 11px; }
+.ui .login .field .reveal { right: 4px; width: 28px; height: 28px; }
+.ui .login #login-button { height: 36px; margin-top: 18px; font-size: 13px; }
+.login .seg label { padding: 6px 0; }
+
+/* The hub's machines: each one a window, with its name in the title bar */
+.machine { display: flex; flex-direction: column; }
+.machine .shot { margin: 5px 3px 3px; border: 0; box-shadow: var(--r9-field); padding: 2px; }
+.machine.off .shot { background: var(--r9-face); }
+.machine-foot { order: -1; padding: 0 2px 0 6px; }
+.machine-foot .machine-name { font-size: 13px; color: inherit; }
+.machine-foot .tb-status { color: inherit; font-weight: 400; }
+.ui .machine-foot .icon-link, .ui .machine-foot .machine-edit { width: 20px; height: 18px; color: var(--text); background: var(--r9-face); box-shadow: var(--r9-raised); position: relative; }
+.ui .machine-foot .icon-link::after, .ui .machine-foot .machine-edit::after { content: ""; position: absolute; inset: -8px -2px; }
+.machine-foot .icon-link .ic, .machine-foot .machine-edit .ic { width: 13px; height: 13px; stroke-width: 2.2; }
+.hub-empty { padding: 48px 20px; }
+.hub-dialog::backdrop { background: none; }
+.hub-dialog .ptop { padding-right: 2px; margin-bottom: 0; }
+.hub-dialog h2 { font-size: 13px; font-weight: 700; }
+.ui .hub-dialog .ptop button.icon { width: 20px !important; height: 18px !important; position: relative; color: var(--text); background: var(--r9-face); box-shadow: var(--r9-raised); }
+.ui .hub-dialog .ptop button.icon::after { content: ""; position: absolute; inset: -8px; }
+.hub-dialog .ptop button.icon .ic { width: 12px; height: 12px; stroke-width: 4; stroke-linecap: butt; }
+.hub-dialog .f, .hub-dialog .f-row, .hub-dialog .login-error, .hub-dialog p, .hub-dialog .signins-list { margin-left: 13px; margin-right: 13px; }
+.hub-dialog .f-row .f { margin-left: 0; margin-right: 0; }
+.hub-dialog .dialog-buttons { margin: 20px 13px 11px; }
+.hub-dialog .f input { height: 34px; }
+.hub-dialog .signins-list { background: var(--surface); box-shadow: var(--r9-field); padding: 2px 10px; }
+.signins-dot { border: 0; }
+
+
+/* ---------- Phones: same parts, bigger targets ---------- */
+@media (max-width: 720px) {
+	#panel, body.panel-collapsed #panel { position: relative; inset: auto; }
+	.ui #keyboard-window, .ui #mouse-window, #ui-kbd-dock { border: 0 !important; }
+	body.ui #keyboard-window:not(.hidden), body.ui #mouse-window:not(.hidden) { border-radius: 0 !important; }
+	#ui-mstrip, #ui-mbar { background: var(--r9-face); border: 0; box-shadow: var(--r9-window); }
+	.ui #ui-mbar button.on { background: var(--r9-checker); color: var(--text); box-shadow: var(--r9-pressed); }
+	.ui #ui-mstrip button { width: 36px; height: 32px; margin-left: 4px; }
+	.ui #topbar button.icon, .ui #topbar #atx-dropdown { width: 38px; height: 36px; margin-left: 4px; }
+	.ui #topbar .tb-host { height: 36px; padding: 0 10px !important; }
+	.pbody, .foot { margin-left: 5px; margin-right: 5px; }
+	.pbody { padding: 16px 12px; }
+	.tabs { padding: 8px 5px 0; }
+	.tabs .tab { padding: 10px 2px !important; }
+	.tabs .tab.active { padding-bottom: 12px !important; }
+	.seg label, html[data-theme] .seg input[type=radio]:checked + label { padding: 9px 0; }
+	#ui-kbd-dock { background: var(--r9-face); border: 0; box-shadow: var(--r9-window); }
+	.ui #ui-kbd-dock .kd-keys button { background: var(--r9-face); }
+	#keyboard-phone .kp-pg { border: 0; background: var(--r9-face); color: var(--accent-text); box-shadow: var(--r9-raised); }
+	.ui .phead button[data-close-mode], .ui .ptop button[data-close-mode] { width: 24px !important; }
+}
+@media (max-width: 760px) {
+	.home-head h1 { font-size: 24px; }
+	.page-foot { gap: 16px 24px; flex-wrap: wrap; }
+}

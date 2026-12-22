@@ -1,0 +1,35 @@
+/*
+ * @name Classic 7.5
+ * @author Kristopher Warnock
+ * @version 1.0
+ * @description Mid-90s desktop publishing: black on white, with a little lavender. Pair it with the Classic 7.5 layout theme for the full look.
+ * @type colors
+ * @base blue
+ */
+:root {
+	--bg: #a4a4b4;
+	--topbar: #ffffff;
+	--panel: #ffffff;
+	--surface: #f2f2f6;
+	--surface-2: #eeeeee;
+	--surface-3: #dcdce4;
+	--border: #bbbbbb;
+	--border-strong: #777777;
+	--text: #000000;
+	--text-dim: #333333;
+	--text-faint: #555555;
+	--accent: #333399;
+	--accent-hover: #4444aa;
+	--accent-fg: #ffffff;
+	--accent-text: #333399;
+	--accent-soft: rgba(102, 102, 204, 0.22);
+	--accent-border: #6666cc;
+	--label: #333366;
+	--danger: #bb0000;
+	--danger-soft: rgba(187, 0, 0, 0.10);
+	--ok: #008a1c;
+	--warn: #b87400;
+	--kbd-bg: #ffffff;
+	--kbd-border: #555555;
+	--track: #bbbbbb;
+}
