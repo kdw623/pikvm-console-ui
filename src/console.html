@@ -229,6 +229,9 @@
             <div class="pview active" data-view="main">
               <div class="phead"><h2>Macros</h2><button class="icon" data-collapse title="Hide panel">{{ic panel-close}}</button></div>
               <div class="muted">Record keyboard, mouse, power and GPIO actions, then replay them.</div>
+              <div class="section-label macro-label hidden" id="ui-macro-label">Saved macros</div>
+              <div class="macro-list hidden" id="ui-macro-list"></div>
+              <div class="section-label macro-label hidden" id="ui-macro-rec-label">Recorder</div>
               <div class="timer">
                 <div id="hid-recorder-time">00:00:00.0</div>
                 <div class="sub"><span id="hid-recorder-events-count">0</span> events, including delays</div>
@@ -238,6 +241,11 @@
                 <button id="hid-recorder-stop" disabled>{{ic stop}}Stop</button>
                 <button class="primary" id="hid-recorder-play" disabled>{{ic play}}Play</button>
               </div>
+              <form class="macro-save hidden" id="ui-macro-save" autocomplete="off">
+                <input type="text" id="ui-macro-name" maxlength="40" placeholder="Name this recording" aria-label="Macro name" autocapitalize="sentences">
+                <button type="submit" class="primary" id="ui-macro-save-button">Save</button>
+              </form>
+              <div class="small theme-error macro-error hidden" id="ui-macro-error" role="alert"></div>
               <div class="row"><span class="grow">Repeat until stopped</span>{{tg hid-recorder-loop-switch disabled}}</div>
               <div class="divider"></div>
               <button class="li" id="hid-recorder-upload" disabled>{{ic file-up}}<span class="grow">Import script</span>{{ic chev-right sm chev}}</button>
@@ -245,7 +253,7 @@
               <button class="li danger" id="hid-recorder-clear" disabled>{{ic trash}}<span class="grow">Clear recording</span></button>
               <input id="hid-recorder-new-script-file" type="file" style="display:none">
               <div class="divider"></div>
-              <div class="note">{{ic info sm}}<span>PiKVM does not save recordings. Export a script to keep it.</span></div>
+              <div class="note">{{ic info sm}}<span id="ui-macro-note">A recording is gone when you close this page, unless you export it.</span></div>
             </div>
           </div>
 

@@ -178,6 +178,8 @@ class Env:
         """Back to the default themes and settings"""
         for path, body in (("select", {"id": "blue"}), ("select-layout", {"id": "standard"}), ("settings", {"host_os": "win", "open_new_ui": False})):
             self.themes("POST", "/" + path, json.dumps(body).encode(), {"content-type": "application/json", "x-ui-themes": "1"})
+        for macro in json.loads(self.themes("GET", "/macros")[1])["result"]["macros"]:
+            self.themes("DELETE", "/macros/" + macro["id"], headers={"x-ui-themes": "1"})
 
     def themes(self, method, path, body=None, headers=None):
         conn = UnixConn(self.sock)
@@ -198,9 +200,9 @@ class Env:
 class Page:
     """One fresh browser on one page, plus what it asked the PiKVM for and any script errors"""
 
-    def __init__(self, env, path="/ui/kvm/", size=(1400, 900), phone=False, latest=VERSION, storage=None):
+    def __init__(self, env, path="/ui/kvm/", size=(1400, 900), phone=False, latest=VERSION, storage=None, macros=True):
         self.env, self.posts, self.errors, self.github = env, [], [], 0
-        self.latest = latest
+        self.latest, self.macros = latest, macros
         if phone:
             self.ctx = env.browser.new_context(**env.pw.devices["iPhone 13"])
             # Real iPhones say "iPhone" here, which makes kvmd load x-mobile.css
@@ -218,7 +220,7 @@ class Page:
             self.ctx.add_init_script(f"localStorage.getItem({json.dumps(key)}) === null && localStorage.setItem({json.dumps(key)}, {json.dumps(value)})")
         self.pg = self.ctx.new_page()
         self.pg.on("pageerror", lambda ex: self.errors.append(str(ex)))
-        self.pg.on("response", lambda r: self.errors.append(f"{r.status} {r.url}") if r.status == 404 and not re.search(r"favicon|janus\.js", r.url) else None)
+        self.pg.on("response", lambda r: self.errors.append(f"{r.status} {r.url}") if r.status == 404 and not re.search(r"favicon|janus\.js", r.url) and not ("/macros" in r.url and not self.macros) else None)
         self.pg.goto(env.base + path)
         self.pg.wait_for_timeout(1500)
 
@@ -246,6 +248,8 @@ class Page:
 
     def themes(self, route):
         req = route.request
+        if "/macros" in req.url and not self.macros:  # A theme service from before 0.9
+            return route.fulfill(status=404, json={"ok": False, "result": {"error": "Not found"}})
         headers = {k: v for k, v in req.headers.items() if k in ("content-type", "x-ui-themes")}
         status, body, resp = self.env.themes(req.method, "/" + req.url.split("/ui-themes/", 1)[1], req.post_data_buffer, headers)
         return route.fulfill(status=status, body=body, headers=resp)
@@ -381,6 +385,125 @@ def power_asks_first(env):
     eq([x for x in p.posts if x.startswith("atx")], [], "sent before confirming")
     p.click("#ui-confirm-ok", 400)
     eq([x for x in p.posts if x.startswith("atx")], ["atx/click?button=reset"])
+    return p
+
+
+def record(p, name=None):
+    """Record Ctrl+Alt+Del, and save it if it gets a name"""
+    p.click(".tab[data-tab=macros]")
+    p.click("#hid-recorder-record")
+    p.click(".tab[data-tab=keys]")
+    p.click(".cad.os-win", 700)
+    p.click(".tab[data-tab=macros]")
+    p.click("#hid-recorder-stop")
+    if name:
+        p.pg.fill("#ui-macro-name", name)
+        p.click("#ui-macro-save-button", 600)
+
+
+CAD = ["ControlLeft+", "AltLeft+", "Delete+", "Delete-", "AltLeft-", "ControlLeft-"]
+
+
+@test
+def save_and_play_macro(env):
+    p = Page(env)
+    p.click(".tab[data-tab=macros]")
+    assert not p.visible("#ui-macro-save") and not p.visible("#ui-macro-label"), "nothing recorded, but there's something to save"
+    record(p, "<b>Log in</b> & lock")
+    eq(p.js("[...document.querySelectorAll('.macro .tc-name')].map(e => e.textContent)"), ["<b>Log in</b> & lock"])
+    assert not p.visible("#ui-macro-save"), "asks to save it again"
+    p.ctx.close()
+    p = Page(env)  # Another browser
+    p.click(".tab[data-tab=macros]", 500)
+    eq(p.sent(lambda: p.click(".macro-main"), 2500), CAD)
+    assert not p.visible(".macro.playing"), "still playing"
+    assert not p.visible("#ui-macro-save"), "asks to save one from the list"
+    eq(p.sent(lambda: p.click("#hid-recorder-play"), 2500), CAD, "again from the recorder")
+    return p
+
+
+@test
+def macro_stop_and_repeat(env):
+    p = Page(env)
+    record(p, "Again and again")
+    p.js("document.getElementById('hid-recorder-loop-switch').click()")
+    p.js("window.__sent = []")
+    p.click(".macro-main", 3000)
+    assert p.visible(".macro.playing"), "stopped by itself"
+    p.click(".macro-main", 300)  # It's the stop button now
+    assert not p.visible(".macro.playing"), "didn't stop"
+    count = p.js("window.__sent.filter(s => s.startsWith('1,')).length")
+    assert count > len(CAD), f"didn't repeat ({count} key events)"
+    p.pg.wait_for_timeout(1500)
+    eq(p.js("window.__sent.filter(s => s.startsWith('1,')).length"), count, "key events after Stop")
+    return p
+
+
+@test
+def macro_replace_and_delete(env):
+    p = Page(env)
+    record(p, "Lock")
+    record(p)
+    p.click(".macro-main", 400)  # Would throw away what was just recorded
+    assert p.visible("div.modal"), "replaced an unsaved recording without asking"
+    p.pg.locator("div.modal button", has_text="Cancel").click()
+    p.pg.wait_for_timeout(400)
+    assert p.visible("#ui-macro-save"), "the unsaved recording is gone"
+    p.pg.fill("#ui-macro-name", "Lock")
+    p.click("#ui-macro-save-button", 500)
+    p.pg.locator("div.modal button", has_text="OK").click()
+    p.pg.wait_for_timeout(600)
+    eq(p.pg.locator(".macro").count(), 1, "macros after replacing")
+    p.click(".macro-del", 400)
+    p.pg.locator("div.modal button", has_text="OK").click()
+    p.pg.wait_for_timeout(600)
+    eq(p.pg.locator(".macro").count(), 0, "macros after deleting")
+    return p
+
+
+@test
+def macro_every_event_type(env):
+    events = [["key", {"key": "KeyA", "state": True}], ["delay", {"millis": 10}], ["key", {"key": "KeyA", "state": False}],
+              ["mouse_move", {"to": {"x": -5, "y": 5}}], ["mouse_button", {"button": "left", "state": True}], ["mouse_wheel", {"delta": {"x": 0, "y": 5}}],
+              ["mouse_relative", {"delta": [{"x": 1, "y": 2}], "squash": True}], ["print", {"text": "hi", "keymap": "en-us", "delay": 0}],
+              ["atx_button", {"button": "power"}], ["gpio_switch", {"channel": "relay", "state": True}], ["gpio_pulse", {"channel": "relay"}],
+              ["delay_random", {"range": {"min": 1, "max": 5}}], ["mouse_move_random", {"range": {"min": 0, "max": 5}}]]
+    body = {"name": "Everything", "events": [{"event_type": kind, "event": event} for kind, event in events]}
+    eq(env.themes("POST", "/macros/save", json.dumps(body).encode(), {"content-type": "application/json", "x-ui-themes": "1"})[0], 200)
+    p = Page(env)
+    p.click(".tab[data-tab=macros]", 400)
+    assert "power" in p.text(".macro .tc-meta"), "doesn't say it presses the power button"
+    p.click(".macro-main", 1500)
+    eq([x.split("&")[0] for x in p.posts if not x.startswith("streamer")], ["hid/print?limit=0", "atx/click?button=power", "gpio/switch?channel=relay", "gpio/pulse?channel=relay"])
+    assert "state=true" in next(x for x in p.posts if x.startswith("gpio/switch")), p.posts
+    return p
+
+
+@test
+def macros_without_the_service(env):
+    p = Page(env, macros=False)
+    record(p)
+    assert not p.visible("#ui-macro-save"), "offers to save, but can't"
+    assert "export" in p.text("#ui-macro-note")
+    return p
+
+
+@test
+def phone_macros(env):
+    p = Page(env, phone=True)
+    p.tap(".tab[data-tab=macros]")
+    p.tap("#hid-recorder-record")
+    p.pg.wait_for_timeout(300)
+    p.tap(".tab[data-tab=keys]")
+    p.tap(".cad.os-win", 700)
+    p.tap(".tab[data-tab=macros]")
+    p.tap("#hid-recorder-stop")
+    p.pg.fill("#ui-macro-name", "A fairly long name for a macro on here")
+    p.tap("#ui-macro-save-button", 600)
+    eq(p.sent(lambda: p.tap(".macro-main"), 2500), CAD)
+    p.tap("#hid-recorder-record")
+    p.tap("#hid-recorder-stop")
+    eq((p.sideways(), p.spill(".pbody")), (0, []))
     return p
 
 

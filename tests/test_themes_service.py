@@ -296,6 +296,48 @@ def run_suite(tmp, writer, extra=()):
         st, j, _ = req(s, "POST", "/settings", {}, G)
         check(f"[{writer}] empty settings -> 400", st == 400, (st, j))
         req(s, "POST", "/settings", {"open_new_ui": False, "host_os": "win"}, G)
+
+        # Macros
+        key = {"event_type": "key", "event": {"key": "KeyA", "state": True}}
+        wait = {"event_type": "delay", "event": {"millis": 1500}}
+
+        def macro(name, events, headers=A, query=""):
+            return req(s, "POST", "/macros/save" + query, {"name": name, "events": events}, headers)
+
+        check(f"[{writer}] no macros at first", req(s, "GET", "/macros")[1]["result"]["macros"] == [])
+        st, j, _ = macro("Log in", [key, wait])
+        got = (j["result"].get("macros") or [{}])[0]
+        check(f"[{writer}] macro saved", st == 200 and j["result"]["saved"] == "log-in" and (got["events"], got["millis"], got["power"]) == (2, 1500, False), (st, j))
+        path = f"{tmp}/data/macros/log-in.json"
+        check(f"[{writer}] macro file is private", os.stat(path).st_mode & 0o777 == 0o600, oct(os.stat(path).st_mode))
+        check(f"[{writer}] macro comes back whole", req(s, "GET", "/macros/log-in")[1]["result"] == {"id": "log-in", "name": "Log in", "events": [key, wait]})
+        check(f"[{writer}] saving needs a login", macro("X", [key], G)[0] == 401)
+        check(f"[{writer}] saving needs the header", macro("X", [key], {"Cookie": "auth_token=good"})[0] == 403)
+        check(f"[{writer}] same name -> 409", macro("log in", [key])[0] == 409)
+        st, j, _ = macro("log in", [key], query="?replace=1")
+        check(f"[{writer}] replaced, and the list notices", st == 200 and [(m["name"], m["events"]) for m in j["result"]["macros"]] == [("log in", 1)], (st, j))
+        st, j, _ = macro("Einschalten ä", [{"event_type": "atx_button", "event": {"button": "power"}}])
+        check(f"[{writer}] says when it uses the power buttons", st == 200 and j["result"]["macros"][0]["power"] is True, (st, j))
+        ids = [macro(name, [key])[1]["result"].get("saved") for name in ("日本語", "русский")]
+        check(f"[{writer}] names in other alphabets don't clash", None not in ids and len(set(ids)) == 2, ids)
+        bad = [None, [], {}, "x", [1], [{"event_type": "eval", "event": {}}], [{"event_type": "key"}], [{"event_type": "delay", "event": {"millis": -1}}],
+               [{"event_type": "delay", "event": {"millis": True}}], [{"event_type": "delay_random", "event": {"range": [1]}}]]
+        check(f"[{writer}] bad recordings -> 400", [macro("bad", events)[0] for events in bad] == [400] * len(bad))
+        check(f"[{writer}] no name, long name -> 400", macro("  ", [key])[0] == 400 and macro("x" * 41, [key])[0] == 400)
+        big = [{"event_type": "mouse_move", "event": {"to": {"x": i, "y": -i}}} for i in range(20000)]
+        check(f"[{writer}] a long recording fits", macro("big", big)[0] == 200 and len(req(s, "GET", "/macros/big")[1]["result"]["events"]) == 20000)
+        st, j, _ = macro("huge", [key], {**A, "Content-Length": str(2 * 1024 * 1024 + 1)})
+        check(f"[{writer}] too long -> 413", st == 413 and "2 MB" in j["result"]["error"], (st, j))
+        check(f"[{writer}] no paths as ids", [req(s, m, "/macros/..%2Fsettings", None, A)[0] for m in ("GET", "DELETE")] == [404, 404] and os.path.exists(f"{tmp}/data/settings.json"))
+        with open(f"{tmp}/data/macros/broken.json", "w") as fh:
+            fh.write("{")
+        check(f"[{writer}] a broken file is skipped", len(req(s, "GET", "/macros")[1]["result"]["macros"]) == 5)
+        os.unlink(f"{tmp}/data/macros/broken.json")
+        for item in req(s, "GET", "/macros")[1]["result"]["macros"]:
+            st, j, _ = req(s, "DELETE", "/macros/" + item["id"], None, G)
+        check(f"[{writer}] macros deleted", st == 200 and j["result"]["macros"] == [] and os.listdir(f"{tmp}/data/macros") == [], (st, j))
+        check(f"[{writer}] deleting twice -> 404", req(s, "DELETE", "/macros/log-in", None, G)[0] == 404)
+
         leftovers = [f for f in os.listdir(tmp) if f.startswith(".ui-themes-")]
         check(f"[{writer}] no temp files left behind", not leftovers, leftovers)
     finally:

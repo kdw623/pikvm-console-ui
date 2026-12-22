@@ -157,7 +157,7 @@ case "${1:-install}" in
 		rm -f "$BIN/pikvm-console-ui"
 		echo "PiKVM Console UI removed. The stock interface was never touched."
 		note "Your PiKVM's address and sign-in page are back to the classic interface."
-		note "Uploaded themes and settings are still on the storage partition. To delete them too:"
+		note "Uploaded themes, saved macros and settings are still on the storage partition. To delete them too:"
 		note "kvmd-pstrun -- rm -rf $DEFAULT_DATA"
 		;;
 	*)

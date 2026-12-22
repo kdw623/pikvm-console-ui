@@ -26,6 +26,7 @@ More: [Compact layout theme](docs/screenshots/console-compact.png) · [device ho
 
 - **Console:** a top bar with host status, resolution, fps and stream mode, plus screenshot, full screen, Terminal, Power, Settings and Account.
 - **Tool panel** (collapsible): Keys (shortcuts, SysRq, on-screen keyboard), Text (send text to the host, read the screen with OCR), Macros and Drive.
+- **Saved macros:** record keys, mouse and power buttons, give it a name, and play it later from any browser. Macros are kept on the PiKVM as plain text, so don't record passwords.
 - **Windows, Mac or Linux:** pick the computer the PiKVM controls at the top of the Keys panel. Shortcuts change to match (Ctrl+Alt+Del or Force Quit ⌘⌥Esc, Win+L or Super+L, ⌘Tab, Spotlight, a terminal, text consoles, Magic SysRq on Linux), and the on-screen keyboards relabel and reorder their modifier keys (Ctrl Opt Cmd on a Mac, Super on Linux). The pick is saved for the whole PiKVM.
 - **Terminal tab:** switch between Console and Terminal without losing the shell session. A live preview of the remote computer sits beside the terminal.
 - **Phones:** the video stays pinned at the top. A keyboard dock lets you type with the phone's own keyboard straight into the host, and a compact full keyboard sized for a phone is one tap away. There's also a mouse dock with big Left / Mid / Right buttons.
@@ -36,7 +37,7 @@ More: [Compact layout theme](docs/screenshots/console-compact.png) · [device ho
 ## Compatibility
 
 - Built and tested against **kvmd 4.246** on a **PiKVM v3**. Other kvmd versions will probably work. The installer warns about a version mismatch, and the page shows a notice after a kvmd update.
-- Uploading themes needs PiKVM's persistent storage partition (PST, standard on current PiKVM OS images). Without it, everything else still works.
+- Uploading themes and saving macros need PiKVM's persistent storage partition (PST, standard on current PiKVM OS images). Without it, everything else still works.
 - Nothing stock is modified. The classic interface stays at `/kvm/`.
 
 ## Install
@@ -62,7 +63,7 @@ pikvm-console-ui version     # what's installed, and what's the latest
 
 When a newer version is out, the gear gets a dot and Settings → System shows the command to run. For that, your browser (not the PiKVM) asks GitHub for the latest version number once a day. You can turn it off there.
 
-Updates keep your uploaded themes, your theme picks and the "open by default" setting.
+Updates keep your uploaded themes, your saved macros, your theme picks and the "open by default" setting.
 
 ## Uninstall
 
@@ -70,7 +71,7 @@ Updates keep your uploaded themes, your theme picks and the "open by default" se
 pikvm-console-ui uninstall
 ```
 
-This removes the pages, the theme service, its web server hook and the `pikvm-console-ui` command. Uploaded themes stay on the storage partition, and the uninstaller prints the command to delete them.
+This removes the pages, the theme service, its web server hook and the `pikvm-console-ui` command. Uploaded themes and saved macros stay on the storage partition, and the uninstaller prints the command to delete them.
 
 ## Open the new interface by default
 
@@ -115,8 +116,9 @@ kvmd's own JavaScript does all the device work: the stream, keyboard and mouse, 
 The theme service, `server/kvmd-ui-themes.py`, is a small Python service with no extra packages. It runs as the `kvmd` user on `/run/kvmd/ui-themes.sock` and plugs into kvmd-nginx as a kvmd "extra":
 
 - kvmd-nginx proxies `/ui-themes/` to it after checking the PiKVM login. Only `GET /ui-themes/active` (the active colors and layout CSS) is public, for the sign-in page.
-- Uploads (up to 64 KB) are bigger than kvmd-nginx's 4 KB body limit, which also applies to its login check. So `/ui-themes/upload` skips nginx's check, and the service asks kvmd's own `/auth/check` with the browser's cookie or auth headers before it saves anything. If kvmd can't be reached, the upload is refused.
+- Uploads (up to 64 KB) are bigger than kvmd-nginx's 4 KB body limit, which also applies to its login check. So `/ui-themes/upload` and `/ui-themes/macros/save` (up to 2 MB) skip nginx's check, and the service asks kvmd's own `/auth/check` with the browser's cookie or auth headers before it saves anything. If kvmd can't be reached, the upload is refused.
 - Themes and settings are written through `kvmd-pstrun`, which makes the storage partition writable for just that one command. The root filesystem stays read-only.
+- Macros use kvmd's own recorder: saving catches its "Export script" file, and playing hands the saved file to its "Import script".
 - Requests that change anything need an `X-UI-Themes: 1` header, which cross-site forms can't send.
 - The "open by default" switch is mirrored into `/run/kvmd/ui-open-new`. The extra's `location = /` and `location = /login/` redirect while that file exists, and otherwise do exactly what kvmd's own locations do.
 - Before reloading the web server, the installer tests the complete kvmd-nginx config. If the test fails, it backs the theme service out and leaves the web interface as it was.
@@ -129,7 +131,7 @@ What goes where:
 | Theme service | `/usr/local/lib/pikvm-console-ui/kvmd-ui-themes.py`, unit `kvmd-ui-themes.service` |
 | Update command | `/usr/local/bin/pikvm-console-ui`, plus a copy of `install.sh` and `VERSION` in `/usr/local/lib/pikvm-console-ui/` |
 | Web server hook | `/usr/share/kvmd/extras/ui-themes/` |
-| Uploaded themes and settings (open by default, Windows/Mac/Linux) | `/var/lib/kvmd/pst/data/ui-themes/` (persistent storage partition) |
+| Uploaded themes, saved macros and settings (open by default, Windows/Mac/Linux) | `/var/lib/kvmd/pst/data/ui-themes/` (persistent storage partition) |
 | "Open by default" flag | `/run/kvmd/ui-open-new` |
 
 The package manager doesn't own any of these, so `pikvm-update` leaves them alone. If they ever disappear, run the installer again.
@@ -181,7 +183,8 @@ These came up while building this and would be cheap to fix in kvmd:
 
 1. nginx serves `/share/css/user.css` without the no-cache headers the other locations use, so theme changes get stuck in browser and CDN caches.
 2. A pinned or docked tool panel, as in this layout, would let ▲ "hide navbar" become a proper toggle.
-3. A small API for themes would let the web UI manage `/etc/kvmd/web.css` itself. `kvmd-ui-themes` here is a working example of one, built as a kvmd extra on top of PST.
+3. The recorder saves a GPIO switch as `state` but plays it back from `to`, so a recorded switch doesn't play. Saved macros here work around it.
+4. A small API for themes would let the web UI manage `/etc/kvmd/web.css` itself. `kvmd-ui-themes` here is a working example of one, built as a kvmd extra on top of PST.
 
 ## License
 
