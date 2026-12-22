@@ -1,8 +1,8 @@
 /*
- * @name Classic 7.5
+ * @name Mac 7.5
  * @author Kristopher Warnock
  * @version 1.0
- * @description Mid-90s desktop with a menu bar on top: pinstriped title bars, close boxes, X-marks-the-spot check boxes and round-cornered buttons. Made for the Classic 7.5 colors.
+ * @description Mid-90s desktop with a menu bar on top: pinstriped title bars, close boxes, X-marks-the-spot check boxes and round-cornered buttons. Made for the Mac 7.5 colors.
  * @type layout
  */
 
@@ -255,6 +255,10 @@ html[data-theme] body.ui #topbar .tb-tab.active { background: var(--c7-ink); col
 @media (min-width: 721px) and (max-width: 1020px) {
 	#panel { top: 40px; }
 }
+
+
+/* Console UI 0.9 and older always draw the logo white. Newer ones do this for every light color theme. */
+html:is([data-custom-theme="win-95"], [data-custom-theme="mac-7-5"]) :is(.tb-logo img, .login-logo, #about > table td.logo img) { filter: brightness(0) !important; }
 
 
 /* ---------- Tool panel: a window with a pinstriped title bar ---------- */

@@ -1,41 +1,7 @@
 {
 	"colors": [
 		{
-			"id": "classic-7-5",
-			"name": "Classic 7.5",
-			"author": "Kristopher Warnock",
-			"version": "1.0",
-			"description": "Mid-90s desktop publishing: black on white, with a little lavender. Pair it with the Classic 7.5 layout theme for the full look.",
-			"base": "blue",
-			"colors": {
-				"bg": "#a4a4b4",
-				"topbar": "#ffffff",
-				"panel": "#ffffff",
-				"surface": "#f2f2f6",
-				"surface-2": "#eeeeee",
-				"surface-3": "#dcdce4",
-				"border": "#bbbbbb",
-				"border-strong": "#777777",
-				"text": "#000000",
-				"text-dim": "#333333",
-				"text-faint": "#555555",
-				"accent": "#333399",
-				"accent-hover": "#4444aa",
-				"accent-fg": "#ffffff",
-				"accent-text": "#333399",
-				"accent-soft": "rgba(102, 102, 204, 0.22)",
-				"accent-border": "#6666cc",
-				"label": "#333366",
-				"danger": "#bb0000",
-				"danger-soft": "rgba(187, 0, 0, 0.10)",
-				"ok": "#008a1c",
-				"warn": "#b87400",
-				"kbd-bg": "#ffffff",
-				"kbd-border": "#555555",
-				"track": "#bbbbbb"
-			}
-		},
-		{
+			"file": "colors/cyberpunk.css",
 			"id": "cyberpunk",
 			"name": "Cyberpunk",
 			"author": "Kristopher Warnock",
@@ -71,6 +37,7 @@
 			}
 		},
 		{
+			"file": "colors/ember.css",
 			"id": "ember",
 			"name": "Ember",
 			"author": "Kristopher Warnock",
@@ -102,6 +69,7 @@
 			}
 		},
 		{
+			"file": "colors/green-screen.css",
 			"id": "green-screen",
 			"name": "Green Screen",
 			"author": "Kristopher Warnock",
@@ -137,6 +105,43 @@
 			}
 		},
 		{
+			"file": "colors/retro-mac-7-5.css",
+			"id": "mac-7-5",
+			"name": "Mac 7.5",
+			"author": "Kristopher Warnock",
+			"version": "1.0",
+			"description": "Mid-90s desktop publishing: black on white, with a little lavender. Pair it with the Mac 7.5 layout theme for the full look.",
+			"base": "blue",
+			"colors": {
+				"bg": "#a4a4b4",
+				"topbar": "#ffffff",
+				"panel": "#ffffff",
+				"surface": "#f2f2f6",
+				"surface-2": "#eeeeee",
+				"surface-3": "#dcdce4",
+				"border": "#bbbbbb",
+				"border-strong": "#777777",
+				"text": "#000000",
+				"text-dim": "#333333",
+				"text-faint": "#555555",
+				"accent": "#333399",
+				"accent-hover": "#4444aa",
+				"accent-fg": "#ffffff",
+				"accent-text": "#333399",
+				"accent-soft": "rgba(102, 102, 204, 0.22)",
+				"accent-border": "#6666cc",
+				"label": "#333366",
+				"danger": "#bb0000",
+				"danger-soft": "rgba(187, 0, 0, 0.10)",
+				"ok": "#008a1c",
+				"warn": "#b87400",
+				"kbd-bg": "#ffffff",
+				"kbd-border": "#555555",
+				"track": "#bbbbbb"
+			}
+		},
+		{
+			"file": "colors/moss.css",
 			"id": "moss",
 			"name": "Moss",
 			"author": "Kristopher Warnock",
@@ -163,11 +168,12 @@
 			}
 		},
 		{
-			"id": "retro-95",
-			"name": "Retro 95",
+			"file": "colors/retro-win-95.css",
+			"id": "win-95",
+			"name": "Win 95",
 			"author": "Kristopher Warnock",
 			"version": "1.0",
-			"description": "Mid-90s PC: gray windows, navy title bars and that teal desktop. Pair it with the Retro 95 layout theme for the full look.",
+			"description": "Mid-90s PC: gray windows, navy title bars and that teal desktop. Pair it with the Win 95 layout theme for the full look.",
 			"base": "blue",
 			"colors": {
 				"bg": "#008080",
@@ -200,13 +206,7 @@
 	],
 	"layouts": [
 		{
-			"id": "classic-7-5",
-			"name": "Classic 7.5",
-			"author": "Kristopher Warnock",
-			"version": "1.0",
-			"description": "Mid-90s desktop with a menu bar on top: pinstriped title bars, close boxes, X-marks-the-spot check boxes and round-cornered buttons. Made for the Classic 7.5 colors."
-		},
-		{
+			"file": "layouts/compact-layout.css",
 			"id": "compact",
 			"name": "Compact",
 			"author": "Kristopher Warnock",
@@ -214,6 +214,7 @@
 			"description": "Shorter top bar, narrower tool panel and tighter spacing, so the video gets more room. Bigger screens only; phones keep the standard layout."
 		},
 		{
+			"file": "layouts/cyberpunk-layout.css",
 			"id": "cyberpunk",
 			"name": "Cyberpunk",
 			"author": "Kristopher Warnock",
@@ -221,6 +222,7 @@
 			"description": "Circuit traces with light pulses running along them, neon glow on controls and angled cards. Glows in your color theme's accent; made for the Cyberpunk colors."
 		},
 		{
+			"file": "layouts/green-screen-layout.css",
 			"id": "green-screen",
 			"name": "Green Screen",
 			"author": "Kristopher Warnock",
@@ -228,11 +230,20 @@
 			"description": "Old green-phosphor terminal: falling code on the home and sign-in pages, scanlines, monospace text and a blinking cursor on the console. Made for the Green Screen colors."
 		},
 		{
-			"id": "retro-95",
-			"name": "Retro 95",
+			"file": "layouts/retro-mac-7-5-layout.css",
+			"id": "mac-7-5",
+			"name": "Mac 7.5",
 			"author": "Kristopher Warnock",
 			"version": "1.0",
-			"description": "Mid-90s PC desktop: beveled buttons, a taskbar on top, title bars, property-sheet tabs and chunky scroll bars. Made for the Retro 95 colors, but any color theme works."
+			"description": "Mid-90s desktop with a menu bar on top: pinstriped title bars, close boxes, X-marks-the-spot check boxes and round-cornered buttons. Made for the Mac 7.5 colors."
+		},
+		{
+			"file": "layouts/retro-win-95-layout.css",
+			"id": "win-95",
+			"name": "Win 95",
+			"author": "Kristopher Warnock",
+			"version": "1.0",
+			"description": "Mid-90s PC desktop: beveled buttons, a taskbar on top, title bars, property-sheet tabs and chunky scroll bars. Made for the Win 95 colors, but any color theme works."
 		}
 	]
 }

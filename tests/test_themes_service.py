@@ -121,7 +121,7 @@ def run_suite(tmp, writer, extra=()):
     CSS = "text/css"
     ember = read("colors", "ember.css")
     moss = read("colors", "moss.css")
-    compact = read("layouts", "compact.css")
+    compact = read("layouts", "compact-layout.css")
 
     def up(text, headers=A, query="", ctype=CSS):
         return req(s, "POST", "/upload" + query, None, headers, raw=text, ctype=ctype)
@@ -236,7 +236,7 @@ def run_suite(tmp, writer, extra=()):
         st2, j2, _ = up(body.replace("@name Ember", "@name Ember Copy"))
         check(f"[{writer}] downloaded color theme uploads again", st2 == 200 and j2["result"]["saved"] == "ember-copy", (st2, j2))
         st, body, h = req(s, "GET", "/layouts/compact")
-        check(f"[{writer}] download layout as .css", st == 200 and "@type layout" in body and "compact.css" in h.get("Content-Disposition", ""), (st, h))
+        check(f"[{writer}] download layout as .css", st == 200 and "@type layout" in body and "compact-layout.css" in h.get("Content-Disposition", ""), (st, h))
         st, j, _ = req(s, "GET", "/themes/..%2F..%2Fetc%2Fpasswd")
         check(f"[{writer}] path traversal -> 404", st == 404, (st, j))
 

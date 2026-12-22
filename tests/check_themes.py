@@ -8,7 +8,9 @@ What it checks:
   * themes/ holds only README.md, index.json, colors/*.css and layouts/*.css. No other files, no other formats.
   * Every theme passes the theme service's own validation (the code in server/kvmd-ui-themes.py),
     is in the right folder for its @type, and has a name, author and version.
-  * The file name matches the theme's name: "Night Owl" -> night-owl.css.
+  * The file name ends with the theme's name: "Night Owl" -> colors/night-owl.css or layouts/night-owl-layout.css.
+    Words in front are fine: "Win 95" is in retro-win-95.css.
+  * No two themes in a folder have the same name.
 """
 import importlib.util
 import json
@@ -53,13 +55,16 @@ for dirpath, dirnames, filenames in os.walk(THEMES):
             continue
         if theme["kind"] != FOLDERS[folder]:
             problems.append(f"{rel}: it says @type {theme['kind']}, so it belongs in themes/{'colors' if theme['kind'] == 'colors' else 'layouts'}/")
-        if fname != theme["id"] + ".css":
-            problems.append(f"{rel}: name the file {theme['id']}.css to match \"@name {theme['name']}\"")
+        expected = svc.theme_filename(theme)
+        if fname != expected and not fname.endswith("-" + expected):
+            problems.append(f"{rel}: name the file {expected} to match \"@name {theme['name']}\"")
+        if any(other["id"] == theme["id"] for other in index[folder]):
+            problems.append(f"{rel}: there's already a theme named {theme['name']!r} in {folder}/")
         for field in ("author", "version"):
             if not theme.get(field):
                 problems.append(f"{rel}: add \"@{field}\" to the header comment")
         fields = ("id", "name", "author", "version", "description") + (("base", "colors") if theme["kind"] == "colors" else ())
-        index[folder].append({field: theme[field] for field in fields})
+        index[folder].append({"file": f"{folder}/{fname}", **{field: theme[field] for field in fields}})
     dirnames[:] = sorted(dirnames)
 
 if problems:

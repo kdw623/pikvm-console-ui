@@ -1,8 +1,8 @@
 /*
- * @name Retro 95
+ * @name Win 95
  * @author Kristopher Warnock
  * @version 1.0
- * @description Mid-90s PC desktop: beveled buttons, a taskbar on top, title bars, property-sheet tabs and chunky scroll bars. Made for the Retro 95 colors, but any color theme works.
+ * @description Mid-90s PC desktop: beveled buttons, a taskbar on top, title bars, property-sheet tabs and chunky scroll bars. Made for the Win 95 colors, but any color theme works.
  * @type layout
  */
 
@@ -268,6 +268,10 @@ html[data-theme] body.ui #topbar .tb-tab.active { background: var(--r9-checker);
 @media (min-width: 721px) and (max-width: 1020px) {
 	#panel { top: 46px; }
 }
+
+
+/* Console UI 0.9 and older always draw the logo white. Newer ones do this for every light color theme. */
+html:is([data-custom-theme="win-95"], [data-custom-theme="mac-7-5"]) :is(.tb-logo img, .login-logo, #about > table td.logo img) { filter: brightness(0) !important; }
 
 
 /* ---------- Tool panel: a window with a title bar and property-sheet tabs ---------- */

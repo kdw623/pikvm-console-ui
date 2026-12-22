@@ -20,9 +20,9 @@ A redesigned web interface for [PiKVM](https://pikvm.org), with a cleaner consol
 |---|---|
 | ![Cyberpunk](docs/screenshots/console-cyberpunk.png) | ![Green Screen](docs/screenshots/console-green-screen.png) |
 
-| Retro 95 theme | Classic 7.5 theme |
+| Win 95 theme | Mac 7.5 theme |
 |---|---|
-| ![Retro 95](docs/screenshots/console-retro-95.png) | ![Classic 7.5](docs/screenshots/console-classic-7-5.png) |
+| ![Win 95](docs/screenshots/console-retro-win-95.png) | ![Mac 7.5](docs/screenshots/console-retro-mac-7-5.png) |
 
 More: [Compact layout theme](docs/screenshots/console-compact.png) · [device home](docs/screenshots/home.png) · [sign in](docs/screenshots/sign-in.png) · [terminal tab](docs/screenshots/terminal-tab.png)
 
@@ -34,7 +34,7 @@ More: [Compact layout theme](docs/screenshots/console-compact.png) · [device ho
 - **Windows, Mac or Linux:** pick the computer the PiKVM controls at the top of the Keys panel. Shortcuts change to match (Ctrl+Alt+Del or Force Quit ⌘⌥Esc, Win+L or Super+L, ⌘Tab, Spotlight, a terminal, text consoles, Magic SysRq on Linux), and the on-screen keyboards relabel and reorder their modifier keys (Ctrl Opt Cmd on a Mac, Super on Linux). The pick is saved for the whole PiKVM.
 - **Terminal tab:** switch between Console and Terminal without losing the shell session. A live preview of the remote computer sits beside the terminal.
 - **Phones:** the video stays pinned at the top. A keyboard dock lets you type with the phone's own keyboard straight into the host, and a compact full keyboard sized for a phone is one tap away. There's also a mouse dock with big Left / Mid / Right buttons.
-- **Themes:** plain `.css` files of two kinds you can mix: **color themes** (colors only) and **layout themes** (any CSS, with the risky parts blocked). Blue, Carbon and the Standard layout are built in. The [community themes](themes/) are listed right in Settings → Interface, one tap to add: animated Cyberpunk and Green Screen (falling code), mid-90s Retro 95 and Classic 7.5, and more. Or upload your own. Your picks apply to every browser that opens the PiKVM.
+- **Themes:** plain `.css` files of two kinds you can mix: **color themes** (colors only) and **layout themes** (any CSS, with the risky parts blocked). Blue, Carbon and the Standard layout are built in. The [community themes](themes/) are listed right in Settings → Interface, one tap to add: animated Cyberpunk and Green Screen (falling code), mid-90s Win 95 and Mac 7.5, and more. Or upload your own. Your picks apply to every browser that opens the PiKVM.
 - **Open by default (optional):** one switch makes your PiKVM's address open this interface instead of the classic one.
 - **Host power:** confirmations appear in the panel, and they work with touch.
 

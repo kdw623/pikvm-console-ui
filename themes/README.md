@@ -49,7 +49,7 @@ Variables: `--bg`, `--topbar`, `--panel`, `--surface`, `--surface-2`, `--surface
 
 Values: `#hex`, `rgb()`, `rgba()`, `hsl()` or `hsla()`, made only of numbers. Anything else is rejected.
 
-The UI is designed for dark themes, but light ones work too: on a light `--topbar`, `--bg` or `--panel`, the logo and the hover text turn dark by themselves. See [`colors/classic-7-5.css`](colors/classic-7-5.css).
+The UI is designed for dark themes, but light ones work too: on a light `--topbar`, `--bg` or `--panel`, the logo and the hover text turn dark by themselves. See [`colors/retro-mac-7-5.css`](colors/retro-mac-7-5.css).
 
 ## Layout themes
 
@@ -61,7 +61,7 @@ Other limits: 64 KB, braces must match, and comments must be closed.
 
 Tips:
 
-- The page is the same on desktop and phone, but phones (720px wide and under) get their own layout rules. Wrap your rules in `@media (min-width: 721px) { }` or `@media (max-width: 720px) { }` to target one, like [`layouts/compact.css`](layouts/compact.css) does.
+- The page is the same on desktop and phone, but phones (720px wide and under) get their own layout rules. Wrap your rules in `@media (min-width: 721px) { }` or `@media (max-width: 720px) { }` to target one, like [`layouts/compact-layout.css`](layouts/compact-layout.css) does.
 - To find element ids and classes, open your browser's developer tools (F12) and inspect the page.
 - The same layout theme styles the console, the home and sign-in pages, and the hub's pages (`.machine`, `.hub-dialog`, `.hub-menu`).
 - Layout themes load after the UI's own CSS, so a rule with the same selector wins. Use `!important` only if you have to.
@@ -74,13 +74,13 @@ Tips:
 
 ## Adding yours to this folder
 
-1. Fork the repo and put your file in `colors/` or `layouts/`, named after the theme: `@name Night Owl` → `night-owl.css`.
+1. Fork the repo and put your file in `colors/` or `layouts/`, named after the theme. `@name Night Owl` is `colors/night-owl.css` if it's a color theme and `layouts/night-owl-layout.css` if it's a layout, so nobody ends up with two files of the same name. Words in front are fine: "Win 95" is in `retro-win-95.css`.
 2. Run the checker. It applies the same rules as the PiKVM, plus the folder rules above, and adds your theme to `index.json`, the list that PiKVMs and hubs show:
    ```sh
    python3 tests/check_themes.py
    ```
 3. Open a pull request with both files and a screenshot of your theme on desktop (and on a phone for layout themes).
 
-Changing a theme that's already here? Raise its `@version`, or nobody who has it is offered the update.
+Changing a theme that's already here? Raise its `@version`, or nobody who has it is offered the update. Renaming one? Change its `@name` and its file name together, and run the checker again: PiKVMs and hubs find the files through `index.json`.
 
 Only `.css` files are accepted in this folder: no images, fonts, scripts or other formats. Pull requests run the same check automatically.

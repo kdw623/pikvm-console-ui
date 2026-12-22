@@ -263,7 +263,7 @@ class Page:
                 for theme in index["colors"] + index["layouts"]:
                     theme["version"] = (version if theme["id"] == theme_id else theme["version"])
                 text = json.dumps(index)
-            elif path.endswith(f"/{theme_id}.css"):
+            elif re.fullmatch(rf"\w+/(.*-)?{theme_id}(-layout)?\.css", path):
                 text = re.sub(r"@version .*", f"@version {version}", text, count=1)
         return route.fulfill(body=text, content_type="text/plain; charset=utf-8", headers={"Access-Control-Allow-Origin": "*"})
 
@@ -546,7 +546,7 @@ def upload_and_use_themes(env):
     p.pg.set_input_files("#ui-theme-upload", str(REPO / "themes/colors/ember.css"))
     p.pg.wait_for_timeout(700)
     eq(p.js("document.documentElement.dataset.customTheme"), "ember")
-    p.pg.set_input_files("#ui-theme-upload", str(REPO / "themes/layouts/compact.css"))
+    p.pg.set_input_files("#ui-theme-upload", str(REPO / "themes/layouts/compact-layout.css"))
     p.pg.wait_for_timeout(700)
     eq(p.js("document.documentElement.dataset.layoutTheme"), "compact")
     eq(p.js("document.head.lastElementChild.id"), "ui-theme-layout", "last style")
@@ -559,18 +559,19 @@ def community_themes_are_linked(env):
     p = Page(env)
     p.settings("interface")
     eq(p.community, [], "asked GitHub before a list was opened")
+    index = json.loads((REPO / "themes/index.json").read_text(encoding="utf-8"))
     names = lambda box: p.js(f"[...document.querySelectorAll('#{box} .theme-card')].map(c => c.dataset.id)")
     p.click("#ui-theme-dd-btn", 700)
-    eq(names("ui-theme-list"), ["blue", "carbon"] + sorted(f.stem for f in (REPO / "themes/colors").glob("*.css")))
-    p.click("#ui-theme-list .theme-card[data-id=retro-95] .tc-main", 900)
-    eq(p.js("document.documentElement.dataset.customTheme"), "retro-95")
+    eq(names("ui-theme-list"), ["blue", "carbon"] + [t["id"] for t in index["colors"]])
+    p.click("#ui-theme-list .theme-card[data-id=win-95] .tc-main", 900)
+    eq(p.js("document.documentElement.dataset.customTheme"), "win-95")
     p.click("#ui-layout-dd-btn", 700)
-    eq(names("ui-layout-list"), ["standard"] + sorted(f.stem for f in (REPO / "themes/layouts").glob("*.css")))
-    p.click("#ui-layout-list .theme-card[data-id=retro-95] .tc-main", 900)
-    eq(p.js("document.documentElement.dataset.layoutTheme"), "retro-95")
-    eq(p.community, ["index.json", "colors/retro-95.css", "layouts/retro-95.css"], "requests to GitHub")
+    eq(names("ui-layout-list"), ["standard"] + [t["id"] for t in index["layouts"]])
+    p.click("#ui-layout-list .theme-card[data-id=win-95] .tc-main", 900)
+    eq(p.js("document.documentElement.dataset.layoutTheme"), "win-95")
+    eq(p.community, ["index.json", "colors/retro-win-95.css", "layouts/retro-win-95-layout.css"], "requests to GitHub")
     state = json.loads(env.themes("GET", "/state")[1])["result"]
-    eq((state["active"], state["active_layout"]), ("retro-95", "retro-95"), "saved on the PiKVM")
+    eq((state["active"], state["active_layout"]), ("win-95", "win-95"), "saved on the PiKVM")
     return p
 
 
@@ -578,7 +579,7 @@ def community_themes_are_linked(env):
 def community_theme_update(env):
     p = Page(env)
     p.settings("interface")
-    p.pg.set_input_files("#ui-theme-upload", str(REPO / "themes/layouts/compact.css"))
+    p.pg.set_input_files("#ui-theme-upload", str(REPO / "themes/layouts/compact-layout.css"))
     p.pg.wait_for_timeout(700)
     p.newer = {"compact": "7.5"}
     p.click("#ui-layout-dd-btn", 700)
@@ -607,11 +608,11 @@ def light_and_retro_themes(env):
     problems = {}
     for path in sorted((REPO / "themes/layouts").glob("*.css")):
         env.reset()
-        for kind, select in (("colors", "select"), ("layouts", "select-layout")):
-            css = REPO / "themes" / kind / path.name
+        for css, select in ((REPO / "themes/colors" / path.name.replace("-layout.css", ".css"), "select"), (path, "select-layout")):
             if css.exists():
-                eq(env.themes("POST", "/upload", css.read_bytes(), {"content-type": "text/css", "x-ui-themes": "1"})[0], 200, path.stem)
-                env.themes("POST", "/" + select, json.dumps({"id": path.stem}).encode(), {"content-type": "application/json", "x-ui-themes": "1"})
+                (status, body) = env.themes("POST", "/upload", css.read_bytes(), {"content-type": "text/css", "x-ui-themes": "1"})[:2]
+                eq(status, 200, path.stem)
+                env.themes("POST", "/" + select, json.dumps({"id": json.loads(body)["result"]["saved"]}).encode(), {"content-type": "application/json", "x-ui-themes": "1"})
         for phone in (False, True):
             p = Page(env, phone=phone)
             go = (p.tap if phone else p.click)
@@ -630,6 +631,9 @@ def light_and_retro_themes(env):
                 p.pg.hover("[data-wm-window-show=keyboard-window]")
                 (text, back) = p.js("(() => { const cs = getComputedStyle(document.querySelector('[data-wm-window-show=keyboard-window]')); return [cs.color, cs.backgroundColor]; })()")
                 bad += ["hover text"] * (text == back)
+            (light, white_logo) = p.js("""(() => { const c = getComputedStyle(document.getElementById('topbar')).backgroundColor.match(/[\\d.]+/g).map(Number);
+                return [(c[0] + c[1] + c[2]) / 3 > 127, getComputedStyle(document.querySelector('.tb-logo img')).filter.includes('invert')]; })()""")
+            bad += ["the logo disappears"] * (light == white_logo)
             bad += p.errors
             if bad:
                 problems[path.stem + (" on a phone" if phone else "")] = bad
