@@ -1,7 +1,7 @@
 /*
  * @name Compact
  * @author Kristopher Warnock
- * @version 1.0
+ * @version 1.1
  * @description Shorter top bar, narrower tool panel and tighter spacing, so the video gets more room. Bigger screens only; phones keep the standard layout.
  * @type layout
  */
@@ -17,4 +17,5 @@
 	.pbody { padding: 14px 16px 16px; }
 	.row { min-height: 34px; padding: 4px 0; }
 	.section-label { margin: 2px 0 8px; }
+	.img-actions { flex-wrap: wrap; gap: 6px 14px; }
 }
