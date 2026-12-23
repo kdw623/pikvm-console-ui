@@ -1,0 +1,35 @@
+/*
+ * @name Tube Amp
+ * @author Kristopher Warnock
+ * @version 1.0
+ * @description Black vinyl, cream and gold, with a warm amber glow. Pair it with the Tube Amp layout theme for knobs that turn.
+ * @type colors
+ * @base carbon
+ */
+:root {
+	--bg: #0b0a09;
+	--topbar: #151311;
+	--panel: #171513;
+	--surface: #1f1c19;
+	--surface-2: #2a2622;
+	--surface-3: #38322c;
+	--border: #332d27;
+	--border-strong: #51473c;
+	--text: #f3e9d8;
+	--text-dim: #cdbfa8;
+	--text-faint: #a89a80;
+	--accent: #e0a63c;
+	--accent-hover: #f0bd5c;
+	--accent-fg: #1a1204;
+	--accent-text: #f0bb58;
+	--accent-soft: rgba(224, 166, 60, 0.16);
+	--accent-border: #a87a2a;
+	--label: #e2c07a;
+	--danger: #ff6a4d;
+	--danger-soft: rgba(255, 90, 60, 0.16);
+	--ok: #7fd66a;
+	--warn: #ffb02e;
+	--kbd-bg: #100e0c;
+	--kbd-border: #51473c;
+	--track: #38322c;
+}

@@ -22,6 +22,6 @@ jobs:
       - name: Community themes (CSS only, valid, right folder)
         run: |
           python3 tests/check_themes.py
-          git diff --exit-code themes/index.json || { echo "::error::Run tests/check_themes.py and commit themes/index.json"; exit 1; }
+          git diff --exit-code themes/ || { echo "::error::Run tests/check_themes.py and commit what it changed in themes/"; exit 1; }
       - name: Theme service
         run: python3 tests/test_themes_service.py

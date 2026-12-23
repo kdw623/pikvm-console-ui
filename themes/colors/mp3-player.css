@@ -1,0 +1,35 @@
+/*
+ * @name MP3 Player
+ * @author Kristopher Warnock
+ * @version 1.0
+ * @description Brushed gunmetal and a green LCD, like the skins of the year 2000. Pair it with the MP3 Player layout theme for the bouncing bars.
+ * @type colors
+ * @base carbon
+ */
+:root {
+	--bg: #17181b;
+	--topbar: #2c2e33;
+	--panel: #292b30;
+	--surface: #0a100b;
+	--surface-2: #383b42;
+	--surface-3: #494d56;
+	--border: #42454d;
+	--border-strong: #5f636d;
+	--text: #e9ecf0;
+	--text-dim: #c5c9d1;
+	--text-faint: #adb2bc;
+	--accent: #3df06a;
+	--accent-hover: #7af79a;
+	--accent-fg: #04140a;
+	--accent-text: #5cf582;
+	--accent-soft: rgba(61, 240, 106, 0.14);
+	--accent-border: #28a64a;
+	--label: #c5d0c8;
+	--danger: #ff6262;
+	--danger-soft: rgba(255, 98, 98, 0.16);
+	--ok: #3df06a;
+	--warn: #ffd23d;
+	--kbd-bg: #1d1f23;
+	--kbd-border: #5f636d;
+	--track: #0d0f11;
+}

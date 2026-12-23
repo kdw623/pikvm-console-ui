@@ -1,0 +1,164 @@
+/*
+ * @name Blueprint
+ * @author Kristopher Warnock
+ * @version 1.0
+ * @description A drafted plan: fine grid, white outlines that overshoot at the corners, hatching for whatever is picked, dimension lines for sliders and a title block. Made for the Blueprint colors.
+ * @type layout
+ */
+
+/* Everything here draws with the active color theme's colors: --panel is the paper, --text the ink. */
+:root {
+	--bp-ink: var(--text);
+	--bp-thin: color-mix(in srgb, var(--text) 62%, var(--panel));
+	--bp-grid:
+		linear-gradient(color-mix(in srgb, var(--text) 15%, transparent) 1px, transparent 1px) 0 0 / 100% 80px,
+		linear-gradient(90deg, color-mix(in srgb, var(--text) 15%, transparent) 1px, transparent 1px) 0 0 / 80px 100%,
+		linear-gradient(color-mix(in srgb, var(--text) 6%, transparent) 1px, transparent 1px) 0 0 / 100% 16px,
+		linear-gradient(90deg, color-mix(in srgb, var(--text) 6%, transparent) 1px, transparent 1px) 0 0 / 16px 100%;
+	/* Section hatching, the drafter's way of saying "this is solid" */
+	--bp-hatch: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--text) 38%, transparent) 0 1px, transparent 1px 6px);
+	--bp-font: Bahnschrift, "DIN Alternate", "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", "Liberation Sans Narrow", system-ui, sans-serif;
+}
+
+
+/* ---------- Lettering and lines ---------- */
+body.ui { font-family: var(--bp-font); letter-spacing: 0.02em; }
+.ui button, .ui input, .ui select, .ui textarea, kbd { font-family: inherit; letter-spacing: inherit; }
+body.ui *:not(.dot, .caps-led, .rec-dot, .live, .badge) { border-radius: 0 !important; }
+svg.ic { stroke-width: 1.4; }
+
+.ui button:not(.primary, .li, .sc, .ghost, .link, .tab, .icon, .tc-main, .macro-main, .theme-dd-btn, .bar-link, .img-actions button, .window-buttons button), .ui .theme-card button.icon { background: transparent; border: 1px solid var(--bp-ink); }
+.ui button:not(.primary, .li, .sc, .ghost, .link, .tab, .icon, .tc-main, .macro-main, .theme-dd-btn, .bar-link, .img-actions button, .window-buttons button):hover:not(:disabled) { background: var(--bp-hatch); }
+.ui button.primary, div.modal div.modal-window div.modal-buttons button:last-child {
+	background: var(--accent);
+	border: 1px solid var(--accent);
+	color: var(--accent-fg);
+	font-weight: 700;
+	box-shadow: 0 0 0 3px var(--panel), 0 0 0 4px var(--accent);
+}
+.ui button.primary { margin: 4px; }
+.ui button.primary.block, .ui button.primary.cad { width: calc(100% - 8px); }
+.rec-row, .confirm-buttons, .macro-save, .dialog-buttons { align-items: center; }
+.ui .confirm-view.danger button.primary, .ui .confirm-view.danger button.primary:hover:not(:disabled) { background: var(--danger); border-color: var(--danger); color: #4a0d05; box-shadow: 0 0 0 3px var(--panel), 0 0 0 4px var(--danger); }
+kbd { background: transparent; border: 1px solid var(--bp-thin); }
+
+
+/* ---------- Top bar: the sheet's margin ---------- */
+#topbar, .page-bar { border-bottom: 1px solid var(--bp-ink); box-shadow: inset 0 -4px var(--topbar), inset 0 -5px var(--bp-thin); }
+.tb-tabs { gap: 0; padding: 0; background: none; border: 1px solid var(--bp-ink); }
+.ui #topbar .tb-tab { height: 34px; }
+html[data-theme] body.ui #topbar .tb-tab.active { background: var(--accent); color: var(--accent-fg); font-weight: 700; box-shadow: none; }
+.tb-stream { height: 32px; padding: 0 12px; border-left: 1px solid var(--bp-thin); border-right: 1px solid var(--bp-thin); }
+.dot { width: 10px; height: 10px; border: 1px solid var(--bp-ink); }
+.dot.ok { box-shadow: none; }
+
+
+/* ---------- Tool panel ---------- */
+#panel { background: var(--bp-grid), var(--panel); border-left: 1px solid var(--bp-ink); }
+.pmode { height: auto; flex: 1; }
+@media (min-width: 721px) {
+	#panel { box-shadow: inset 4px 0 var(--panel), inset 5px 0 var(--bp-thin); padding-left: 5px; }
+	/* The title block */
+	#panel::after {
+		content: "DWG KVM-01  │  SCALE 1:1  │  SHEET 1 OF 5";
+		flex: none;
+		padding: 9px 12px 8px;
+		border-top: 1px solid var(--bp-ink);
+		background: var(--panel);
+		text-align: center;
+		font-size: 11px;
+		letter-spacing: 0.06em;
+		white-space: pre;
+		overflow: hidden;
+		color: var(--text-dim);
+	}
+	#panel[data-mode="settings"]::after { content: "DWG KVM-02  │  SCALE 1:1  │  SHEET 2 OF 5"; }
+	#panel[data-mode="power"]::after { content: "DWG KVM-03  │  SCALE 1:1  │  SHEET 3 OF 5"; }
+	#panel[data-mode="account"]::after { content: "DWG KVM-04  │  SCALE 1:1  │  SHEET 4 OF 5"; }
+	#panel[data-mode="terminal"]::after { content: "DWG KVM-05  │  SCALE 1:1  │  SHEET 5 OF 5"; }
+}
+.tabs { border-bottom: 1px solid var(--bp-ink); }
+.tabs .tab + .tab { border-left: 1px solid var(--bp-thin) !important; }
+.tabs .tab.active { background: var(--bp-hatch) !important; font-weight: 700; }
+.tabs .tab.active::after { left: 0; right: 0; bottom: 0; height: 3px; }
+.phead h2, .ptop h2 { font-size: 19px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+/* Headings run into a dimension line: --|----------| */
+html[data-theme] .section-label { display: flex; align-items: center; gap: 10px; letter-spacing: 0.1em; }
+html[data-theme] .section-label.hidden { display: none; }
+.section-label::after { content: ""; flex: 1; height: 9px; background: linear-gradient(var(--bp-thin), var(--bp-thin)) 0 50% / 100% 1px no-repeat, linear-gradient(var(--bp-thin), var(--bp-thin)) 0 0 / 1px 100% no-repeat, linear-gradient(var(--bp-thin), var(--bp-thin)) 100% 0 / 1px 100% no-repeat; }
+/* A center line: long dash, short dash */
+.divider { background: repeating-linear-gradient(90deg, var(--bp-thin) 0 22px, transparent 22px 27px, var(--bp-thin) 27px 31px, transparent 31px 36px); }
+.foot { border-top: 1px solid var(--bp-ink); }
+.confirm-view .big-ic, .confirm-view.danger .big-ic { border: 1px solid currentColor; border-radius: 50% !important; background: var(--bp-hatch); box-shadow: 0 0 0 5px var(--panel), 0 0 0 6px currentColor; }
+
+
+/* ---------- Switches, choices, sliders, fields ---------- */
+label.tg span, html[data-theme] label.tg input:checked + span { border: 1px solid var(--bp-ink); background: transparent; }
+label.tg span::after { top: 3px; left: 3px; width: 16px; height: 16px; border: 1px solid var(--bp-ink); background: transparent; }
+html[data-theme] label.tg input:checked + span { background: var(--bp-hatch); }
+html[data-theme] label.tg input:checked + span::after { background: var(--accent); }
+.ui input[type=text], .ui input[type=password], .ui input[type=url], .ui textarea, .ui select, .ui button.theme-dd-btn, .ui button.theme-dd-btn:hover:not(:disabled) { border: 1px solid var(--bp-ink); background-color: color-mix(in srgb, var(--surface) 80%, transparent); }
+.ui input:focus, .ui textarea:focus, .ui select:focus { box-shadow: 0 0 0 3px var(--panel), 0 0 0 4px var(--bp-ink); }
+.ui select.inline { background-color: transparent; border-color: transparent; }
+.seg:not(.cards) { padding: 0; background: none; border: 1px solid var(--bp-ink); }
+.seg.cards label { border-color: var(--bp-ink); }
+html[data-theme] .seg input[type=radio]:checked + label { background: var(--accent); color: var(--accent-fg); font-weight: 700; box-shadow: none; }
+.sub-box, .alert, .preview, .timer { border: 1px solid var(--bp-ink); background: color-mix(in srgb, var(--surface) 70%, transparent); }
+
+/* A slider is a dimension: end marks, a line and a pointer at the value */
+.ui input[type=range] { height: 28px; background: linear-gradient(var(--bp-ink), var(--bp-ink)) 0 50% / 1px 15px no-repeat, linear-gradient(var(--bp-ink), var(--bp-ink)) 100% 50% / 1px 15px no-repeat; }
+.ui input[type=range]::-webkit-slider-runnable-track { height: 1px; background: linear-gradient(var(--bp-ink), var(--bp-ink)) 0 0 / var(--p) 100% no-repeat, repeating-linear-gradient(90deg, var(--bp-thin) 0 5px, transparent 5px 9px); }
+.ui input[type=range]::-moz-range-track { height: 1px; background: var(--bp-thin); }
+.ui input[type=range]::-moz-range-progress { height: 1px; background: var(--bp-ink); }
+.ui input[type=range]::-webkit-slider-thumb { width: 17px; height: 24px; margin-top: -12px; border: 0; box-shadow: none; background: var(--accent); clip-path: polygon(0 0, 100% 0, 50% 50%, 100% 100%, 0 100%, 50% 50%); }
+.ui input[type=range]::-moz-range-thumb { width: 17px; height: 24px; border: 0; background: var(--accent); clip-path: polygon(0 0, 100% 0, 50% 50%, 100% 100%, 0 100%, 50% 50%); }
+.progress { height: 14px; border: 1px solid var(--bp-ink); background: none; }
+.progress::before { bottom: 20px; }
+.progress .progress-value { background: repeating-linear-gradient(-45deg, var(--bp-ink) 0 1px, transparent 1px 4px); border-right: 1px solid var(--bp-ink); }
+.vu.progress { height: 10px; }
+
+
+/* ---------- Windows, menus and dialogs: a double border, like the edge of the sheet ---------- */
+.ui div.window:not(#stream-window):not(#webterm-window), .hub-menu, .theme-dd-menu, div.modal div.modal-window, .hub-dialog, .toast { border: 1px solid var(--bp-ink); box-shadow: inset 0 0 0 4px var(--panel), inset 0 0 0 5px var(--bp-thin), 0 18px 44px rgba(0, 20, 50, 0.55); }
+.theme-dd-menu, .hub-menu { padding: 7px; }
+.ui div.keypad div.key { background-color: transparent; border-color: var(--bp-thin); }
+.ui div.keypad div.key.holded, .ui div.keypad div.key.pressed { background-color: var(--accent) !important; color: var(--accent-fg) !important; }
+
+
+/* ---------- Home, sign-in and hub pages: the whole sheet ---------- */
+body.ui.page {
+	background:
+		radial-gradient(circle at 50% 46%, transparent 0 calc(43vmin - 1px), color-mix(in srgb, var(--text) 26%, transparent) 43vmin calc(43vmin + 1px), transparent calc(43vmin + 2px)),
+		repeating-linear-gradient(90deg, color-mix(in srgb, var(--text) 24%, transparent) 0 30px, transparent 30px 37px, color-mix(in srgb, var(--text) 24%, transparent) 37px 42px, transparent 42px 49px) 0 46% / 100% 1px no-repeat,
+		repeating-linear-gradient(0deg, color-mix(in srgb, var(--text) 24%, transparent) 0 30px, transparent 30px 37px, color-mix(in srgb, var(--text) 24%, transparent) 37px 42px, transparent 42px 49px) 50% 0 / 1px 100% no-repeat,
+		var(--bp-grid),
+		var(--bg);
+	background-attachment: fixed;
+}
+.home-head h1, .login h1 { font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.home-head h1 { font-size: 30px; }
+.login h1 { font-size: 25px; }
+/* Outlines overshoot where they meet, the way they do when they're drawn with a ruler */
+.card, html[data-theme] .card.primary, .login form, .machine, .home-tips, .hub-empty { position: relative; border: 0; background: color-mix(in srgb, var(--panel) 86%, transparent); }
+.card::before, .login form::before, .machine::before, .home-tips::before, .hub-empty::before { content: ""; position: absolute; inset: 0 -9px; border: 1px solid var(--bp-ink); border-width: 1px 0; pointer-events: none; }
+.card::after, .login form::after, .machine::after, .home-tips::after, .hub-empty::after { content: ""; position: absolute; inset: -9px 0; border: 1px solid var(--bp-ink); border-width: 0 1px; pointer-events: none; }
+.cards { gap: 30px; }
+.card:hover { transform: none; background: var(--bp-hatch), color-mix(in srgb, var(--panel) 86%, transparent); }
+.card-title { font-size: 20px; font-weight: 700; letter-spacing: 0.06em; }
+.login form { padding: 14px 26px 26px; }
+.home-tips { padding: 16px 20px; }
+.home-tips pre { background: color-mix(in srgb, var(--surface) 70%, #000); }
+.shot { border-color: var(--bp-ink); }
+.hub-grid { gap: 40px 38px; }
+.machine { padding: 12px 12px 4px; }
+.machine-foot { position: relative; z-index: 1; }
+.machine .shot-empty { color: var(--text-dim); }
+
+@media (max-width: 720px) {
+	#ui-kbd-dock { border-top: 1px solid var(--bp-ink); }
+	.ui #ui-mbar button { margin: 0; }
+}
+@media (max-width: 760px) {
+	.login form { padding: 10px 16px 20px; }
+	.login { width: min(450px, 100% - 56px); }
+}

@@ -1,0 +1,35 @@
+/*
+ * @name BIOS Setup
+ * @author Kristopher Warnock
+ * @version 1.0
+ * @description White and yellow on DOS blue, for people who mash Del at every boot. Pair it with the BIOS Setup layout theme.
+ * @type colors
+ * @base carbon
+ */
+:root {
+	--bg: #0000a8;
+	--topbar: #000084;
+	--panel: #0000a8;
+	--surface: #000080;
+	--surface-2: #00007c;
+	--surface-3: #1c1cc4;
+	--border: #3c3cc8;
+	--border-strong: #a8a8a8;
+	--text: #ffffff;
+	--text-dim: #d8d8ff;
+	--text-faint: #a8a8f0;
+	--accent: #ffff55;
+	--accent-hover: #ffff99;
+	--accent-fg: #0000a8;
+	--accent-text: #ffff55;
+	--accent-soft: rgba(255, 255, 85, 0.18);
+	--accent-border: #ffff55;
+	--label: #55ffff;
+	--danger: #ff7070;
+	--danger-soft: rgba(255, 85, 85, 0.22);
+	--ok: #55ff55;
+	--warn: #ffff55;
+	--kbd-bg: #000070;
+	--kbd-border: #a8a8a8;
+	--track: #5858c8;
+}

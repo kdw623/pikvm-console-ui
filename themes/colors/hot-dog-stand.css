@@ -1,0 +1,36 @@
+/*
+ * @name Hot Dog Stand
+ * @author Kristopher Warnock
+ * @version 1.0
+ * @description Ketchup and mustard, after the most infamous color scheme of the 90s. Best (worst?) with the Win 95 layout theme.
+ * @type colors
+ * @base blue
+ * @layout Win 95
+ */
+:root {
+	--bg: #ff0000;
+	--topbar: #ffff00;
+	--panel: #ffff00;
+	--surface: #ffffff;
+	--surface-2: #ffee00;
+	--surface-3: #ffd800;
+	--border: #d8a800;
+	--border-strong: #b00000;
+	--text: #000000;
+	--text-dim: #330000;
+	--text-faint: #550000;
+	--accent: #d00000;
+	--accent-hover: #a80000;
+	--accent-fg: #ffffff;
+	--accent-text: #b00000;
+	--accent-soft: rgba(208, 0, 0, 0.20);
+	--accent-border: #d00000;
+	--label: #b00000;
+	--danger: #b00000;
+	--danger-soft: rgba(208, 0, 0, 0.16);
+	--ok: #007a1e;
+	--warn: #b06000;
+	--kbd-bg: #ffffff;
+	--kbd-border: #b00000;
+	--track: #b08a00;
+}

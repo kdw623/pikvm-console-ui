@@ -1,0 +1,35 @@
+/*
+ * @name Mission Control
+ * @author Kristopher Warnock
+ * @version 1.0
+ * @description Painted steel with amber and green lamps, like a 1960s launch console. Pair it with the Mission Control layout theme.
+ * @type colors
+ * @base carbon
+ */
+:root {
+	--bg: #1a1d1c;
+	--topbar: #2b302e;
+	--panel: #353a38;
+	--surface: #1d2120;
+	--surface-2: #434947;
+	--surface-3: #535a57;
+	--border: #4c5350;
+	--border-strong: #6c7571;
+	--text: #f1f0e6;
+	--text-dim: #d2d4c8;
+	--text-faint: #bcbfb3;
+	--accent: #ffb000;
+	--accent-hover: #ffc340;
+	--accent-fg: #1a1200;
+	--accent-text: #ffc44d;
+	--accent-soft: rgba(255, 176, 0, 0.16);
+	--accent-border: #c98a00;
+	--label: #e6e4d6;
+	--danger: #ff7a66;
+	--danger-soft: rgba(255, 80, 60, 0.18);
+	--ok: #58e07a;
+	--warn: #ffb000;
+	--kbd-bg: #222624;
+	--kbd-border: #6c7571;
+	--track: #202423;
+}

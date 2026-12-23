@@ -1,6 +1,80 @@
 {
 	"colors": [
 		{
+			"file": "colors/bios-setup.css",
+			"id": "bios-setup",
+			"name": "BIOS Setup",
+			"author": "Kristopher Warnock",
+			"version": "1.0",
+			"description": "White and yellow on DOS blue, for people who mash Del at every boot. Pair it with the BIOS Setup layout theme.",
+			"base": "carbon",
+			"colors": {
+				"bg": "#0000a8",
+				"topbar": "#000084",
+				"panel": "#0000a8",
+				"surface": "#000080",
+				"surface-2": "#00007c",
+				"surface-3": "#1c1cc4",
+				"border": "#3c3cc8",
+				"border-strong": "#a8a8a8",
+				"text": "#ffffff",
+				"text-dim": "#d8d8ff",
+				"text-faint": "#a8a8f0",
+				"accent": "#ffff55",
+				"accent-hover": "#ffff99",
+				"accent-fg": "#0000a8",
+				"accent-text": "#ffff55",
+				"accent-soft": "rgba(255, 255, 85, 0.18)",
+				"accent-border": "#ffff55",
+				"label": "#55ffff",
+				"danger": "#ff7070",
+				"danger-soft": "rgba(255, 85, 85, 0.22)",
+				"ok": "#55ff55",
+				"warn": "#ffff55",
+				"kbd-bg": "#000070",
+				"kbd-border": "#a8a8a8",
+				"track": "#5858c8"
+			},
+			"pair": "bios-setup"
+		},
+		{
+			"file": "colors/blueprint.css",
+			"id": "blueprint",
+			"name": "Blueprint",
+			"author": "Kristopher Warnock",
+			"version": "1.0",
+			"description": "White lines on drafting-paper blue. Pair it with the Blueprint layout theme for the grid and the title block.",
+			"base": "carbon",
+			"colors": {
+				"bg": "#1d5a9e",
+				"topbar": "#194f8e",
+				"panel": "#1b5595",
+				"surface": "#16478a",
+				"surface-2": "#174b85",
+				"surface-3": "#2566a8",
+				"border": "#4a80b8",
+				"border-strong": "#9cbfe2",
+				"text": "#ffffff",
+				"text-dim": "#dfeaf6",
+				"text-faint": "#c6d8ec",
+				"accent": "#ffffff",
+				"accent-hover": "#dcebfa",
+				"accent-fg": "#1b5595",
+				"accent-text": "#ffffff",
+				"accent-soft": "rgba(255, 255, 255, 0.16)",
+				"accent-border": "#ffffff",
+				"label": "#ffe48a",
+				"danger": "#ffbcae",
+				"danger-soft": "rgba(255, 150, 130, 0.20)",
+				"ok": "#a5f0b4",
+				"warn": "#ffe48a",
+				"kbd-bg": "#16478a",
+				"kbd-border": "#9cbfe2",
+				"track": "#3f78b4"
+			},
+			"pair": "blueprint"
+		},
+		{
 			"file": "colors/cyberpunk.css",
 			"id": "cyberpunk",
 			"name": "Cyberpunk",
@@ -34,7 +108,8 @@
 				"kbd-bg": "#0a0d18",
 				"kbd-border": "#2a3460",
 				"track": "#1b2038"
-			}
+			},
+			"pair": "cyberpunk"
 		},
 		{
 			"file": "colors/ember.css",
@@ -102,7 +177,82 @@
 				"kbd-bg": "#041004",
 				"kbd-border": "#1b4621",
 				"track": "#0f2410"
-			}
+			},
+			"pair": "green-screen"
+		},
+		{
+			"file": "colors/hot-dog-stand.css",
+			"id": "hot-dog-stand",
+			"name": "Hot Dog Stand",
+			"author": "Kristopher Warnock",
+			"version": "1.0",
+			"description": "Ketchup and mustard, after the most infamous color scheme of the 90s. Best (worst?) with the Win 95 layout theme.",
+			"base": "blue",
+			"colors": {
+				"bg": "#ff0000",
+				"topbar": "#ffff00",
+				"panel": "#ffff00",
+				"surface": "#ffffff",
+				"surface-2": "#ffee00",
+				"surface-3": "#ffd800",
+				"border": "#d8a800",
+				"border-strong": "#b00000",
+				"text": "#000000",
+				"text-dim": "#330000",
+				"text-faint": "#550000",
+				"accent": "#d00000",
+				"accent-hover": "#a80000",
+				"accent-fg": "#ffffff",
+				"accent-text": "#b00000",
+				"accent-soft": "rgba(208, 0, 0, 0.20)",
+				"accent-border": "#d00000",
+				"label": "#b00000",
+				"danger": "#b00000",
+				"danger-soft": "rgba(208, 0, 0, 0.16)",
+				"ok": "#007a1e",
+				"warn": "#b06000",
+				"kbd-bg": "#ffffff",
+				"kbd-border": "#b00000",
+				"track": "#b08a00"
+			},
+			"pair": "win-95"
+		},
+		{
+			"file": "colors/legally-pikvm.css",
+			"id": "legally-pikvm",
+			"name": "Legally PiKVM",
+			"author": "Kristopher Warnock",
+			"version": "1.0",
+			"description": "Pink. So much pink, with hearts and a legal pad. Pair it with the Legally PiKVM layout theme and win every case.",
+			"base": "blue",
+			"colors": {
+				"bg": "#ffc4de",
+				"topbar": "#ffd3e7",
+				"panel": "#fff1f8",
+				"surface": "#ffffff",
+				"surface-2": "#ffe1ef",
+				"surface-3": "#ffcde4",
+				"border": "#f9bcd8",
+				"border-strong": "#ee8dba",
+				"text": "#46102b",
+				"text-dim": "#6d2849",
+				"text-faint": "#873a60",
+				"accent": "#d4157a",
+				"accent-hover": "#ba0d68",
+				"accent-fg": "#ffffff",
+				"accent-text": "#c20f6d",
+				"accent-soft": "rgba(212, 21, 122, 0.13)",
+				"accent-border": "#ee5fa7",
+				"label": "#b00d61",
+				"danger": "#b3152c",
+				"danger-soft": "rgba(179, 21, 44, 0.10)",
+				"ok": "#1f8a5a",
+				"warn": "#c26a00",
+				"kbd-bg": "#ffffff",
+				"kbd-border": "#ee8dba",
+				"track": "#f3aed0"
+			},
+			"pair": "legally-pikvm"
 		},
 		{
 			"file": "colors/retro-mac-7-5.css",
@@ -138,7 +288,45 @@
 				"kbd-bg": "#ffffff",
 				"kbd-border": "#555555",
 				"track": "#bbbbbb"
-			}
+			},
+			"pair": "mac-7-5"
+		},
+		{
+			"file": "colors/mission-control.css",
+			"id": "mission-control",
+			"name": "Mission Control",
+			"author": "Kristopher Warnock",
+			"version": "1.0",
+			"description": "Painted steel with amber and green lamps, like a 1960s launch console. Pair it with the Mission Control layout theme.",
+			"base": "carbon",
+			"colors": {
+				"bg": "#1a1d1c",
+				"topbar": "#2b302e",
+				"panel": "#353a38",
+				"surface": "#1d2120",
+				"surface-2": "#434947",
+				"surface-3": "#535a57",
+				"border": "#4c5350",
+				"border-strong": "#6c7571",
+				"text": "#f1f0e6",
+				"text-dim": "#d2d4c8",
+				"text-faint": "#bcbfb3",
+				"accent": "#ffb000",
+				"accent-hover": "#ffc340",
+				"accent-fg": "#1a1200",
+				"accent-text": "#ffc44d",
+				"accent-soft": "rgba(255, 176, 0, 0.16)",
+				"accent-border": "#c98a00",
+				"label": "#e6e4d6",
+				"danger": "#ff7a66",
+				"danger-soft": "rgba(255, 80, 60, 0.18)",
+				"ok": "#58e07a",
+				"warn": "#ffb000",
+				"kbd-bg": "#222624",
+				"kbd-border": "#6c7571",
+				"track": "#202423"
+			},
+			"pair": "mission-control"
 		},
 		{
 			"file": "colors/moss.css",
@@ -166,6 +354,117 @@
 				"label": "#7fae8e",
 				"track": "#26302a"
 			}
+		},
+		{
+			"file": "colors/mp3-player.css",
+			"id": "mp3-player",
+			"name": "MP3 Player",
+			"author": "Kristopher Warnock",
+			"version": "1.0",
+			"description": "Brushed gunmetal and a green LCD, like the skins of the year 2000. Pair it with the MP3 Player layout theme for the bouncing bars.",
+			"base": "carbon",
+			"colors": {
+				"bg": "#17181b",
+				"topbar": "#2c2e33",
+				"panel": "#292b30",
+				"surface": "#0a100b",
+				"surface-2": "#383b42",
+				"surface-3": "#494d56",
+				"border": "#42454d",
+				"border-strong": "#5f636d",
+				"text": "#e9ecf0",
+				"text-dim": "#c5c9d1",
+				"text-faint": "#adb2bc",
+				"accent": "#3df06a",
+				"accent-hover": "#7af79a",
+				"accent-fg": "#04140a",
+				"accent-text": "#5cf582",
+				"accent-soft": "rgba(61, 240, 106, 0.14)",
+				"accent-border": "#28a64a",
+				"label": "#c5d0c8",
+				"danger": "#ff6262",
+				"danger-soft": "rgba(255, 98, 98, 0.16)",
+				"ok": "#3df06a",
+				"warn": "#ffd23d",
+				"kbd-bg": "#1d1f23",
+				"kbd-border": "#5f636d",
+				"track": "#0d0f11"
+			},
+			"pair": "mp3-player"
+		},
+		{
+			"file": "colors/print-bed.css",
+			"id": "print-bed",
+			"name": "Print Bed",
+			"author": "Kristopher Warnock",
+			"version": "1.0",
+			"description": "Dark build plate with bright orange filament. Pair it with the Print Bed layout theme to watch things get printed.",
+			"base": "carbon",
+			"colors": {
+				"bg": "#0f1011",
+				"topbar": "#161719",
+				"panel": "#191b1d",
+				"surface": "#222528",
+				"surface-2": "#2a2e32",
+				"surface-3": "#383d43",
+				"border": "#2d3135",
+				"border-strong": "#484e55",
+				"text": "#eef0f1",
+				"text-dim": "#bcc1c6",
+				"text-faint": "#999fa6",
+				"accent": "#ff6d1f",
+				"accent-hover": "#ff8a47",
+				"accent-fg": "#1a0900",
+				"accent-text": "#ff8f50",
+				"accent-soft": "rgba(255, 109, 31, 0.15)",
+				"accent-border": "#c4541a",
+				"label": "#ffb183",
+				"danger": "#ff5c5c",
+				"danger-soft": "rgba(255, 92, 92, 0.15)",
+				"ok": "#4cd07d",
+				"warn": "#ffc53d",
+				"kbd-bg": "#131517",
+				"kbd-border": "#484e55",
+				"track": "#383d43"
+			},
+			"pair": "print-bed"
+		},
+		{
+			"file": "colors/tube-amp.css",
+			"id": "tube-amp",
+			"name": "Tube Amp",
+			"author": "Kristopher Warnock",
+			"version": "1.0",
+			"description": "Black vinyl, cream and gold, with a warm amber glow. Pair it with the Tube Amp layout theme for knobs that turn.",
+			"base": "carbon",
+			"colors": {
+				"bg": "#0b0a09",
+				"topbar": "#151311",
+				"panel": "#171513",
+				"surface": "#1f1c19",
+				"surface-2": "#2a2622",
+				"surface-3": "#38322c",
+				"border": "#332d27",
+				"border-strong": "#51473c",
+				"text": "#f3e9d8",
+				"text-dim": "#cdbfa8",
+				"text-faint": "#a89a80",
+				"accent": "#e0a63c",
+				"accent-hover": "#f0bd5c",
+				"accent-fg": "#1a1204",
+				"accent-text": "#f0bb58",
+				"accent-soft": "rgba(224, 166, 60, 0.16)",
+				"accent-border": "#a87a2a",
+				"label": "#e2c07a",
+				"danger": "#ff6a4d",
+				"danger-soft": "rgba(255, 90, 60, 0.16)",
+				"ok": "#7fd66a",
+				"warn": "#ffb02e",
+				"kbd-bg": "#100e0c",
+				"kbd-border": "#51473c",
+				"track": "#38322c"
+			},
+			"pair": "tube-amp"
 		},
 		{
 			"file": "colors/retro-win-95.css",
@@ -201,10 +500,66 @@
 				"kbd-bg": "#dddddd",
 				"kbd-border": "#808080",
 				"track": "#808080"
-			}
+			},
+			"pair": "win-95"
+		},
+		{
+			"file": "colors/retro-win-xp.css",
+			"id": "win-xp",
+			"name": "Win XP",
+			"author": "Kristopher Warnock",
+			"version": "1.0",
+			"description": "Early-2000s PC: warm beige windows, bright blue bars and a splash of green. Pair it with the Win XP layout theme.",
+			"base": "blue",
+			"colors": {
+				"bg": "#7fa8dc",
+				"topbar": "#ece9d8",
+				"panel": "#ece9d8",
+				"surface": "#ffffff",
+				"surface-2": "#f5f3e8",
+				"surface-3": "#dedac6",
+				"border": "#c8c4b0",
+				"border-strong": "#9d9a86",
+				"text": "#000000",
+				"text-dim": "#333333",
+				"text-faint": "#55524a",
+				"accent": "#0a52d6",
+				"accent-hover": "#2a6ff0",
+				"accent-fg": "#ffffff",
+				"accent-text": "#0a47c0",
+				"accent-soft": "rgba(10, 82, 214, 0.14)",
+				"accent-border": "#3c7fb1",
+				"label": "#0a46c4",
+				"danger": "#c01818",
+				"danger-soft": "rgba(192, 24, 24, 0.12)",
+				"ok": "#2f8f22",
+				"warn": "#d08a00",
+				"kbd-bg": "#ffffff",
+				"kbd-border": "#9d9a86",
+				"track": "#c8c4b0"
+			},
+			"pair": "win-xp"
 		}
 	],
 	"layouts": [
+		{
+			"file": "layouts/bios-setup-layout.css",
+			"id": "bios-setup",
+			"name": "BIOS Setup",
+			"author": "Kristopher Warnock",
+			"version": "1.0",
+			"description": "Text-mode setup screen: double-line frames, gray buttons with hard shadows, [Enabled] and [Disabled] instead of switches, and red highlights. Made for the BIOS Setup colors.",
+			"pair": "bios-setup"
+		},
+		{
+			"file": "layouts/blueprint-layout.css",
+			"id": "blueprint",
+			"name": "Blueprint",
+			"author": "Kristopher Warnock",
+			"version": "1.0",
+			"description": "A drafted plan: fine grid, white outlines that overshoot at the corners, hatching for whatever is picked, dimension lines for sliders and a title block. Made for the Blueprint colors.",
+			"pair": "blueprint"
+		},
 		{
 			"file": "layouts/compact-layout.css",
 			"id": "compact",
@@ -219,7 +574,8 @@
 			"name": "Cyberpunk",
 			"author": "Kristopher Warnock",
 			"version": "1.0",
-			"description": "Circuit traces with light pulses running along them, neon glow on controls and angled cards. Glows in your color theme's accent; made for the Cyberpunk colors."
+			"description": "Circuit traces with light pulses running along them, neon glow on controls and angled cards. Glows in your color theme's accent; made for the Cyberpunk colors.",
+			"pair": "cyberpunk"
 		},
 		{
 			"file": "layouts/green-screen-layout.css",
@@ -227,7 +583,17 @@
 			"name": "Green Screen",
 			"author": "Kristopher Warnock",
 			"version": "1.0",
-			"description": "Old green-phosphor terminal: falling code on the home and sign-in pages, scanlines, monospace text and a blinking cursor on the console. Made for the Green Screen colors."
+			"description": "Old green-phosphor terminal: falling code on the home and sign-in pages, scanlines, monospace text and a blinking cursor on the console. Made for the Green Screen colors.",
+			"pair": "green-screen"
+		},
+		{
+			"file": "layouts/legally-pikvm-layout.css",
+			"id": "legally-pikvm",
+			"name": "Legally PiKVM",
+			"author": "Kristopher Warnock",
+			"version": "1.0",
+			"description": "Very pink and very qualified: quilted panels, scalloped trim, glossy buttons, heart-shaped sliders and a pink legal pad for your text. Made for the Legally PiKVM colors.",
+			"pair": "legally-pikvm"
 		},
 		{
 			"file": "layouts/retro-mac-7-5-layout.css",
@@ -235,7 +601,44 @@
 			"name": "Mac 7.5",
 			"author": "Kristopher Warnock",
 			"version": "1.0",
-			"description": "Mid-90s desktop with a menu bar on top: pinstriped title bars, close boxes, X-marks-the-spot check boxes and round-cornered buttons. Made for the Mac 7.5 colors."
+			"description": "Mid-90s desktop with a menu bar on top: pinstriped title bars, close boxes, X-marks-the-spot check boxes and round-cornered buttons. Made for the Mac 7.5 colors.",
+			"pair": "mac-7-5"
+		},
+		{
+			"file": "layouts/mission-control-layout.css",
+			"id": "mission-control",
+			"name": "Mission Control",
+			"author": "Kristopher Warnock",
+			"version": "1.0",
+			"description": "A 1960s launch console: painted steel with screws, engraved labels, square lamps that light up and a hazard-striped power panel. Made for the Mission Control colors.",
+			"pair": "mission-control"
+		},
+		{
+			"file": "layouts/mp3-player-layout.css",
+			"id": "mp3-player",
+			"name": "MP3 Player",
+			"author": "Kristopher Warnock",
+			"version": "1.0",
+			"description": "A year-2000 player skin: brushed metal, a green LCD with bouncing equalizer bars, ridged title bars and tiny chunky buttons. Made for the MP3 Player colors.",
+			"pair": "mp3-player"
+		},
+		{
+			"file": "layouts/print-bed-layout.css",
+			"id": "print-bed",
+			"name": "Print Bed",
+			"author": "Kristopher Warnock",
+			"version": "1.0",
+			"description": "A 3D printer's build plate: grid lines, layer lines on every button, brass nozzles for sliders and a progress bar that prints itself. Made for the Print Bed colors.",
+			"pair": "print-bed"
+		},
+		{
+			"file": "layouts/tube-amp-layout.css",
+			"id": "tube-amp",
+			"name": "Tube Amp",
+			"author": "Kristopher Warnock",
+			"version": "1.0",
+			"description": "Black vinyl with cream piping, a gold control plate, chrome switches with a red pilot light, knobs that turn and tubes that glow. Made for the Tube Amp colors.",
+			"pair": "tube-amp"
 		},
 		{
 			"file": "layouts/retro-win-95-layout.css",
@@ -243,7 +646,17 @@
 			"name": "Win 95",
 			"author": "Kristopher Warnock",
 			"version": "1.0",
-			"description": "Mid-90s PC desktop: beveled buttons, a taskbar on top, title bars, property-sheet tabs and chunky scroll bars. Made for the Win 95 colors, but any color theme works."
+			"description": "Mid-90s PC desktop: beveled buttons, a taskbar on top, title bars, property-sheet tabs and chunky scroll bars. Made for the Win 95 colors, but any color theme works.",
+			"pair": "win-95"
+		},
+		{
+			"file": "layouts/retro-win-xp-layout.css",
+			"id": "win-xp",
+			"name": "Win XP",
+			"author": "Kristopher Warnock",
+			"version": "1.0",
+			"description": "Early-2000s PC: a fat blue taskbar with a green start button, round-topped windows with a red X, and orange highlights. Made for the Win XP colors.",
+			"pair": "win-xp"
 		}
 	]
 }

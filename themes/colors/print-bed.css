@@ -1,0 +1,35 @@
+/*
+ * @name Print Bed
+ * @author Kristopher Warnock
+ * @version 1.0
+ * @description Dark build plate with bright orange filament. Pair it with the Print Bed layout theme to watch things get printed.
+ * @type colors
+ * @base carbon
+ */
+:root {
+	--bg: #0f1011;
+	--topbar: #161719;
+	--panel: #191b1d;
+	--surface: #222528;
+	--surface-2: #2a2e32;
+	--surface-3: #383d43;
+	--border: #2d3135;
+	--border-strong: #484e55;
+	--text: #eef0f1;
+	--text-dim: #bcc1c6;
+	--text-faint: #999fa6;
+	--accent: #ff6d1f;
+	--accent-hover: #ff8a47;
+	--accent-fg: #1a0900;
+	--accent-text: #ff8f50;
+	--accent-soft: rgba(255, 109, 31, 0.15);
+	--accent-border: #c4541a;
+	--label: #ffb183;
+	--danger: #ff5c5c;
+	--danger-soft: rgba(255, 92, 92, 0.15);
+	--ok: #4cd07d;
+	--warn: #ffc53d;
+	--kbd-bg: #131517;
+	--kbd-border: #484e55;
+	--track: #383d43;
+}

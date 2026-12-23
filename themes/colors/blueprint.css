@@ -1,0 +1,35 @@
+/*
+ * @name Blueprint
+ * @author Kristopher Warnock
+ * @version 1.0
+ * @description White lines on drafting-paper blue. Pair it with the Blueprint layout theme for the grid and the title block.
+ * @type colors
+ * @base carbon
+ */
+:root {
+	--bg: #1d5a9e;
+	--topbar: #194f8e;
+	--panel: #1b5595;
+	--surface: #16478a;
+	--surface-2: #174b85;
+	--surface-3: #2566a8;
+	--border: #4a80b8;
+	--border-strong: #9cbfe2;
+	--text: #ffffff;
+	--text-dim: #dfeaf6;
+	--text-faint: #c6d8ec;
+	--accent: #ffffff;
+	--accent-hover: #dcebfa;
+	--accent-fg: #1b5595;
+	--accent-text: #ffffff;
+	--accent-soft: rgba(255, 255, 255, 0.16);
+	--accent-border: #ffffff;
+	--label: #ffe48a;
+	--danger: #ffbcae;
+	--danger-soft: rgba(255, 150, 130, 0.20);
+	--ok: #a5f0b4;
+	--warn: #ffe48a;
+	--kbd-bg: #16478a;
+	--kbd-border: #9cbfe2;
+	--track: #3f78b4;
+}

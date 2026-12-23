@@ -1,0 +1,35 @@
+/*
+ * @name Legally PiKVM
+ * @author Kristopher Warnock
+ * @version 1.0
+ * @description Pink. So much pink, with hearts and a legal pad. Pair it with the Legally PiKVM layout theme and win every case.
+ * @type colors
+ * @base blue
+ */
+:root {
+	--bg: #ffc4de;
+	--topbar: #ffd3e7;
+	--panel: #fff1f8;
+	--surface: #ffffff;
+	--surface-2: #ffe1ef;
+	--surface-3: #ffcde4;
+	--border: #f9bcd8;
+	--border-strong: #ee8dba;
+	--text: #46102b;
+	--text-dim: #6d2849;
+	--text-faint: #873a60;
+	--accent: #d4157a;
+	--accent-hover: #ba0d68;
+	--accent-fg: #ffffff;
+	--accent-text: #c20f6d;
+	--accent-soft: rgba(212, 21, 122, 0.13);
+	--accent-border: #ee5fa7;
+	--label: #b00d61;
+	--danger: #b3152c;
+	--danger-soft: rgba(179, 21, 44, 0.10);
+	--ok: #1f8a5a;
+	--warn: #c26a00;
+	--kbd-bg: #ffffff;
+	--kbd-border: #ee8dba;
+	--track: #f3aed0;
+}

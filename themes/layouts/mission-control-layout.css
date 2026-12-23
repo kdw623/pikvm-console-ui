@@ -1,0 +1,214 @@
+/*
+ * @name Mission Control
+ * @author Kristopher Warnock
+ * @version 1.0
+ * @description A 1960s launch console: painted steel with screws, engraved labels, square lamps that light up and a hazard-striped power panel. Made for the Mission Control colors.
+ * @type layout
+ */
+
+/* Everything here draws with the active color theme's colors: --panel is the painted steel,
+   --accent the amber lamps and --ok the green ones. */
+:root {
+	--mc-font: "DIN Alternate", Bahnschrift, "Eurostile", "Avenir Next", "Century Gothic", "Segoe UI", system-ui, sans-serif;
+	--mc-digits: "DSEG7 Classic", "OCR A Std", "OCR A Extended", ui-monospace, Menlo, Consolas, monospace;
+	--mc-edge: color-mix(in srgb, var(--panel) 45%, #000);
+	--mc-shine: color-mix(in srgb, var(--panel) 80%, #fff);
+	--mc-off: radial-gradient(ellipse 80% 90% at 50% 40%, var(--surface-3), var(--surface-2) 75%);
+	--mc-amber: radial-gradient(ellipse 75% 95% at 50% 42%, color-mix(in srgb, var(--accent) 45%, #fff), var(--accent) 62%, color-mix(in srgb, var(--accent) 80%, #6a3a00));
+	--mc-green: radial-gradient(ellipse 75% 95% at 50% 42%, color-mix(in srgb, var(--ok) 45%, #fff), var(--ok) 62%, color-mix(in srgb, var(--ok) 75%, #003a10));
+	--mc-red: radial-gradient(ellipse 75% 95% at 50% 42%, #ffb3a3, #ef3b22 58%, #a81a08);
+	--mc-lamp: inset 0 0 0 1px rgba(255, 255, 255, 0.13), 0 1px rgba(255, 255, 255, 0.1);
+	--mc-hazard: repeating-linear-gradient(-45deg, #f2b705 0 11px, #131313 11px 22px);
+	/* A slotted screw, 14px: the slot goes on top of the head */
+	--mc-slot: linear-gradient(35deg, transparent 6.1px, #111 6.1px 7.6px, transparent 7.6px);
+	--mc-head: radial-gradient(circle, color-mix(in srgb, var(--panel) 55%, #fff) 0, color-mix(in srgb, var(--panel) 88%, #000) 4.4px, #0b0c0c 5px, transparent 5.8px);
+}
+
+
+/* ---------- Type and lamps ---------- */
+body.ui { font-family: var(--mc-font); }
+.ui button, .ui input, .ui select, .ui textarea { font-family: inherit; }
+.ui button, .ui .btn, .ui input, .ui select, .ui textarea, .ui .bar-link, .theme-card, .macro, .icon-link { border-radius: 4px; }
+.ui button:not(.primary, .li, .sc, .ghost, .link, .tab, .icon, .tc-main, .macro-main, .theme-dd-btn, .bar-link, .img-actions button, .window-buttons button), .ui .theme-card button.icon {
+	background: var(--mc-off);
+	border: 2px solid var(--mc-edge);
+	box-shadow: var(--mc-lamp);
+	font-weight: 600;
+}
+.ui button:not(.primary, .li, .sc, .ghost, .link, .tab, .icon, .tc-main, .macro-main, .theme-dd-btn, .bar-link, .img-actions button, .window-buttons button):hover:not(:disabled) { background: radial-gradient(ellipse 80% 90% at 50% 40%, color-mix(in srgb, var(--accent) 45%, var(--surface-3)), var(--surface-3) 80%); }
+.ui button:not(.primary, .li, .sc, .ghost, .link, .tab, .icon, .tc-main, .macro-main, .theme-dd-btn, .bar-link, .img-actions button, .window-buttons button):active:not(:disabled) { transform: none; background: var(--mc-amber); color: var(--accent-fg); }
+.ui button.primary, div.modal div.modal-window div.modal-buttons button:last-child {
+	background: var(--mc-amber);
+	border: 2px solid var(--mc-edge);
+	color: var(--accent-fg);
+	font-weight: 700;
+	box-shadow: var(--mc-lamp), 0 0 18px -3px color-mix(in srgb, var(--accent) 80%, transparent);
+}
+.ui button.primary:hover:not(:disabled), div.modal div.modal-window div.modal-buttons button:last-child:hover { background: var(--mc-amber); border-color: var(--mc-edge); filter: brightness(1.12); }
+kbd { min-width: 32px; background: var(--mc-off); border: 2px solid var(--mc-edge); border-radius: 4px; box-shadow: var(--mc-lamp); font-family: inherit; font-weight: 600; }
+
+/* Engraved plates */
+html[data-theme] .section-label, .confirm-view::before, .timer::before {
+	width: fit-content;
+	padding: 4px 11px;
+	border: 1px solid #000;
+	border-radius: 2px;
+	box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28), 0 1px rgba(255, 255, 255, 0.1);
+	background: #101212;
+	color: #f3f0e2;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.13em;
+	text-transform: uppercase;
+}
+html[data-theme] .section-label.danger { background: #7d1509; }
+
+
+/* ---------- Top bar: status board ---------- */
+#topbar, .page-bar { background: linear-gradient(var(--mc-shine), var(--topbar) 3px, var(--topbar) 92%, var(--mc-edge)); border-bottom: 2px solid var(--mc-edge); }
+.tb-tabs { gap: 5px; padding: 0; background: none; border: 0; }
+.ui #topbar .tb-tab, .ui #topbar .tb-tab:hover:not(:disabled) { height: 36px; border: 2px solid var(--mc-edge); border-radius: 4px; background: var(--mc-off); color: var(--text); box-shadow: var(--mc-lamp); }
+html[data-theme] body.ui #topbar .tb-tab.active { background: var(--mc-green); color: #04210c; font-weight: 700; box-shadow: var(--mc-lamp), 0 0 14px -2px color-mix(in srgb, var(--ok) 70%, transparent); }
+.ui #topbar button { box-shadow: none; }
+.ui #topbar button.on, .ui #topbar button.on:hover:not(:disabled) { background: var(--mc-amber); color: var(--accent-fg); }
+.tb-stream { height: 34px; padding: 0 12px; border: 2px solid var(--mc-edge); border-radius: 3px; background: #060907; color: var(--ok); font-family: var(--mc-digits); font-size: 13px; box-shadow: 0 1px rgba(255, 255, 255, 0.12); }
+.tb-stream .ic { color: var(--ok); }
+.tb-stream .sep { background: var(--ok); }
+.dot { width: 13px; height: 13px; border: 2px solid var(--mc-edge); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5) !important; }
+.dot.ok { box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.8), 0 0 10px 1px var(--ok) !important; }
+
+
+/* ---------- Tool panel: a rack module ---------- */
+#panel {
+	background:
+		var(--mc-slot) 7px 7px / 14px 14px no-repeat, var(--mc-head) 7px 7px / 14px 14px no-repeat,
+		var(--mc-slot) calc(100% - 7px) 7px / 14px 14px no-repeat, var(--mc-head) calc(100% - 7px) 7px / 14px 14px no-repeat,
+		linear-gradient(100deg, rgba(255, 255, 255, 0.05), transparent 30%, rgba(0, 0, 0, 0.12)),
+		var(--panel);
+}
+@media (min-width: 721px) {
+	#panel { padding: 24px 0 0; border-left: 2px solid var(--mc-edge); box-shadow: inset 1px 0 var(--mc-shine); }
+	#panel::before { content: "CONSOLE 1  ·  TOOLS"; position: absolute; top: 5px; left: 0; right: 0; text-align: center; color: var(--text-faint); font-size: 10.5px; font-weight: 600; letter-spacing: 0.2em; white-space: pre; }
+	#panel[data-mode="settings"]::before { content: "CONSOLE 2  ·  SETTINGS"; }
+	#panel[data-mode="power"]::before { content: "CONSOLE 3  ·  HOST POWER"; }
+	#panel[data-mode="account"]::before { content: "CONSOLE 4  ·  ACCOUNT"; }
+	#panel[data-mode="terminal"]::before { content: "CONSOLE 5  ·  DOWNLINK"; }
+}
+.tabs { gap: 6px; padding: 8px 14px 12px; border-bottom: 2px solid var(--mc-edge); box-shadow: 0 1px var(--mc-shine); }
+.tabs .tab { padding: 9px 2px 8px; gap: 4px; border: 2px solid var(--mc-edge) !important; border-radius: 4px !important; background: var(--mc-off) !important; color: var(--text); box-shadow: var(--mc-lamp); font-size: 13px; font-weight: 600; }
+.tabs .tab:hover { background: radial-gradient(ellipse 80% 90% at 50% 40%, color-mix(in srgb, var(--accent) 45%, var(--surface-3)), var(--surface-3) 80%) !important; }
+.tabs .tab.active { background: var(--mc-amber) !important; color: var(--accent-fg); box-shadow: var(--mc-lamp), 0 0 16px -3px color-mix(in srgb, var(--accent) 80%, transparent); }
+.tabs .tab.active::after { display: none; }
+.phead h2, .ptop h2 { font-size: 18px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.divider { height: 2px; background: linear-gradient(var(--mc-edge) 50%, var(--mc-shine) 50%); }
+.foot { border-top: 2px solid var(--mc-edge); box-shadow: inset 0 1px var(--mc-shine); }
+
+/* The power panel means business */
+#panel[data-mode="power"] .ptop, .hub-dialog.small .ptop { position: relative; }
+#panel[data-mode="power"] .ptop { padding-bottom: 26px; border-bottom: 2px solid var(--mc-edge); }
+#panel[data-mode="power"] .ptop::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 11px; background: var(--mc-hazard); }
+.power-host .state { font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.confirm-view::before { content: "Go / no go"; margin-top: 8px; }
+.confirm-view .big-ic, .confirm-view.danger .big-ic { width: 74px; height: 74px; margin: 20px 0; border: 3px solid var(--mc-edge); border-radius: 6px; background: var(--mc-amber); color: var(--accent-fg); box-shadow: var(--mc-lamp), 0 0 26px -4px var(--accent); }
+.confirm-view.danger .big-ic { background: var(--mc-red); color: #fff; box-shadow: var(--mc-lamp), 0 0 26px -2px #ef3b22; }
+.confirm-buttons button { height: 58px; }
+.ui .confirm-view.danger button.primary, .ui .confirm-view.danger button.primary:hover:not(:disabled) {
+	border: 7px solid transparent;
+	background: var(--mc-red) padding-box, var(--mc-hazard) border-box;
+	color: #fff;
+	text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+	box-shadow: 0 0 22px -4px #ef3b22;
+}
+
+
+/* ---------- Switches are lamps that say what they are ---------- */
+label.tg { width: 52px; height: 28px; }
+label.tg span { border: 2px solid var(--mc-edge); border-radius: 4px; background: radial-gradient(ellipse 80% 90% at 50% 40%, var(--surface-2), var(--surface) 80%); box-shadow: var(--mc-lamp); }
+label.tg span::after, html[data-theme] label.tg input:checked + span::after {
+	content: "OFF";
+	inset: 0;
+	width: auto;
+	height: auto;
+	border-radius: 0;
+	background: none;
+	transform: none;
+	color: var(--text-faint);
+	font: 700 11px/24px var(--mc-font);
+	letter-spacing: 0.08em;
+	text-align: center;
+}
+html[data-theme] label.tg input:checked + span { background: var(--mc-green); box-shadow: var(--mc-lamp), 0 0 12px -2px color-mix(in srgb, var(--ok) 75%, transparent); }
+html[data-theme] label.tg input:checked + span::after { content: "ON"; color: #04210c; }
+
+.seg:not(.cards) { gap: 5px; padding: 0; background: none; border: 0; }
+.seg label, .seg.cards label { padding: 9px 6px; border: 2px solid var(--mc-edge); border-radius: 4px; background: var(--mc-off); color: var(--text); font-weight: 600; box-shadow: var(--mc-lamp); }
+html[data-theme] .seg input[type=radio]:checked + label { background: var(--mc-amber); color: var(--accent-fg); border-color: var(--mc-edge); box-shadow: var(--mc-lamp), 0 0 14px -3px color-mix(in srgb, var(--accent) 80%, transparent); }
+
+/* Levers in a slot, with marks above and below */
+.ui input[type=range] { height: 38px; background: repeating-linear-gradient(90deg, var(--text-faint) 0 1px, transparent 1px calc((100% - 1px) / 10)) 50% 50% / calc(100% - 18px) 24px no-repeat; }
+.ui input[type=range]::-webkit-slider-runnable-track { height: 10px; border: 2px solid var(--mc-edge); border-radius: 5px; background: #070808; box-shadow: 0 0 0 4px var(--panel), 0 5px var(--mc-shine); }
+.ui input[type=range]::-moz-range-track { height: 8px; border: 1px solid var(--mc-edge); border-radius: 5px; background: #070808; }
+.ui input[type=range]::-moz-range-progress { background: none; }
+.ui input[type=range]::-webkit-slider-thumb { width: 18px; height: 34px; margin-top: -14px; border: 1px solid #000; border-radius: 4px; background: linear-gradient(90deg, #6d716f, #f2f3f1 30%, #b4b8b5 50%, #5a5e5c); box-shadow: inset 0 11px 0 -1px rgba(20, 20, 20, 0.88), inset 0 -11px 0 -1px rgba(20, 20, 20, 0.88), 0 3px 5px rgba(0, 0, 0, 0.6); }
+.ui input[type=range]::-moz-range-thumb { width: 16px; height: 30px; border: 1px solid #000; border-radius: 4px; background: linear-gradient(90deg, #6d716f, #f2f3f1 30%, #b4b8b5 50%, #5a5e5c); }
+
+.ui input[type=text], .ui input[type=password], .ui input[type=url], .ui textarea, .ui select, .ui button.theme-dd-btn, .ui button.theme-dd-btn:hover:not(:disabled) { background-color: var(--surface); border: 2px solid var(--mc-edge); border-radius: 3px; box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.5), 0 1px rgba(255, 255, 255, 0.1); }
+.ui select.inline { background-color: transparent; border-color: transparent; box-shadow: none; }
+.sub-box, .alert, .preview { border: 2px solid var(--mc-edge); border-radius: 4px; }
+.progress { height: 14px; border: 2px solid var(--mc-edge); border-radius: 3px; background: #070808; }
+.progress::before { bottom: 20px; }
+.progress .progress-value { border-radius: 0; background: repeating-linear-gradient(90deg, var(--ok) 0 7px, transparent 7px 9px); }
+
+/* The macro timer: the mission clock */
+.timer { padding: 14px 16px 16px; border: 3px solid var(--mc-edge); border-radius: 5px; background: linear-gradient(#0b0f0c, #050806); box-shadow: inset 0 0 22px #000, 0 1px rgba(255, 255, 255, 0.14); }
+.timer::before { content: "Mission clock"; display: block; margin: 0 auto 12px; }
+.timer #hid-recorder-time { font-family: var(--mc-digits); font-weight: 700; color: var(--ok); text-shadow: 0 0 14px color-mix(in srgb, var(--ok) 70%, transparent); }
+.timer .sub { color: #a9b8ab; }
+
+
+/* ---------- Windows, menus and dialogs ---------- */
+.ui div.window:not(#stream-window):not(#webterm-window), .hub-menu, .theme-dd-menu, div.modal div.modal-window, .hub-dialog, .toast { border: 2px solid var(--mc-edge); border-radius: 6px; box-shadow: inset 0 1px var(--mc-shine), 0 18px 44px rgba(0, 0, 0, 0.7); }
+.ui div.keypad div.key { border-radius: 4px; }
+.hub-menu a { border-radius: 3px; }
+
+
+/* ---------- Home, sign-in and hub pages: rows of modules ---------- */
+body.ui.page {
+	background:
+		linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0 2px, rgba(255, 255, 255, 0.06) 2px 3px, transparent 3px) 50% 0 / 320px 100%,
+		linear-gradient(rgba(0, 0, 0, 0.5) 0 2px, rgba(255, 255, 255, 0.06) 2px 3px, transparent 3px) 0 64px / 100% 240px,
+		var(--bg);
+}
+.home-head h1, .login h1 { font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.home-head h1 { font-size: 32px; }
+.login h1 { font-size: 26px; }
+.card, html[data-theme] .card.primary, .login form, .hub-empty, .machine, .home-tips {
+	border: 2px solid var(--mc-edge);
+	border-radius: 6px;
+	box-shadow: inset 0 1px var(--mc-shine), 0 8px 20px rgba(0, 0, 0, 0.5);
+	background:
+		var(--mc-slot) 6px 6px / 14px 14px no-repeat, var(--mc-head) 6px 6px / 14px 14px no-repeat,
+		var(--mc-slot) calc(100% - 6px) 6px / 14px 14px no-repeat, var(--mc-head) calc(100% - 6px) 6px / 14px 14px no-repeat,
+		var(--mc-slot) 6px calc(100% - 6px) / 14px 14px no-repeat, var(--mc-head) 6px calc(100% - 6px) / 14px 14px no-repeat,
+		var(--mc-slot) calc(100% - 6px) calc(100% - 6px) / 14px 14px no-repeat, var(--mc-head) calc(100% - 6px) calc(100% - 6px) / 14px 14px no-repeat,
+		var(--panel);
+}
+.card { padding: 26px 30px; }
+.card:hover { transform: none; border-color: var(--accent); }
+.card.primary .card-title .ic:first-child { padding: 9px; width: 42px; height: 42px; border: 2px solid var(--mc-edge); border-radius: 4px; background: var(--mc-green); color: #04210c; box-shadow: 0 0 14px -2px var(--ok); }
+.login form { padding: 20px 28px 30px; }
+.home-tips { padding: 18px 28px; }
+.shot { border: 7px solid #131515; border-radius: 26px / 22px; box-shadow: 0 0 0 2px var(--mc-edge), 0 1px 0 3px rgba(255, 255, 255, 0.12); }
+.machine { padding: 24px 24px 12px; }
+.machine .shot::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(160deg, rgba(255, 255, 255, 0.10), transparent 32%); }
+
+@media (max-width: 720px) {
+	.tabs { padding: 26px 12px 12px; }
+	.tabs .tab { padding: 9px 2px 8px; }
+	#panel[data-mode="power"] .pmode, #panel[data-mode="account"] .pmode { padding-top: 14px; }
+}
+@media (max-width: 760px) {
+	.machine { padding: 20px 18px 8px; }
+	.machine-foot .tb-status { gap: 5px; padding: 0 2px 0 6px; }
+	.machine-name { font-size: 15.5px; }
+}

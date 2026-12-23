@@ -1,0 +1,175 @@
+/*
+ * @name Print Bed
+ * @author Kristopher Warnock
+ * @version 1.0
+ * @description A 3D printer's build plate: grid lines, layer lines on every button, brass nozzles for sliders and a progress bar that prints itself. Made for the Print Bed colors.
+ * @type layout
+ */
+
+/* Everything here draws with the active color theme's colors: --accent is the filament. */
+:root {
+	--pb-hot: color-mix(in srgb, var(--accent) 55%, #fff);
+	/* Layer lines: a lit top edge and a shaded bottom edge every 4px */
+	--pb-layers: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.13) 0 1px, transparent 1px 3px, rgba(0, 0, 0, 0.16) 3px 4px);
+	--pb-plain: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 3px, rgba(0, 0, 0, 0.18) 3px 4px);
+	/* The plate: a line every centimeter, a brighter one every five */
+	--pb-line: color-mix(in srgb, var(--text) 5%, transparent);
+	--pb-line5: color-mix(in srgb, var(--text) 13%, transparent);
+	--pb-grid:
+		linear-gradient(var(--pb-line5) 1px, transparent 1px) 0 0 / 100% 120px,
+		linear-gradient(90deg, var(--pb-line5) 1px, transparent 1px) 0 0 / 120px 100%,
+		linear-gradient(var(--pb-line) 1px, transparent 1px) 0 0 / 100% 24px,
+		linear-gradient(90deg, var(--pb-line) 1px, transparent 1px) 0 0 / 24px 100%;
+	--pb-brass: linear-gradient(90deg, #7a5a1e, #f3dc97 28%, #c79a3f 52%, #8a6623 78%, #5d4213);
+	--pb-mono: "JetBrains Mono", ui-monospace, "SF Mono", Consolas, monospace;
+}
+
+@keyframes pb-extrude {
+	from { clip-path: inset(-12px 100% -12px 0); }
+	to { clip-path: inset(-12px -12px -12px 0); }
+}
+@keyframes pb-print {
+	0%, 100% { transform: translateX(-3px); }
+	50% { transform: translateX(3px); }
+}
+@keyframes pb-heat {
+	0%, 100% { box-shadow: 0 0 5px 0 var(--accent); }
+	50% { box-shadow: 0 0 13px 2px var(--accent); }
+}
+
+
+/* ---------- Everything is printed: layer lines on buttons and keys ---------- */
+.ui button:not(.primary, .li, .sc, .ghost, .link, .tab, .icon, .tc-main, .macro-main, .theme-dd-btn, .bar-link, .img-actions button, .window-buttons button), .ui .theme-card button.icon, kbd {
+	background: var(--pb-plain), var(--surface-2);
+	border-color: var(--border-strong);
+	border-bottom-color: #08090a;
+	border-radius: 10px;
+	box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
+}
+kbd { border-radius: 7px; }
+.ui button:not(.primary, .li, .sc, .ghost, .link, .tab, .icon, .tc-main, .macro-main, .theme-dd-btn, .bar-link, .img-actions button, .window-buttons button):hover:not(:disabled) { background: var(--pb-plain), var(--surface-3); }
+.ui button.primary, div.modal div.modal-window div.modal-buttons button:last-child {
+	background: var(--pb-layers), var(--accent);
+	border-color: color-mix(in srgb, var(--accent) 70%, #000);
+	border-radius: 10px;
+	color: var(--accent-fg);
+	font-weight: 700;
+	box-shadow: inset 0 2px color-mix(in srgb, var(--accent) 70%, #fff), 0 3px 8px rgba(0, 0, 0, 0.5);
+}
+.ui button.primary:hover:not(:disabled), div.modal div.modal-window div.modal-buttons button:last-child:hover { background: var(--pb-layers), var(--accent-hover); }
+.ui .confirm-view.danger button.primary, .ui .confirm-view.danger button.primary:hover:not(:disabled) { background: var(--pb-layers), #c22f2f; border-color: #7a1414; color: #fff; box-shadow: inset 0 2px #ef8080, 0 3px 8px rgba(0, 0, 0, 0.5); }
+
+
+/* ---------- Top bar ---------- */
+#topbar, .page-bar { border-bottom: 3px solid; border-image: repeating-linear-gradient(90deg, var(--accent) 0 22px, color-mix(in srgb, var(--accent) 78%, #000) 22px 23px) 3; }
+#tb-host { font-weight: 700 !important; }
+.tb-stream { font-family: var(--pb-mono); font-size: 13px; }
+.tb-tabs { border-radius: 12px; }
+html[data-theme] body.ui #topbar .tb-tab.active { background: var(--pb-layers), var(--accent); color: var(--accent-fg); font-weight: 700; }
+.ui #topbar button { box-shadow: none; }
+.dot.ok { animation: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 20%, transparent); }
+
+
+/* ---------- Tool panel: a corner of the plate ---------- */
+#panel { background: var(--pb-grid), var(--panel); }
+.tabs { background: var(--panel); }
+/* The line under the open tab is extruded from left to right */
+.tabs .tab.active::after { left: 14%; right: 14%; bottom: -2px; height: 4px; border-radius: 4px; background: var(--pb-layers), var(--accent); animation: pb-extrude 0.55s cubic-bezier(0.3, 0.1, 0.4, 1); }
+.foot { background: var(--panel); }
+
+/* A little spool in front of every heading */
+.section-label { display: flex; align-items: center; gap: 9px; }
+.section-label::before { content: ""; flex: none; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle, var(--panel) 0 2px, var(--border-strong) 2.4px 3.4px, var(--accent) 3.8px 5.8px, var(--border-strong) 6.2px); }
+.section-label.danger::before { background: radial-gradient(circle, var(--panel) 0 2px, var(--border-strong) 2.4px 3.4px, var(--danger) 3.8px 5.8px, var(--border-strong) 6.2px); }
+html[data-theme] .section-label { letter-spacing: 0.08em; }
+.section-label.hidden { display: none; }
+
+
+/* ---------- Switches, choices, fields ---------- */
+label.tg span { background: var(--pb-plain), var(--track); border: 1px solid #08090a; }
+html[data-theme] label.tg input:checked + span { background: var(--pb-layers), var(--accent); }
+label.tg span::after, html[data-theme] label.tg input:checked + span::after { top: 2px; left: 2px; background: radial-gradient(circle, #6a4c14 0 2px, #f3dc97 2.6px 5px, #c79a3f 5.6px); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); }
+.ui input[type=text], .ui input[type=password], .ui input[type=url], .ui textarea, .ui select, .ui button.theme-dd-btn, .ui button.theme-dd-btn:hover:not(:disabled) { background-color: color-mix(in srgb, var(--surface) 92%, #000); border-radius: 10px; }
+.ui select.inline { background-color: transparent; }
+.seg:not(.cards) { border-radius: 12px; }
+html[data-theme] .seg input[type=radio]:checked + label { background: var(--pb-layers), var(--accent); color: var(--accent-fg); font-weight: 600; }
+.sub-box, .alert { background: var(--surface); }
+
+
+/* ---------- Sliders: a brass nozzle that lays down filament ---------- */
+.ui input[type=range] { height: 34px; }
+.ui input[type=range]::-webkit-slider-runnable-track { height: 7px; margin-top: 16px; border-radius: 7px; background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.18) 0 1px, transparent 1px 5px), linear-gradient(var(--pb-hot), var(--accent) 45%, color-mix(in srgb, var(--accent) 62%, #000)) 0 0 / var(--p) 100% no-repeat, var(--track); }
+.ui input[type=range]::-moz-range-track { height: 7px; background: var(--track); }
+.ui input[type=range]::-moz-range-progress { height: 7px; border-radius: 7px; }
+/* The nozzle's tip touches the strand: 18px wide, hexagon on top, cone below */
+.ui input[type=range]::-webkit-slider-thumb { width: 20px; height: 25px; margin-top: -23px; border: 0; border-radius: 0; box-shadow: none; background: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)) 0 12px / 100% 1px no-repeat, var(--pb-brass); clip-path: polygon(0 8%, 12% 0, 88% 0, 100% 8%, 100% 52%, 82% 58%, 62% 100%, 38% 100%, 18% 58%, 0 52%); }
+.ui input[type=range]::-moz-range-thumb { width: 20px; height: 25px; border: 0; border-radius: 0; background: var(--pb-brass); transform: translateY(-9px); clip-path: polygon(0 8%, 12% 0, 88% 0, 100% 8%, 100% 52%, 82% 58%, 62% 100%, 38% 100%, 18% 58%, 0 52%); }
+
+
+/* ---------- Progress bars print themselves ---------- */
+.progress { height: 14px; margin-top: 44px; border-radius: 3px; background: var(--pb-plain), var(--surface-2); }
+.progress::before { bottom: 30px; }
+.progress .progress-value { position: relative; border-radius: 3px; background: var(--pb-layers), var(--accent); }
+#msd-uploading-progress .progress-value::after, #msd-new-progress .progress-value::after {
+	content: "";
+	position: absolute;
+	right: -9px;
+	bottom: 100%;
+	width: 18px;
+	height: 20px;
+	background: var(--pb-brass);
+	clip-path: polygon(0 0, 100% 0, 100% 52%, 82% 58%, 62% 100%, 38% 100%, 18% 58%, 0 52%);
+	animation: pb-print 0.5s ease-in-out infinite;
+}
+.vu.progress { height: 10px; margin-top: 0; }
+
+/* The macro timer: the printer's little screen */
+.timer { border: 6px solid #0a0b0c; border-radius: 12px; background: linear-gradient(#10212b, #0a171f); box-shadow: 0 0 0 1px var(--border-strong), inset 0 0 18px #000; }
+.timer #hid-recorder-time { color: #dff6ff; }
+.timer .sub { color: #8fb3c2; }
+
+
+/* ---------- Windows, menus and dialogs ---------- */
+.ui div.window:not(#stream-window):not(#webterm-window), .hub-menu, .theme-dd-menu, div.modal div.modal-window, .hub-dialog, .toast { border-radius: 14px; border-top: 3px solid var(--accent); }
+
+
+/* ---------- Home, sign-in and hub pages: the whole plate, with prints on it ---------- */
+body.ui.page { background: radial-gradient(ellipse 80% 60% at 50% 35%, color-mix(in srgb, var(--accent) 7%, transparent), transparent), var(--pb-grid), var(--bg); }
+/* The origin, in the corner: X is red, Y is green, Z is blue */
+body.ui.page::after {
+	content: "";
+	position: fixed;
+	left: 26px;
+	bottom: 26px;
+	width: 66px;
+	height: 66px;
+	pointer-events: none;
+	background:
+		radial-gradient(circle at 5px calc(100% - 5px), #3f8cff 0 4px, transparent 4.6px),
+		linear-gradient(#e5484d, #e5484d) 0 calc(100% - 4px) / 56px 3px no-repeat,
+		conic-gradient(from 243deg at 100% 50%, #e5484d 0 54deg, transparent 0) 100% 100% / 11px 11px no-repeat,
+		linear-gradient(#46c46b, #46c46b) 4px 100% / 3px 56px no-repeat,
+		conic-gradient(from 153deg at 50% 0, #46c46b 0 54deg, transparent 0) 0 0 / 11px 11px no-repeat;
+}
+.home-head h1, .login h1 { font-weight: 700; }
+/* Each print has a brim around it */
+.card, html[data-theme] .card.primary, .login form, .machine, .hub-empty, .home-tips {
+	border: 1px solid var(--border-strong);
+	border-radius: 14px;
+	background: var(--pb-plain), var(--surface-2);
+	box-shadow: 0 0 0 4px var(--bg), 0 0 0 5px color-mix(in srgb, var(--accent) 55%, transparent), 0 0 0 8px var(--bg), 0 0 0 9px color-mix(in srgb, var(--accent) 28%, transparent), 0 14px 26px rgba(0, 0, 0, 0.5);
+}
+html[data-theme] .card.primary { background: var(--pb-layers), var(--accent); border-color: color-mix(in srgb, var(--accent) 70%, #000); }
+.card.primary .card-title, .card.primary .card-title .ic, .card.primary .card-text { color: var(--accent-fg); }
+.cards { gap: 34px; }
+.login form { padding: 14px 24px 26px; }
+.home-tips { padding: 16px 20px; }
+.hub-grid { gap: 42px 38px; }
+.machine { padding: 12px 12px 4px; }
+.machine .shot { border-radius: 8px; }
+.home-grid > .shot { box-shadow: 0 0 0 4px var(--bg), 0 0 0 5px color-mix(in srgb, var(--accent) 55%, transparent), 0 0 0 8px var(--bg), 0 0 0 9px color-mix(in srgb, var(--accent) 28%, transparent), 0 14px 26px rgba(0, 0, 0, 0.5); }
+
+@media (max-width: 760px) {
+	body.ui.page::after { display: none; }
+	.login form { padding: 10px 16px 20px; }
+}

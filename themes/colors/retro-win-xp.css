@@ -1,0 +1,35 @@
+/*
+ * @name Win XP
+ * @author Kristopher Warnock
+ * @version 1.0
+ * @description Early-2000s PC: warm beige windows, bright blue bars and a splash of green. Pair it with the Win XP layout theme.
+ * @type colors
+ * @base blue
+ */
+:root {
+	--bg: #7fa8dc;
+	--topbar: #ece9d8;
+	--panel: #ece9d8;
+	--surface: #ffffff;
+	--surface-2: #f5f3e8;
+	--surface-3: #dedac6;
+	--border: #c8c4b0;
+	--border-strong: #9d9a86;
+	--text: #000000;
+	--text-dim: #333333;
+	--text-faint: #55524a;
+	--accent: #0a52d6;
+	--accent-hover: #2a6ff0;
+	--accent-fg: #ffffff;
+	--accent-text: #0a47c0;
+	--accent-soft: rgba(10, 82, 214, 0.14);
+	--accent-border: #3c7fb1;
+	--label: #0a46c4;
+	--danger: #c01818;
+	--danger-soft: rgba(192, 24, 24, 0.12);
+	--ok: #2f8f22;
+	--warn: #d08a00;
+	--kbd-bg: #ffffff;
+	--kbd-border: #9d9a86;
+	--track: #c8c4b0;
+}

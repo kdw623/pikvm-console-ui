@@ -631,7 +631,8 @@ def light_and_retro_themes(env):
                 p.pg.hover("[data-wm-window-show=keyboard-window]")
                 (text, back) = p.js("(() => { const cs = getComputedStyle(document.querySelector('[data-wm-window-show=keyboard-window]')); return [cs.color, cs.backgroundColor]; })()")
                 bad += ["hover text"] * (text == back)
-            (light, white_logo) = p.js("""(() => { const c = getComputedStyle(document.getElementById('topbar')).backgroundColor.match(/[\\d.]+/g).map(Number);
+            (light, white_logo) = p.js("""(() => { const g = document.createElement('canvas').getContext('2d'); // Turns any kind of color into red, green and blue
+                g.fillStyle = getComputedStyle(document.getElementById('topbar')).backgroundColor; g.fillRect(0, 0, 1, 1); const c = g.getImageData(0, 0, 1, 1).data;
                 return [(c[0] + c[1] + c[2]) / 3 > 127, getComputedStyle(document.querySelector('.tb-logo img')).filter.includes('invert')]; })()""")
             bad += ["the logo disappears"] * (light == white_logo)
             bad += p.errors

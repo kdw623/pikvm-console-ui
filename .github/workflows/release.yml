@@ -28,7 +28,7 @@ jobs:
       - name: Tests
         run: |
           python3 tests/check_themes.py
-          git diff --exit-code themes/index.json
+          git diff --exit-code themes/
           python3 tests/test_themes_service.py
           bash -n install.sh
           bash -n bin/pikvm-console-ui

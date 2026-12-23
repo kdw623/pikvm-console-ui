@@ -4,6 +4,8 @@ Themes for PiKVM Console UI, made by its users. Everything in here is a plain `.
 
 This folder is the only place where these themes live. Every PiKVM and hub lists them straight from the `main` branch, so a theme that's added or updated here shows up everywhere within minutes, without a release.
 
+**Pictures of every theme:** [color themes](colors/README.md) · [layout themes](layouts/README.md)
+
 There are two kinds, and you can mix them: one color theme plus one layout theme at a time.
 
 | Folder | What a theme can change | Safe to use from a stranger? |
@@ -30,6 +32,7 @@ Every theme starts with a comment like this:
 - `@author` and `@version` are required for themes in this folder.
 - `@description`: one sentence, 200 characters max.
 - `@type`: `colors` (the default) or `layout`.
+- `@layout` (color themes only, optional): the layout theme that yours goes with, such as `Win 95`. You don't need it if they have the same name: those are a pair already.
 - `@base` (color themes only): `blue` or `carbon`, the built-in theme yours starts from. Pick `carbon` if your accent is light and needs dark text on it, and set `--accent-fg` too.
 
 ## Color themes
@@ -75,12 +78,13 @@ Tips:
 ## Adding yours to this folder
 
 1. Fork the repo and put your file in `colors/` or `layouts/`, named after the theme. `@name Night Owl` is `colors/night-owl.css` if it's a color theme and `layouts/night-owl-layout.css` if it's a layout, so nobody ends up with two files of the same name. Words in front are fine: "Win 95" is in `retro-win-95.css`.
-2. Run the checker. It applies the same rules as the PiKVM, plus the folder rules above, and adds your theme to `index.json`, the list that PiKVMs and hubs show:
+2. Run the checker. It applies the same rules as the PiKVM, plus the folder rules above, and adds your theme to `index.json`, the list that PiKVMs and hubs show, and to the pages with the pictures:
    ```sh
    python3 tests/check_themes.py
    ```
-3. Open a pull request with both files and a screenshot of your theme on desktop (and on a phone for layout themes).
+3. Take its picture with `python3 tests/theme_pictures.py <kvmd web>` (see [Building and testing](../README.md#building-and-testing)), then run the checker once more. Can't get that to work? Skip it and put a screenshot in the pull request.
+4. Open a pull request with everything that changed. For a layout theme, add a screenshot from a phone.
 
 Changing a theme that's already here? Raise its `@version`, or nobody who has it is offered the update. Renaming one? Change its `@name` and its file name together, and run the checker again: PiKVMs and hubs find the files through `index.json`.
 
-Only `.css` files are accepted in this folder: no images, fonts, scripts or other formats. Pull requests run the same check automatically.
+Themes are `.css` files only: no images, fonts, scripts or other formats. (The pictures are in [`docs/screenshots/themes/`](../docs/screenshots/themes/), and nothing loads them but these pages.) Pull requests run the same check automatically.

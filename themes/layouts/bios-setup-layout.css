@@ -1,0 +1,242 @@
+/*
+ * @name BIOS Setup
+ * @author Kristopher Warnock
+ * @version 1.0
+ * @description Text-mode setup screen: double-line frames, gray buttons with hard shadows, [Enabled] and [Disabled] instead of switches, and red highlights. Made for the BIOS Setup colors.
+ * @type layout
+ */
+
+/* Everything here draws with the active color theme's colors, except the gray of the buttons and
+   menu bar and the red highlight, which a setup screen can't do without. */
+:root {
+	--bi-gray: #a8a8a8;
+	--bi-ink: #000000;
+	--bi-red: #a80000;
+	--bi-shadow: 6px 6px 0 rgba(0, 0, 0, 0.62);
+	--bi-frame: 4px double var(--text);
+	--bi-font: "Px437 IBM VGA 8x16", "Perfect DOS VGA 437", Fixedsys, "Lucida Console", ui-monospace, Menlo, Consolas, "Liberation Mono", monospace;
+	/* The checkered gray of an empty text-mode screen */
+	--bi-fill: conic-gradient(rgba(255, 255, 255, 0.12) 25%, transparent 0 50%, rgba(255, 255, 255, 0.12) 0 75%, transparent 0) 0 0 / 4px 4px;
+}
+
+@keyframes bi-cursor {
+	0%, 49% { opacity: 1; }
+	50%, 100% { opacity: 0; }
+}
+
+
+/* ---------- One font, no round corners, nothing smooth ---------- */
+body.ui { font-family: var(--bi-font); font-size: 13.5px; }
+body.ui *:not(.dot, .caps-led, .rec-dot, .badge) { border-radius: 0 !important; }
+body.ui *, body.ui *::before, body.ui *::after { transition: none !important; }
+.ui button, .ui input, .ui select, .ui textarea, kbd { font-family: inherit; }
+::selection { background: var(--bi-red); color: #fff; }
+svg.ic { stroke-width: 2.2; stroke-linecap: square; stroke-linejoin: miter; }
+.dot { border-radius: 0; box-shadow: none !important; }
+
+
+/* ---------- Buttons ---------- */
+.ui button:not(.primary, .li, .sc, .ghost, .link, .tab, .icon, .tc-main, .macro-main, .theme-dd-btn, .bar-link, .img-actions button, .window-buttons button), .ui .theme-card button.icon, .ui .macro button.icon {
+	background: var(--bi-gray);
+	border: 0;
+	color: var(--bi-ink);
+	box-shadow: var(--bi-shadow);
+}
+.ui .theme-card button.icon, .ui .macro button.icon { box-shadow: none; margin: 0 3px; }
+.ui button:not(.primary, .li, .sc, .ghost, .link, .tab, .icon, .tc-main, .macro-main, .theme-dd-btn, .bar-link, .img-actions button, .window-buttons button):hover:not(:disabled), .ui .theme-card button.icon:hover:not(:disabled), .ui .macro button.icon:hover:not(:disabled) { background: var(--bi-red); color: #fff; }
+.ui button:not(.primary, .li, .sc, .ghost, .link, .tab, .icon, .tc-main, .macro-main, .theme-dd-btn, .bar-link, .img-actions button, .window-buttons button):active:not(:disabled) { transform: translate(6px, 6px); box-shadow: none; }
+.ui button.primary, div.modal div.modal-window div.modal-buttons button:last-child {
+	background: var(--accent);
+	border: 0;
+	color: var(--accent-fg);
+	font-weight: 700;
+	box-shadow: var(--bi-shadow);
+}
+.ui button.primary:hover:not(:disabled), div.modal div.modal-window div.modal-buttons button:last-child:hover { background: var(--bi-red); color: #fff; }
+.ui button.primary:active:not(:disabled) { transform: translate(6px, 6px); box-shadow: none; }
+.ui .confirm-view.danger button.primary { background: var(--bi-red); color: #fff; }
+.ui button.primary, .ui button:not(.primary, .li, .sc, .ghost, .link, .tab, .icon, .tc-main, .macro-main, .theme-dd-btn, .bar-link, .img-actions button, .window-buttons button) { margin-bottom: 6px; }
+.theme-actions, .rec-row, .two, .confirm-buttons { gap: 14px; }
+kbd { background: var(--bi-gray); border: 0; color: var(--bi-ink); height: 24px; }
+.ui button:focus-visible, .ui a:focus-visible, .ui summary:focus-visible { outline: 2px solid var(--accent); }
+
+/* The line you're on is red */
+@media (hover: hover) {
+	.ui button.sc:hover:not(:disabled), .ui button.li:hover:not(:disabled), .theme-card:hover, .macro:hover, .hub-menu a:hover, .hub-menu a.on:hover { background: var(--bi-red); color: #fff; }
+	.ui button.li:hover:not(:disabled) .d, .ui button.li:hover:not(:disabled) .ic, .ui button.li:hover:not(:disabled) .chev, .theme-card:hover .tc-name, .theme-card:hover .tc-meta, .theme-card:hover .tc-check, .theme-card:hover .tc-get, .macro:hover .macro-main * { color: #fff; }
+}
+.ui button.sc, .ui button.li { padding-left: 6px; padding-right: 6px; }
+.ui button.sc { height: 40px; }
+
+
+/* ---------- Top bar: the gray menu bar ---------- */
+#topbar, .page-bar { background: var(--bi-gray); border-bottom: 0; color: var(--bi-ink); }
+.tb-logo img { filter: brightness(0) !important; }
+.ui #topbar button, .ui .bar-link { color: var(--bi-ink); box-shadow: none; margin: 0; }
+.ui #topbar button:active:not(:disabled) { transform: none; }
+.ui #topbar button:hover:not(:disabled), .ui .bar-link:hover { background: var(--bi-red); color: #fff; }
+.ui #topbar button.on, .ui #topbar button.on:hover:not(:disabled) { background: var(--panel); color: var(--accent); }
+.tb-host { font-weight: 700 !important; }
+.tb-host .chev { color: inherit; }
+#topbar .tb-status, .tb-stream, .tb-stream .ic { color: var(--bi-ink); }
+.tb-stream .sep { background: var(--bi-ink); }
+.tb-sep { background: var(--bi-ink); opacity: 0.5; }
+.tb-tabs { gap: 0; padding: 0; background: none; border: 0; }
+.ui #topbar .tb-tab { height: 38px; color: var(--bi-ink); }
+.ui #topbar .tb-tab:hover:not(:disabled) { background: var(--bi-red); color: #fff; }
+html[data-theme] body.ui #topbar .tb-tab.active { background: var(--panel); color: var(--accent); font-weight: 700; box-shadow: none; }
+#topbar .dot.ok { background: #006b00; }
+
+
+/* ---------- Tool panel: title, menu line, and a double-line frame ---------- */
+#panel { background: var(--panel); border-left: 0; }
+.pmode { height: auto; flex: 1; }
+#panel::before {
+	flex: none;
+	padding: 9px 8px 7px;
+	text-align: center;
+	font-weight: 700;
+	white-space: nowrap;
+	color: var(--accent);
+	content: "PiKVM SETUP UTILITY";
+}
+#panel[data-mode="settings"]::before { content: "ADVANCED PiKVM FEATURES"; }
+#panel[data-mode="power"]::before { content: "POWER MANAGEMENT SETUP"; }
+#panel[data-mode="account"]::before { content: "SUPERVISOR / USER"; }
+#panel[data-mode="terminal"]::before { content: "CONSOLE REDIRECTION"; }
+.tabs { gap: 0; padding: 0 9px; border-bottom: 0; background: var(--bi-gray); }
+.tabs .tab { padding: 6px 2px; font-size: 13.5px; color: var(--bi-ink); }
+.tabs .tab .ic { display: none; }
+.tabs .tab:hover { background: var(--bi-red) !important; color: #fff; }
+.tabs .tab.active { background: var(--panel) !important; color: var(--accent); font-weight: 700; }
+.tabs .tab.active::after { display: none; }
+.tabs .tab .badge { top: 6px; right: 6px; }
+.pbody { margin: 9px; padding: 14px 14px 16px; border: var(--bi-frame); scrollbar-color: var(--bi-gray) var(--surface-2); }
+.foot { margin: 0 9px 9px; padding: 0 14px; border: 1px solid var(--text); }
+.foot .row { min-height: 40px; }
+.phead h2, .ptop h2 { font-size: 15px; font-weight: 700; letter-spacing: 0; color: var(--accent); }
+.phead { margin-bottom: 14px; }
+.phead button.icon { color: var(--text); }
+#panel .ptop { padding: 4px 22px 0; border-bottom: 0; }
+html[data-theme] .section-label { color: var(--label); text-transform: none; letter-spacing: 0; font-size: 13.5px; font-weight: 700; }
+.section-label::before { content: "► "; font-size: 0.8em; }
+html[data-theme] .section-label.danger { color: var(--danger); }
+.divider { background: var(--text); }
+.power-host, .drive-status { border-bottom-color: var(--text); }
+.confirm-view .big-ic, .confirm-view.danger .big-ic { width: auto; height: auto; justify-content: flex-start; margin: 14px 0; background: none; color: var(--accent); }
+.confirm-view .big-ic .ic { width: 40px; height: 40px; }
+.confirm-view h3 { font-size: 16px; color: var(--accent); }
+.confirm-view h3::after, .home-head h1::after, .login h1::after { content: "█"; margin-left: 6px; animation: bi-cursor 1s step-end infinite; }
+
+
+/* ---------- Switches say [Enabled] or [Disabled] ---------- */
+label.tg { width: 88px; height: 24px; }
+label.tg span, html[data-theme] label.tg input:checked + span { background: none; }
+label.tg span::after, html[data-theme] label.tg input:checked + span::after {
+	content: "[Disabled]";
+	inset: 0;
+	width: auto;
+	height: auto;
+	background: none;
+	transform: none;
+	color: var(--text-faint);
+	font: 700 13.5px/24px var(--bi-font);
+	letter-spacing: -0.02em;
+	text-align: right;
+	white-space: nowrap;
+}
+html[data-theme] label.tg input:checked + span::after { content: "[Enabled]"; color: var(--accent); }
+label.tg:hover span::after, html[data-theme] label.tg:hover input:checked + span::after { background: var(--bi-red); color: #fff; }
+
+.seg { padding: 0; background: none; border: 1px solid var(--text); }
+.seg label { color: var(--text); }
+.seg label:hover { background: var(--bi-red); color: #fff; }
+html[data-theme] .seg input[type=radio]:checked + label { background: var(--accent); color: var(--accent-fg); font-weight: 700; box-shadow: none; }
+.seg.cards { gap: 0; border: 1px solid var(--text); }
+.seg.cards label { border: 0; }
+.seg.cards label:hover small { color: #fff; }
+
+/* Sliders and bars are made of blocks */
+.ui input[type=range] { height: 26px; }
+.ui input[type=range]::-webkit-slider-runnable-track { height: 14px; background: repeating-linear-gradient(90deg, transparent 0 7px, var(--panel) 7px 9px), linear-gradient(90deg, var(--accent) var(--p), var(--border) var(--p)); }
+.ui input[type=range]::-moz-range-track { height: 14px; background: var(--border); }
+.ui input[type=range]::-moz-range-progress { height: 14px; background: var(--accent); }
+.ui input[type=range]::-webkit-slider-thumb { width: 9px; height: 22px; margin-top: -4px; border: 0; border-radius: 0; background: #fff; box-shadow: none; }
+.ui input[type=range]::-moz-range-thumb { width: 9px; height: 22px; border: 0; border-radius: 0; background: #fff; }
+.progress { height: 14px; background: var(--border); }
+.progress::before { bottom: 20px; }
+.progress .progress-value { background: repeating-linear-gradient(90deg, transparent 0 7px, var(--panel) 7px 9px), var(--accent); }
+.vu.progress { height: 10px; }
+
+.ui input[type=text], .ui input[type=password], .ui input[type=url], .ui textarea, .ui select, .ui button.theme-dd-btn, .ui button.theme-dd-btn:hover:not(:disabled) { background-color: var(--surface); border: 1px solid var(--border-strong); color: var(--accent); }
+.ui input:focus, .ui textarea:focus, .ui select:focus { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.ui select.inline { background-color: transparent; border-color: transparent; }
+.sub-box, .alert, .preview, .timer, #ui-update-box { border: 1px solid var(--text); background: var(--surface); }
+.timer { border: var(--bi-frame); }
+.timer #hid-recorder-time { font-family: var(--bi-font); font-weight: 700; font-size: 30px; color: var(--accent); }
+
+
+/* ---------- Windows, menus and dialogs ---------- */
+.ui div.window:not(#stream-window):not(#webterm-window), .hub-menu, .theme-dd-menu, div.modal div.modal-window, .hub-dialog, .toast { background: var(--panel); border: var(--bi-frame); box-shadow: 0 0 0 5px var(--panel), 13px 13px 0 5px rgba(0, 0, 0, 0.62); }
+.theme-dd-menu { padding: 2px; box-shadow: 0 0 0 3px var(--panel), 10px 10px 0 3px rgba(0, 0, 0, 0.62); }
+.hub-menu a { min-height: 36px; }
+.hub-menu a.on { background: var(--accent); color: var(--accent-fg); }
+.ui div.keypad div.key { background-color: var(--bi-gray); color: var(--bi-ink); border: 0; }
+.ui div.keypad div.key.holded, .ui div.keypad div.key.pressed { background-color: var(--bi-red) !important; color: #fff !important; }
+/* A question on red: it wants a yes or a no */
+div.modal { background: var(--bi-fill), rgba(0, 0, 0, 0.5); }
+div.modal div.modal-window { background: var(--bi-red); color: #fff; border-color: #fff; box-shadow: 0 0 0 5px var(--bi-red), 13px 13px 0 5px rgba(0, 0, 0, 0.62); }
+div.modal div.modal-window div.modal-header { text-align: center; color: var(--accent); }
+div.modal div.modal-window div.modal-content { color: #fff; }
+div.modal div.modal-window div.modal-buttons { padding-top: 2px; }
+.toast { background: var(--bi-red); color: #fff; }
+.toast .ic { color: var(--accent); }
+
+
+/* ---------- Home, sign-in and hub pages: the main menu ---------- */
+body.ui.page { background: var(--bg); }
+.page-foot { gap: 36px; padding: 10px 16px; background: var(--bi-gray); }
+.page-foot a, .page-foot .muted { color: var(--bi-ink); }
+.page-foot a:hover { color: var(--bi-red); text-decoration: underline; }
+.home { padding: 34px 26px 26px; margin: 28px auto; border: var(--bi-frame); }
+.home-head h1, .login h1 { font-size: 22px; font-weight: 700; letter-spacing: 0; text-transform: uppercase; color: var(--accent); }
+.card, html[data-theme] .card.primary { padding: 14px 16px 16px; border: 1px solid var(--text); background: none; }
+.card:hover { transform: none; background: var(--bi-red); border-color: #fff; }
+.card:hover .card-text { color: #fff; }
+.card-title { font-size: 16px; font-weight: 700; color: var(--accent); }
+.card-title .ic { display: none; }
+.card-title::before { content: "►"; font-size: 0.8em; }
+.card-text { margin-top: 8px; font-size: 13.5px; }
+.home-tips { margin-top: 34px; }
+.shot { border: var(--bi-frame); }
+.login { flex: none; width: min(470px, 100% - 40px); margin: auto; padding: 0 0 8px; border: var(--bi-frame); background: var(--panel); box-shadow: 0 0 0 5px var(--panel), 14px 14px 0 5px rgba(0, 0, 0, 0.62); }
+body.login-page { background: var(--bi-fill), var(--bg); padding-top: 24px; }
+body.login-page .page-foot { margin-top: 34px; }
+.login-logo { height: 30px; margin-top: 22px; }
+.login h1 { order: -1; width: 100%; margin: 0; padding: 7px 10px; text-align: center; font-size: 15px; background: var(--bi-gray); color: var(--bi-ink); }
+.login-host { margin: 10px 0 4px; }
+.login form { padding: 0 24px 20px; }
+.ui .login .field input { height: 44px; }
+.ui .login #login-button { height: 46px; margin-top: 24px; }
+.machine { padding: 12px 12px 4px; border: var(--bi-frame); }
+.machine .shot { border: 1px solid var(--text); }
+.machine:hover { outline: 2px solid var(--accent); outline-offset: 3px; }
+.machine-name { color: var(--accent); font-size: 15px; }
+.hub-empty { border: 1px solid var(--text); }
+
+@media (max-width: 720px) {
+	#ui-mbar { padding-bottom: calc(14px + env(safe-area-inset-bottom)); background: var(--topbar); }
+	.ui #ui-mbar button { margin: 0; }
+	.ui #ui-mbar button.on { background: var(--accent); color: var(--accent-fg); }
+	.ui #ui-kbd-dock button { margin: 0; box-shadow: none; color: var(--bi-ink); background: var(--bi-gray); }
+	.pbody { padding: 14px 12px 16px; }
+	#keyboard-phone .kp-row .key.mod { color: var(--bi-ink); }
+	#keyboard-phone .kp-pg { background: var(--accent); color: var(--accent-fg); border: 0; }
+}
+@media (max-width: 760px) {
+	.home { width: calc(100% - 20px); margin: 10px auto; padding: 18px 14px; }
+	.home-head h1 { font-size: 18px; }
+	.login { margin: 10px auto; }
+	.login form { padding: 0 14px 16px; }
+	.ui .bar-link { gap: 5px; padding: 0 5px; letter-spacing: -0.04em; }
+}

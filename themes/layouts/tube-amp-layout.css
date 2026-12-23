@@ -1,0 +1,237 @@
+/*
+ * @name Tube Amp
+ * @author Kristopher Warnock
+ * @version 1.0
+ * @description Black vinyl with cream piping, a gold control plate, chrome switches with a red pilot light, knobs that turn and tubes that glow. Made for the Tube Amp colors.
+ * @type layout
+ */
+
+/* Everything here draws with the active color theme's colors: the plate and the tubes come from
+   --accent, the vinyl from --panel and the piping from --text. */
+:root {
+	--ta-ink: color-mix(in srgb, var(--accent) 12%, #0a0a0a);
+	--ta-light: color-mix(in srgb, var(--accent) 48%, #fff);
+	--ta-mid: color-mix(in srgb, var(--accent) 82%, #8a8578);
+	--ta-deep: color-mix(in srgb, var(--accent) 66%, #2a2016);
+	--ta-pipe: color-mix(in srgb, var(--text) 82%, var(--accent));
+	/* Brushed gold: fine vertical scratches over a soft shine */
+	--ta-plate:
+		repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.10) 0 1px, transparent 1px 3px, rgba(0, 0, 0, 0.05) 3px 4px, transparent 4px 7px),
+		linear-gradient(180deg, var(--ta-mid), var(--ta-light) 38%, var(--ta-light) 52%, var(--ta-mid) 80%, var(--ta-deep));
+	/* Pebbled vinyl: a lit dot and a shaded dot per grain */
+	--ta-vinyl:
+		radial-gradient(circle at 1.3px 1.3px, rgba(255, 255, 255, 0.075) 0 0.7px, transparent 1.3px) 0 0 / 4px 4px,
+		radial-gradient(circle at 3.2px 3.2px, rgba(0, 0, 0, 0.55) 0 0.8px, transparent 1.5px) 0 0 / 4px 4px;
+	/* Woven speaker cloth */
+	--ta-cloth:
+		repeating-linear-gradient(45deg, rgba(255, 240, 210, 0.055) 0 2px, transparent 2px 5px),
+		repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.5) 0 2px, transparent 2px 5px);
+	--ta-script: "Snell Roundhand", "Brush Script MT", "Segoe Script", "Apple Chancery", cursive;
+}
+
+@keyframes ta-warm {
+	0%, 100% { filter: brightness(0.86); }
+	38% { filter: brightness(1.04); }
+	55% { filter: brightness(0.95); }
+	76% { filter: brightness(1.12); }
+}
+
+
+/* ---------- Top bar: the gold control plate ---------- */
+#topbar, .page-bar {
+	background: var(--ta-plate) var(--ta-mid);
+	border-bottom: 1px solid #000;
+	box-shadow: inset 0 1px rgba(255, 255, 255, 0.45), 0 3px 8px rgba(0, 0, 0, 0.6);
+	color: var(--ta-ink);
+	z-index: 5;
+}
+.page-bar { position: relative; }
+.tb-logo img { filter: brightness(0) !important; opacity: 0.86; }
+.ui #topbar button, .ui .bar-link { color: var(--ta-ink); box-shadow: none; }
+.ui #topbar button:hover:not(:disabled), .ui .bar-link:hover { background: rgba(0, 0, 0, 0.13); color: var(--ta-ink); }
+.ui #topbar button.on, .ui #topbar button.on:hover:not(:disabled) { background: var(--ta-ink); color: var(--ta-light); }
+.tb-host .chev, .tb-status, .tb-stream, .tb-stream .ic { color: var(--ta-ink); }
+.home-head .tb-status, .machine .tb-status { color: var(--text-dim); }
+.tb-stream .sep, .tb-sep { background: rgba(0, 0, 0, 0.45); }
+.tb-tabs { background: rgba(0, 0, 0, 0.2); border-color: rgba(0, 0, 0, 0.4); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4); }
+.ui #topbar .tb-tab, .ui #topbar .tb-tab:hover:not(:disabled) { color: var(--ta-ink); }
+html[data-theme] body.ui #topbar .tb-tab.active { background: linear-gradient(#3b3733, #171513); color: var(--ta-light); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6), inset 0 1px rgba(255, 255, 255, 0.15); }
+#topbar .dot, .dot { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 0 0 2px rgba(255, 255, 255, 0.18); }
+.dot.ok { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 0 8px var(--ok); }
+
+
+/* ---------- Tool panel: the cabinet ---------- */
+#panel { background: var(--ta-vinyl), var(--panel); }
+.pmode { height: auto; flex: 1; }
+@media (min-width: 721px) {
+	#panel { border-left: 3px solid var(--ta-pipe); box-shadow: inset 2px 0 3px #000; }
+}
+.tabs { border-bottom: 0; box-shadow: 0 1px #000, 0 2px rgba(255, 255, 255, 0.07); }
+.tabs .tab.active { text-shadow: 0 0 12px color-mix(in srgb, var(--accent) 70%, transparent); }
+.tabs .tab.active::after { height: 3px; background: var(--ta-plate); box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 60%, transparent); }
+.divider { height: 2px; background: linear-gradient(#000 50%, rgba(255, 255, 255, 0.09) 50%); }
+html[data-theme] .section-label { color: var(--label); letter-spacing: 0.14em; }
+.section-label::after { content: ""; display: block; width: 34px; height: 2px; margin-top: 6px; background: var(--ta-plate); }
+.foot { border-top: 1px solid #000; box-shadow: inset 0 1px rgba(255, 255, 255, 0.07); }
+
+/* Four tubes behind a grille at the bottom of the panel, if there's room */
+@media (min-width: 721px) and (min-height: 800px) {
+	#panel::after {
+		content: "";
+		flex: none;
+		height: 76px;
+		margin: 0 16px 16px;
+		border: 2px solid var(--ta-deep);
+		border-radius: 8px;
+		box-shadow: 0 0 0 1px #000, inset 0 0 14px #000;
+		background:
+			repeating-linear-gradient(90deg, #0a0908 0 2px, transparent 2px 13px),
+			radial-gradient(ellipse 3px 15px at 50% 52%, #fff6d8 30%, color-mix(in srgb, var(--accent) 80%, #ff7a1a) 70%, transparent) 0 0 / 25% 100%,
+			radial-gradient(ellipse 10px 20px at 50% 54%, color-mix(in srgb, var(--accent) 60%, #ff6a00) 0, transparent 100%) 0 0 / 25% 100%,
+			radial-gradient(ellipse 34px 44px at 50% 60%, color-mix(in srgb, var(--accent) 38%, transparent), transparent) 0 0 / 25% 100%,
+			radial-gradient(ellipse 15px 32px at 50% 54%, rgba(255, 235, 200, 0.07) 86%, rgba(255, 240, 215, 0.42) 94%, transparent) 0 0 / 25% 100%,
+			linear-gradient(transparent 82%, #1c1712 82%),
+			#090705;
+		animation: ta-warm 5.5s ease-in-out infinite;
+	}
+}
+
+
+/* ---------- Buttons: black rockers, and one that's lit ---------- */
+.ui button:not(.primary, .li, .sc, .ghost, .link, .tab, .icon, .tc-main, .macro-main, .theme-dd-btn, .bar-link, .img-actions button, .window-buttons button), .ui .theme-card button.icon {
+	border-color: #070605;
+	background: linear-gradient(var(--surface-3), var(--surface-2) 55%, color-mix(in srgb, var(--surface-2) 70%, #000));
+	box-shadow: inset 0 1px rgba(255, 255, 255, 0.15), 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+.ui button:not(.primary, .li, .sc, .ghost, .link, .tab, .icon, .tc-main, .macro-main, .theme-dd-btn, .bar-link, .img-actions button, .window-buttons button):hover:not(:disabled) { background: linear-gradient(color-mix(in srgb, var(--surface-3) 88%, #fff), var(--surface-3) 55%, var(--surface-2)); }
+.ui button.primary, div.modal div.modal-window div.modal-buttons button:last-child {
+	border-color: #1a0f02;
+	background: radial-gradient(ellipse 70% 120% at 50% 45%, var(--ta-light), var(--accent) 60%, var(--ta-deep));
+	color: var(--ta-ink);
+	font-weight: 600;
+	box-shadow: inset 0 1px rgba(255, 255, 255, 0.55), 0 0 18px -3px color-mix(in srgb, var(--accent) 75%, transparent);
+}
+.ui button.primary:hover:not(:disabled), div.modal div.modal-window div.modal-buttons button:last-child:hover { background: radial-gradient(ellipse 80% 140% at 50% 45%, #fff, var(--accent-hover) 65%, var(--accent)); color: var(--ta-ink); }
+.ui .confirm-view.danger button.primary { background: radial-gradient(ellipse 70% 120% at 50% 45%, #ff9a80, #d93a1c 60%, #8a1606); color: #fff; }
+kbd { background: linear-gradient(var(--surface-3), var(--kbd-bg)); border-color: #070605; color: var(--text); box-shadow: inset 0 1px rgba(255, 255, 255, 0.14); }
+
+
+/* ---------- Chrome toggle switches, each with a pilot light ---------- */
+label.tg { width: 48px; }
+label.tg span, html[data-theme] label.tg input:checked + span { background: linear-gradient(#050404, #1b1815); border: 1px solid #000; box-shadow: 0 1px rgba(255, 255, 255, 0.14), inset 0 2px 4px #000; }
+label.tg span::after, html[data-theme] label.tg input:checked + span::after {
+	top: 1px;
+	left: 1px;
+	width: 20px;
+	height: 20px;
+	background: radial-gradient(circle at 36% 28%, #fff 0 8%, #d9d9d9 22%, #8f8f8f 52%, #4a4a4a 78%, #1e1e1e);
+	box-shadow: 0 2px 4px #000;
+}
+html[data-theme] label.tg input:checked + span::after { transform: translateX(24px); }
+label.tg span::before {
+	content: "";
+	position: absolute;
+	top: 50%;
+	right: 8px;
+	width: 8px;
+	height: 8px;
+	margin-top: -4px;
+	border-radius: 50%;
+	background: radial-gradient(circle at 35% 30%, #7a2a20, #3a0d08);
+}
+label.tg input:checked + span::before { right: auto; left: 8px; background: radial-gradient(circle at 40% 35%, #fff, #ff6a4a 35%, #f0210a); box-shadow: 0 0 9px 2px rgba(255, 60, 20, 0.8); }
+
+
+/* ---------- Sliders are knobs: the pointer sweeps from 7 o'clock to 5 o'clock as you drag ----------
+   --p is how far the slider is, 0% to 100%, set by the page. The pointer is a thin slice of a conic
+   gradient at that spot, three quarters of the way around the circle. */
+.ui input[type=range] {
+	--ta-at: calc(var(--p) * 0.75);
+	--ta-knob:
+		radial-gradient(circle, #45403a 0 2.6px, #14120f 3.6px, transparent 4.1px),
+		conic-gradient(from 225deg, #fff8e6 calc(var(--ta-at) - 96.8%), transparent 0 calc(var(--ta-at) - 3.2%), #fff8e6 0 calc(var(--ta-at) + 3.2%), transparent 0 96.8%, transparent),
+		radial-gradient(circle at 40% 30%, #4b4640, #1a1714 60%, #050404);
+	height: 40px;
+	background: repeating-linear-gradient(90deg, var(--ta-pipe) 0 1px, transparent 1px calc((100% - 1px) / 10)) 50% 100% / calc(100% - 28px) 5px no-repeat;
+}
+.ui input[type=range]::-webkit-slider-runnable-track { height: 4px; margin-top: -8px; background: #050404; box-shadow: 0 1px rgba(255, 255, 255, 0.16); }
+.ui input[type=range]::-moz-range-track { height: 4px; background: #050404; }
+.ui input[type=range]::-moz-range-progress { background: none; }
+.ui input[type=range]::-webkit-slider-thumb { width: 28px; height: 28px; margin-top: -12px; border: 2px solid var(--ta-mid); background: var(--ta-knob); box-shadow: 0 3px 6px rgba(0, 0, 0, 0.9); }
+.ui input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border: 2px solid var(--ta-mid); background: var(--ta-knob); }
+
+
+/* ---------- Fields, choices and meters ---------- */
+.ui input[type=text], .ui input[type=password], .ui input[type=url], .ui textarea, .ui select, .ui button.theme-dd-btn, .ui button.theme-dd-btn:hover:not(:disabled) { background-color: #0d0b0a; border-color: #000; box-shadow: 0 1px rgba(255, 255, 255, 0.1), inset 0 2px 4px #000; }
+.ui input:focus, .ui textarea:focus, .ui select:focus { border-color: var(--accent-border); box-shadow: 0 0 0 3px var(--accent-soft), inset 0 2px 4px #000; }
+.ui select.inline { background-color: transparent; border-color: transparent; box-shadow: none; }
+.seg:not(.cards) { background: #0d0b0a; border-color: #000; box-shadow: 0 1px rgba(255, 255, 255, 0.1), inset 0 2px 4px #000; }
+html[data-theme] .seg input[type=radio]:checked + label { background: var(--ta-plate); color: var(--ta-ink); box-shadow: inset 0 1px rgba(255, 255, 255, 0.5), 0 1px 3px #000; }
+html[data-theme] .seg.cards input[type=radio]:checked + label small { color: var(--ta-ink); opacity: 0.85; }
+.sub-box, .alert { background: rgba(0, 0, 0, 0.35); border-color: #000; box-shadow: 0 1px rgba(255, 255, 255, 0.08); }
+.progress { height: 10px; background: #050404; box-shadow: 0 1px rgba(255, 255, 255, 0.14); }
+.progress .progress-value { background: linear-gradient(var(--ta-light), var(--accent) 50%, var(--ta-deep)); box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 60%, transparent); }
+
+/* The macro timer: a backlit meter with a scale */
+.timer {
+	position: relative;
+	overflow: hidden;
+	padding: 50px 16px 16px;
+	border: 3px solid #070605;
+	border-radius: 8px;
+	box-shadow: 0 1px rgba(255, 255, 255, 0.14), inset 0 0 26px rgba(90, 45, 0, 0.55);
+	background: radial-gradient(ellipse 90% 130% at 50% 110%, #fff6da, #f6dfa6 48%, #d8ad5c);
+	color: #2a1c08;
+}
+.timer::before {
+	content: "";
+	position: absolute;
+	left: 50%;
+	top: 16px;
+	width: 300px;
+	height: 300px;
+	margin-left: -150px;
+	border-radius: 50%;
+	background: repeating-conic-gradient(from -42deg, #2a1c08 0 0.9deg, transparent 0.9deg 7deg);
+	-webkit-mask: radial-gradient(circle, transparent 0 138px, #000 139px 149px, transparent 150px), conic-gradient(#000 0 42deg, transparent 0 318deg, #000 0);
+	-webkit-mask-composite: source-in;
+	mask: radial-gradient(circle, transparent 0 138px, #000 139px 149px, transparent 150px), conic-gradient(#000 0 42deg, transparent 0 318deg, #000 0);
+	mask-composite: intersect;
+}
+.timer .sub, .timer .muted { color: #5a4012; }
+
+
+/* ---------- Windows, menus and dialogs: smaller cabinets ---------- */
+.ui div.window:not(#stream-window):not(#webterm-window), .hub-menu, .theme-dd-menu, div.modal div.modal-window, .hub-dialog, .toast { background: var(--ta-vinyl), var(--panel); border: 2px solid var(--ta-pipe); box-shadow: 0 0 0 2px #050404, 0 18px 44px rgba(0, 0, 0, 0.75); }
+.hub-menu a.all { border-top-color: #000; }
+.ui div.keypad div.key { background-image: linear-gradient(rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.25)); }
+
+
+/* ---------- Home, sign-in and hub pages: speaker cloth, with cabinets on it ---------- */
+body.ui.page { background: radial-gradient(ellipse 90% 70% at 50% 30%, color-mix(in srgb, var(--accent) 11%, transparent), transparent), var(--ta-cloth), var(--bg); background-attachment: fixed; }
+.home-head h1, .login h1 { font-family: var(--ta-script); font-weight: 400; letter-spacing: 0; color: var(--ta-pipe); text-shadow: 0 2px 3px #000; }
+.home-head h1 { font-size: 46px; }
+.login h1 { font-size: 40px; }
+.card, html[data-theme] .card.primary, .login form, .home-tips, .hub-empty, .machine {
+	background: var(--ta-vinyl), var(--panel);
+	border: 2px solid var(--ta-pipe);
+	border-radius: 12px;
+	box-shadow: 0 0 0 3px #0a0908, 0 10px 26px rgba(0, 0, 0, 0.7);
+}
+.card { padding: 0 0 20px; overflow: hidden; }
+.card:hover { border-color: var(--ta-light); }
+.card-title { padding: 12px 20px; font-size: 19px; background: var(--ta-plate); color: var(--ta-ink); box-shadow: 0 1px #000, 0 3px 6px rgba(0, 0, 0, 0.5); }
+.card-title .ic:first-child, .card-title .ic:last-child { color: inherit; }
+.card-text { padding: 0 20px; }
+.home-tips { padding: 16px 20px; }
+.login form { padding: 14px 24px 26px; }
+.shot { border: 0; border-radius: 8px; box-shadow: 0 0 0 2px var(--ta-deep), 0 0 0 4px #050404, inset 0 0 20px #000; }
+.home-grid > .shot { box-shadow: 0 0 0 10px #12100e, 0 0 0 12px var(--ta-pipe), 0 0 0 15px #0a0908, 0 14px 30px rgba(0, 0, 0, 0.8); margin: 15px; }
+.machine { padding: 12px 12px 4px; }
+.machine-foot { min-height: 44px; }
+.hub-grid { gap: 32px 30px; }
+
+@media (max-width: 720px) {
+	#ui-mstrip, #ui-mbar, #ui-kbd-dock { background: var(--ta-vinyl), var(--panel); }
+	#topbar { z-index: 20; }
+}

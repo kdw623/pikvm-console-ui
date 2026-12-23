@@ -1,0 +1,216 @@
+/*
+ * @name Legally PiKVM
+ * @author Kristopher Warnock
+ * @version 1.0
+ * @description Very pink and very qualified: quilted panels, scalloped trim, glossy buttons, heart-shaped sliders and a pink legal pad for your text. Made for the Legally PiKVM colors.
+ * @type layout
+ */
+
+/* Everything here draws with the active color theme's colors: --accent is the hot pink, the rest is
+   mixed from it and the panel. */
+:root {
+	--lp-gloss: linear-gradient(color-mix(in srgb, var(--accent) 52%, #fff), color-mix(in srgb, var(--accent) 86%, #fff) 48%, var(--accent) 52%, color-mix(in srgb, var(--accent) 88%, #000));
+	--lp-soft: linear-gradient(#fff, var(--surface-2) 55%, var(--surface-3));
+	--lp-blush: color-mix(in srgb, var(--accent) 30%, var(--panel));
+	--lp-gold: linear-gradient(100deg, #b98a2f, #f6e3a4 30%, #d2a646 52%, #fbeebd 72%, #b98a2f);
+	/* Quilting: two sets of diagonal stitches, with a pearl where they cross */
+	--lp-quilt:
+		radial-gradient(circle at 50% 50%, #fff 0 1.2px, color-mix(in srgb, var(--accent) 38%, #fff) 1.4px 2.2px, transparent 2.6px) 0 0 / 28px 28px,
+		linear-gradient(45deg, transparent calc(50% - 0.7px), color-mix(in srgb, var(--accent) 17%, transparent) calc(50% - 0.7px) calc(50% + 0.7px), transparent calc(50% + 0.7px)) 0 0 / 28px 28px,
+		linear-gradient(-45deg, transparent calc(50% - 0.7px), color-mix(in srgb, var(--accent) 17%, transparent) calc(50% - 0.7px) calc(50% + 0.7px), transparent calc(50% + 0.7px)) 0 0 / 28px 28px;
+	/* Hearts are two circles and a square standing on its corner */
+	--lp-heart: polygon(50% 92%, 12% 56%, 3% 40%, 3% 26%, 11% 14%, 24% 9%, 38% 13%, 50% 26%, 62% 13%, 76% 9%, 89% 14%, 97% 26%, 97% 40%, 88% 56%);
+	--lp-serif: "Didot", "Bodoni 72", "Bodoni MT", "Playfair Display", Georgia, "Times New Roman", serif;
+	--lp-script: "Snell Roundhand", "Segoe Script", "Brush Script MT", "Apple Chancery", cursive;
+	--lp-lift: 0 6px 18px color-mix(in srgb, var(--accent) 24%, transparent);
+}
+
+@keyframes lp-twinkle {
+	0%, 100% { opacity: 0.12; }
+	50% { opacity: 0.95; }
+}
+@keyframes lp-beat {
+	0%, 60%, 100% { transform: scale(1); }
+	15%, 40% { transform: scale(1.3); }
+	28% { transform: scale(1.05); }
+}
+
+
+/* ---------- Buttons: glossy pills ---------- */
+.ui button:not(.primary, .li, .sc, .ghost, .link, .tab, .icon, .tc-main, .macro-main, .theme-dd-btn, .bar-link, .img-actions button, .window-buttons button), .ui .theme-card button.icon {
+	border-color: var(--border-strong);
+	border-radius: 999px;
+	background: var(--lp-soft);
+	box-shadow: inset 0 1px #fff, 0 2px 5px color-mix(in srgb, var(--accent) 20%, transparent);
+	font-weight: 500;
+}
+.ui button:not(.primary, .li, .sc, .ghost, .link, .tab, .icon, .tc-main, .macro-main, .theme-dd-btn, .bar-link, .img-actions button, .window-buttons button):hover:not(:disabled) { background: linear-gradient(#fff, var(--surface-3) 60%, var(--lp-blush)); border-color: var(--accent); }
+.ui button.primary, div.modal div.modal-window div.modal-buttons button:last-child {
+	border-color: color-mix(in srgb, var(--accent) 80%, #000);
+	border-radius: 999px;
+	background: var(--lp-gloss);
+	color: var(--accent-fg);
+	font-weight: 700;
+	text-shadow: 0 1px 2px color-mix(in srgb, var(--accent) 60%, #000);
+	box-shadow: inset 0 1px rgba(255, 255, 255, 0.7), var(--lp-lift);
+}
+.ui button.primary:hover:not(:disabled), div.modal div.modal-window div.modal-buttons button:last-child:hover { background: var(--lp-gloss); border-color: color-mix(in srgb, var(--accent) 80%, #000); filter: brightness(1.08); }
+.ui .confirm-view.danger button.primary { background: linear-gradient(#e8566a, #c21d35 50%, #a5122a 52%, #8f0c21); border-color: #7a0819; text-shadow: none; }
+kbd { border-color: var(--border-strong); border-radius: 9px; background: var(--lp-soft); box-shadow: inset 0 1px #fff; }
+.ui .bar-link { border-radius: 999px; }
+.ui button.icon { border-radius: 999px; }
+
+
+/* ---------- Top bar: scalloped trim along the bottom ---------- */
+#topbar, .page-bar {
+	border-bottom: 0;
+	background: linear-gradient(#fff, var(--topbar) 45%, color-mix(in srgb, var(--accent) 22%, var(--topbar))) var(--topbar);
+	box-shadow: none;
+	z-index: 5;
+}
+.page-bar { position: relative; }
+#topbar::after, .page-bar::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 100%;
+	height: 9px;
+	pointer-events: none;
+	background:
+		radial-gradient(circle at 9px 0, color-mix(in srgb, var(--accent) 22%, var(--topbar)) 0 7.4px, var(--accent) 7.8px 8.6px, transparent 9px) 0 0 / 18px 9px repeat-x;
+}
+#tb-host { font-weight: 700 !important; }
+.tb-tabs { border-radius: 999px; background: rgba(255, 255, 255, 0.65); }
+.ui #topbar button { border-radius: 999px; box-shadow: none; }
+.ui #topbar .tb-tab { border-radius: 999px; }
+html[data-theme] body.ui #topbar .tb-tab.active { background: var(--lp-gloss); color: var(--accent-fg); font-weight: 700; box-shadow: inset 0 1px rgba(255, 255, 255, 0.6); }
+.ui #topbar button.on, .ui #topbar button.on:hover:not(:disabled) { background: var(--lp-blush); color: var(--accent-hover); }
+/* The status light is a heart, and it beats while you're connected */
+.dot { width: 13px; height: 12px; border-radius: 0; clip-path: var(--lp-heart); box-shadow: none !important; }
+.dot.ok { background: var(--accent); animation: lp-beat 1.6s ease-in-out infinite; }
+/* ... and it's broken when you aren't */
+.dot.bad { background: linear-gradient(112deg, #6b1024 40%, transparent 41% 57%, #6b1024 58%); }
+
+
+/* ---------- Tool panel: quilted ---------- */
+#panel { background: var(--lp-quilt), linear-gradient(var(--panel), color-mix(in srgb, var(--accent) 7%, var(--panel))); }
+@media (min-width: 721px) {
+	#panel { padding-top: 8px; border-left: 3px solid; border-image: linear-gradient(#f6e3a4, #c79a3f, #fbeebd, #b98a2f, #f6e3a4) 1; }
+}
+.pmode { height: auto; flex: 1; }
+.tabs { border-bottom: 1px solid var(--border-strong); }
+.tabs .tab.active { font-weight: 700; }
+.tabs .tab.active::after { left: 50%; right: auto; bottom: -8px; width: 17px; height: 15px; margin-left: -8px; border-radius: 0; background: var(--accent); clip-path: var(--lp-heart); }
+.phead h2, .ptop h2, .confirm-view h3, .hub-dialog h2 { font-family: var(--lp-serif); font-weight: 700; font-size: 24px; letter-spacing: 0; color: var(--accent-hover); }
+.hub-dialog h2 { font-size: 21px; }
+.section-label { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.section-label.hidden { display: none; }
+.section-label::before { content: ""; flex: none; width: 12px; height: 11px; background: currentColor; clip-path: var(--lp-heart); }
+/* Stitched divider */
+.divider { height: 0; border-top: 2px dashed color-mix(in srgb, var(--accent) 45%, var(--panel)); background: none; }
+.foot { border-top: 2px dashed color-mix(in srgb, var(--accent) 45%, var(--panel)); }
+
+/* Order in the court */
+.confirm-view::before { content: "All rise!"; margin-top: 14px; font: 400 27px/1.2 var(--lp-script); color: var(--accent); }
+.confirm-view.danger::before { content: "Objection!"; color: var(--danger); }
+.confirm-view .big-ic { width: 76px; height: 72px; margin: 16px 0; border-radius: 0; clip-path: var(--lp-heart); background: var(--lp-gloss); color: #fff; }
+.confirm-view.danger .big-ic { background: linear-gradient(#e8566a, #a5122a); color: #fff; }
+
+
+/* ---------- Switches and sliders with hearts ---------- */
+label.tg span { background: var(--track); box-shadow: inset 0 1px 3px rgba(120, 10, 70, 0.35); }
+label.tg input:checked + span { background: var(--lp-gloss); }
+label.tg span::after, label.tg input:checked + span::after { top: 4px; width: 18px; height: 17px; border-radius: 0; background: #fff; clip-path: var(--lp-heart); }
+.ui input[type=range] { height: 28px; }
+.ui input[type=range]::-webkit-slider-runnable-track { height: 8px; border-radius: 8px; background: var(--lp-gloss) 0 0 / var(--p) 100% no-repeat, #fff; box-shadow: inset 0 0 0 1px var(--border-strong); }
+.ui input[type=range]::-moz-range-track { height: 8px; border-radius: 8px; background: #fff; box-shadow: inset 0 0 0 1px var(--border-strong); }
+.ui input[type=range]::-moz-range-progress { height: 8px; border-radius: 8px; }
+.ui input[type=range]::-webkit-slider-thumb { width: 28px; height: 26px; margin-top: -8px; border: 0; border-radius: 0; box-shadow: none; clip-path: var(--lp-heart); background: radial-gradient(circle at 30% 30%, #fff 0 2.5px, transparent 4px), var(--lp-gloss); }
+.ui input[type=range]::-moz-range-thumb { width: 28px; height: 26px; border: 0; border-radius: 0; clip-path: var(--lp-heart); background: var(--lp-gloss); }
+
+
+/* ---------- Fields, choices ---------- */
+.ui input[type=text], .ui input[type=password], .ui input[type=url], .ui textarea, .ui select, .ui button.theme-dd-btn, .ui button.theme-dd-btn:hover:not(:disabled) { border-color: var(--border-strong); border-radius: 14px; background-color: #fff; }
+.ui button.theme-dd-btn { border-radius: 16px; }
+.ui select.inline { background-color: transparent; border-color: transparent; }
+/* The big text boxes are a legal pad: ruled lines and a double margin */
+.ui textarea {
+	padding: 7px 12px 7px 44px;
+	border-radius: 6px;
+	line-height: 24px;
+	background:
+		linear-gradient(90deg, transparent 32px, var(--accent) 32px 33px, transparent 33px 35px, var(--accent) 35px 36px, transparent 36px),
+		repeating-linear-gradient(transparent 0 23px, color-mix(in srgb, var(--accent) 28%, transparent) 23px 24px) 0 6px,
+		linear-gradient(var(--lp-blush) 0 6px, transparent 6px),
+		color-mix(in srgb, var(--accent) 6%, #fff);
+}
+.seg:not(.cards) { border-radius: 999px; background: #fff; }
+.seg:not(.cards) label { border-radius: 999px; }
+.seg input[type=radio]:checked + label, html[data-theme] .seg input[type=radio]:checked + label { background: var(--lp-gloss); color: var(--accent-fg); font-weight: 700; box-shadow: inset 0 1px rgba(255, 255, 255, 0.6); }
+.seg.cards label { border-radius: 14px; background: #fff; }
+html[data-theme] .seg.cards input[type=radio]:checked + label small { color: inherit; }
+.sub-box, .alert { border-radius: 16px; background: rgba(255, 255, 255, 0.8); }
+.preview { border: 3px solid #fff; border-radius: 16px; box-shadow: 0 0 0 1px var(--border-strong), var(--lp-lift); }
+.progress { height: 12px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1px var(--border-strong); }
+.progress::before { bottom: 18px; }
+.progress .progress-value { border-radius: 12px; background: repeating-linear-gradient(-55deg, rgba(255, 255, 255, 0.35) 0 7px, transparent 7px 14px), var(--accent); }
+
+/* The macro timer: a framed diploma */
+.timer { border: 6px solid; border-image: var(--lp-gold) 1; background: radial-gradient(ellipse at 50% 40%, #fffdf6, #fdeef4); box-shadow: 0 0 0 1px #a57a26, inset 0 0 0 5px #fff, inset 0 0 0 6px var(--border-strong), var(--lp-lift); }
+.timer #hid-recorder-time { font-family: var(--lp-serif); font-weight: 700; font-variant-numeric: tabular-nums lining-nums; color: var(--accent-hover); }
+
+
+/* ---------- Windows, menus and dialogs ---------- */
+.ui div.window:not(#stream-window):not(#webterm-window), .hub-menu, .theme-dd-menu, div.modal div.modal-window, .hub-dialog, .toast { border: 2px solid var(--accent); border-radius: 20px; box-shadow: inset 0 0 0 3px #fff, 0 18px 44px color-mix(in srgb, var(--accent) 38%, rgba(0, 0, 0, 0.35)); }
+.theme-dd-menu, .theme-card { border-radius: 14px; }
+.hub-menu a { border-radius: 14px; }
+.ui div.keypad div.key { border-radius: 9px; }
+
+
+/* ---------- Home, sign-in and hub pages ---------- */
+body.ui.page { position: relative; isolation: isolate; background: var(--lp-quilt), radial-gradient(ellipse 70% 55% at 50% 25%, #fff, transparent), var(--bg); }
+/* Sparkles, in two layers that take turns. Each layer is one star; its shadows are the others. */
+body.ui.page::before, body.ui.page::after {
+	content: "✦";
+	position: fixed;
+	z-index: -1;
+	left: 0;
+	top: 0;
+	pointer-events: none;
+	font-size: 25px;
+	line-height: 1;
+	color: transparent;
+	text-shadow: 4vw 17vh 0 var(--accent), 9vw 46vh 0 var(--accent), 3vw 71vh 0 var(--accent), 13vw 88vh 0 var(--accent), 27vw 90vh 0 var(--accent), 71vw 86vh 0 var(--accent), 92vw 24vh 0 var(--accent), 96vw 58vh 0 var(--accent), 88vw 80vh 0 var(--accent), 56vw 12vh 0 var(--accent);
+	animation: lp-twinkle 4.4s ease-in-out infinite;
+}
+body.ui.page::after { content: "✧"; font-size: 21px; animation-delay: -2.2s; text-shadow: 7vw 30vh 0 var(--accent), 2vw 55vh 0 var(--accent), 18vw 95vh 0 var(--accent), 73vw 97vh 0 var(--accent), 83vw 93vh 0 var(--accent), 95vw 40vh 0 var(--accent), 91vw 68vh 0 var(--accent), 97vw 88vh 0 var(--accent), 33vw 12vh 0 var(--accent), 78vw 13vh 0 var(--accent); }
+.home-head h1, .login h1 { font-family: var(--lp-script); font-weight: 400; letter-spacing: 0; color: var(--accent); }
+.home-head h1 { font-size: 48px; }
+.login h1 { font-size: 42px; }
+.card, html[data-theme] .card.primary, .login form, .machine, .hub-empty, .home-tips {
+	border: 2px solid var(--accent);
+	border-radius: 22px;
+	background: #fff;
+	box-shadow: inset 0 0 0 4px #fff, inset 0 0 0 5px var(--border-strong), var(--lp-lift);
+}
+.card.primary, html[data-theme] .card.primary { background: linear-gradient(#fff, var(--surface-2)); }
+.card:hover { transform: translateY(-3px) rotate(-0.4deg); }
+.card-title { font-family: var(--lp-serif); font-size: 24px; color: var(--accent-hover); }
+.login form { padding: 18px 26px 28px; }
+.home-tips { padding: 18px 24px; }
+.home-tips pre { background: var(--surface-2); }
+.shot { border: 0; border-radius: 16px; }
+.home-grid > .shot { box-shadow: 0 0 0 5px #fff, 0 0 0 7px var(--accent), var(--lp-lift); margin: 7px; }
+.machine { padding: 14px 14px 5px; }
+.machine-name { font-family: var(--lp-serif); font-size: 19px; }
+
+@media (max-width: 720px) {
+	#topbar { z-index: 20; }
+	#topbar::after { display: none; }
+	#ui-kbd-dock { border-radius: 20px 20px 0 0; }
+	#keyboard-phone .kp-row .key { border-radius: 9px; }
+}
+@media (max-width: 760px) {
+	.login form { padding: 12px 18px 22px; }
+}
