@@ -292,6 +292,43 @@
 			"pair": "mac-7-5"
 		},
 		{
+			"file": "colors/retro-mac-os-x.css",
+			"id": "mac-os-x",
+			"name": "Mac OS X",
+			"author": "Kristopher Warnock",
+			"version": "1.0",
+			"description": "Aqua, spring 2001: white pinstripes, blue gel and a deep blue desktop. Pair it with the Mac OS X layout theme.",
+			"base": "blue",
+			"colors": {
+				"bg": "#86b0e4",
+				"topbar": "#eceef1",
+				"panel": "#eceef1",
+				"surface": "#ffffff",
+				"surface-2": "#f6f7f9",
+				"surface-3": "#dde4ee",
+				"border": "#c6cad1",
+				"border-strong": "#979ca6",
+				"text": "#101318",
+				"text-dim": "#343a45",
+				"text-faint": "#515865",
+				"accent": "#1a63d2",
+				"accent-hover": "#3b80ea",
+				"accent-fg": "#ffffff",
+				"accent-text": "#0b51bd",
+				"accent-soft": "rgba(26, 99, 210, 0.14)",
+				"accent-border": "#6ba2ec",
+				"label": "#0b4fbd",
+				"danger": "#c3160f",
+				"danger-soft": "rgba(195, 22, 15, 0.12)",
+				"ok": "#2a8a1e",
+				"warn": "#b86f00",
+				"kbd-bg": "#ffffff",
+				"kbd-border": "#979ca6",
+				"track": "#c6cad1"
+			},
+			"pair": "mac-os-x"
+		},
+		{
 			"file": "colors/mission-control.css",
 			"id": "mission-control",
 			"name": "Mission Control",
@@ -603,6 +640,15 @@
 			"version": "1.0",
 			"description": "Mid-90s desktop with a menu bar on top: pinstriped title bars, close boxes, X-marks-the-spot check boxes and round-cornered buttons. Made for the Mac 7.5 colors.",
 			"pair": "mac-7-5"
+		},
+		{
+			"file": "layouts/retro-mac-os-x-layout.css",
+			"id": "mac-os-x",
+			"name": "Mac OS X",
+			"author": "Kristopher Warnock",
+			"version": "1.0",
+			"description": "Spring 2001: pinstripes, gel buttons you could lick, traffic lights, a default button that pulses, and the panel's tabs as a dock that magnifies. Made for the Mac OS X colors.",
+			"pair": "mac-os-x"
 		},
 		{
 			"file": "layouts/mission-control-layout.css",

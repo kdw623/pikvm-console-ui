@@ -67,6 +67,14 @@ Mid-90s desktop publishing: black on white, with a little lavender. Pair it with
 
 The picture shows both. Files: [`colors/retro-mac-7-5.css`](../colors/retro-mac-7-5.css) and [`layouts/retro-mac-7-5-layout.css`](../layouts/retro-mac-7-5-layout.css)
 
+## Mac OS X (pair: color theme + layout theme)
+
+Aqua, spring 2001: white pinstripes, blue gel and a deep blue desktop. Pair it with the Mac OS X layout theme.
+
+![Mac OS X (pair: color theme + layout theme)](../../docs/screenshots/themes/retro-mac-os-x.jpg)
+
+The picture shows both. Files: [`colors/retro-mac-os-x.css`](../colors/retro-mac-os-x.css) and [`layouts/retro-mac-os-x-layout.css`](../layouts/retro-mac-os-x-layout.css)
+
 ## Mission Control (pair: color theme + layout theme)
 
 Painted steel with amber and green lamps, like a 1960s launch console. Pair it with the Mission Control layout theme.

@@ -59,6 +59,14 @@ Mid-90s desktop with a menu bar on top: pinstriped title bars, close boxes, X-ma
 
 The picture shows both. Files: [`layouts/retro-mac-7-5-layout.css`](../layouts/retro-mac-7-5-layout.css) and [`colors/retro-mac-7-5.css`](../colors/retro-mac-7-5.css)
 
+## Mac OS X (pair: color theme + layout theme)
+
+Spring 2001: pinstripes, gel buttons you could lick, traffic lights, a default button that pulses, and the panel's tabs as a dock that magnifies. Made for the Mac OS X colors.
+
+![Mac OS X (pair: color theme + layout theme)](../../docs/screenshots/themes/retro-mac-os-x.jpg)
+
+The picture shows both. Files: [`layouts/retro-mac-os-x-layout.css`](../layouts/retro-mac-os-x-layout.css) and [`colors/retro-mac-os-x.css`](../colors/retro-mac-os-x.css)
+
 ## Mission Control (pair: color theme + layout theme)
 
 A 1960s launch console: painted steel with screws, engraved labels, square lamps that light up and a hazard-striped power panel. Made for the Mission Control colors.
