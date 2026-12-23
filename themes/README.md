@@ -32,7 +32,7 @@ Every theme starts with a comment like this:
 - `@author` and `@version` are required for themes in this folder.
 - `@description`: one sentence, 200 characters max.
 - `@type`: `colors` (the default) or `layout`.
-- `@layout` (color themes only, optional): the layout theme that yours goes with, such as `Win 95`. You don't need it if they have the same name: those are a pair already.
+- `@layout` (color themes only, optional): the layout theme that yours goes with, such as `Win 95`. **Surprise me** then always shows them together. You don't need it if they have the same name: those are a pair already.
 - `@base` (color themes only): `blue` or `carbon`, the built-in theme yours starts from. Pick `carbon` if your accent is light and needs dark text on it, and set `--accent-fg` too.
 
 ## Color themes

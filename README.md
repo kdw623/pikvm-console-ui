@@ -40,7 +40,7 @@ More: [Compact layout theme](docs/screenshots/console-compact.png) · [device ho
 - **Windows, Mac or Linux:** pick the computer the PiKVM controls at the top of the Keys panel. Shortcuts change to match (Ctrl+Alt+Del or Force Quit ⌘⌥Esc, Win+L or Super+L, ⌘Tab, Spotlight, a terminal, text consoles, Magic SysRq on Linux), and the on-screen keyboards relabel and reorder their modifier keys (Ctrl Opt Cmd on a Mac, Super on Linux). The pick is saved for the whole PiKVM.
 - **Terminal tab:** switch between Console and Terminal without losing the shell session. A live preview of the remote computer sits beside the terminal.
 - **Phones:** the video stays pinned at the top. A keyboard dock lets you type with the phone's own keyboard straight into the host, and a compact full keyboard sized for a phone is one tap away. There's also a mouse dock with big Left / Mid / Right buttons.
-- **Themes:** plain `.css` files of two kinds you can mix: **color themes** (colors only) and **layout themes** (any CSS, with the risky parts blocked). Blue, Carbon and the Standard layout are built in. The [community themes](themes/) are listed right in Settings → Interface, one tap to add: animated Cyberpunk and Green Screen (falling code), mid-90s Win 95 and Mac 7.5, a tube amp with knobs that turn, a launch console, a BIOS and [more](themes/colors/README.md). Or upload your own. Your picks apply to every browser that opens the PiKVM.
+- **Themes:** plain `.css` files of two kinds you can mix: **color themes** (colors only) and **layout themes** (any CSS, with the risky parts blocked). Blue, Carbon and the Standard layout are built in. The [community themes](themes/) are listed right in Settings → Interface, one tap to add: animated Cyberpunk and Green Screen (falling code), Win 95, Win XP, Mac 7.5 and Mac OS X, a tube amp with knobs that turn, a launch console, a BIOS and [more](themes/colors/README.md). Or upload your own, or let **Surprise me** pick one. Your picks apply to every browser that opens the PiKVM.
 - **Open by default (optional):** one switch makes your PiKVM's address open this interface instead of the classic one.
 - **Host power:** confirmations appear in the panel, and they work with touch.
 
@@ -115,7 +115,9 @@ Themes are plain `.css` files with a header comment, in two kinds. You pick one 
 }
 ```
 
-The theme lists in **Settings → Interface** also show the **[community themes](themes/)**. They come straight from this repo, so new and updated themes show up without updating anything else. Pick one to add it. If a newer version of one you have comes out, it gets an update button. Your browser (not the PiKVM) gets the list from GitHub, and only when you open one of the theme lists. Without internet you still have the themes you added before.
+The theme lists in **Settings → Interface** also show the **[community themes](themes/)**. They come straight from this repo, so new and updated themes show up without updating anything else. Pick one to add it. If a newer version of one you have comes out, it gets an update button. Your browser (not the PiKVM) gets the list from GitHub, and only when you open one of the theme lists or use **Surprise me**. Without internet you still have the themes you added before.
+
+**Surprise me** switches to a random theme. Colors and layouts that were made for each other always come together, and no look repeats until you've seen them all. It picks from the themes you have and the community ones, and adds the one it picks.
 
 To make one, use **Color template** (every color currently on screen) or **Layout template** (a commented starter) in Settings → Interface, edit it, and upload it with **Upload theme**. Files can be up to 64 KB, and a theme with the same name offers to replace the old one. Color themes in the `.json` format from 0.4 still upload.
 

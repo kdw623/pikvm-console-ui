@@ -603,6 +603,54 @@ def community_themes_offline(env):
 
 
 @test
+def surprise_me(env):
+    """The random theme: never the one that's on, all of them before any repeats, and pairs stay together"""
+    index = json.loads((REPO / "themes/index.json").read_text(encoding="utf-8"))
+    pairs = {t["id"]: t.get("pair") for t in index["colors"]}
+    eq(pairs["hot-dog-stand"], "win-95", "Hot Dog Stand's layout")
+    p = Page(env)
+    p.settings("interface")
+    # Notes every combination that gets on the screen, however short
+    p.js("""(() => { const d = document.documentElement.dataset; window.looks = [];
+        new MutationObserver(() => looks.push((d.customTheme || d.theme) + '/' + (d.layoutTheme || 'standard'))).observe(document.documentElement, {attributes: true}); })()""")
+    look = lambda: p.js("(() => { const d = document.documentElement.dataset; return [d.customTheme || d.theme, d.layoutTheme || 'standard']; })()")
+    seen = [tuple(look())]
+    solo = [t["id"] for t in index["layouts"] if not t.get("pair")]
+    count = sum(1 if pair else 1 + len(solo) for pair in [*pairs.values(), None, None])
+    for _ in range(count - 1):
+        p.click("#ui-theme-surprise", 100)
+        p.pg.wait_for_selector("#ui-theme-surprise[aria-busy=false]")
+        p.pg.wait_for_timeout(100)
+        seen.append(tuple(look()))
+        assert not p.visible("#ui-theme-error"), p.text("#ui-theme-error")
+    eq(len(set(seen)), count, "different looks before the first repeat")
+    for colors, layout in seen:
+        assert layout == pairs[colors] if pairs.get(colors) else layout in ("standard", *solo), f"{colors} came with {layout}"
+    eq(set(p.js("looks")) - {"/".join(look) for look in seen}, set(), "mismatched on the way from one to the next")
+    state = json.loads(env.themes("GET", "/state")[1])["result"]
+    eq((state["active"], state["active_layout"]), seen[-1], "saved on the PiKVM")
+    p.click("#ui-theme-surprise", 1000)
+    assert tuple(look()) != seen[-1], "the same one twice in a row"
+    return p
+
+
+@test
+def surprise_me_offline(env):
+    """Without GitHub it picks from what's here, and a layout whose colors aren't here never shows up"""
+    for path in ("colors/moss.css", "colors/cyberpunk.css", "layouts/cyberpunk-layout.css", "layouts/retro-win-95-layout.css"):
+        eq(env.themes("POST", "/upload", (REPO / "themes" / path).read_bytes(), {"content-type": "text/css", "x-ui-themes": "1"})[0], 200, path)
+    p = Page(env)
+    p.community = None
+    p.settings("interface")
+    seen = {"blue/standard"}
+    for _ in range(3):
+        p.click("#ui-theme-surprise", 600)
+        seen.add(p.js("(() => { const d = document.documentElement.dataset; return (d.customTheme || d.theme) + '/' + (d.layoutTheme || 'standard'); })()"))
+    eq(seen, {"blue/standard", "carbon/standard", "moss/standard", "cyberpunk/cyberpunk"})
+    assert not p.visible("#ui-theme-error"), p.text("#ui-theme-error")
+
+
+@test
 def light_and_retro_themes(env):
     """Every community color + layout pair: nothing sticks out, on a computer and on a phone, and hover text stays readable"""
     problems = {}
