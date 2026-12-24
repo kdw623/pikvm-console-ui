@@ -391,6 +391,51 @@ def mac_mode_is_shared(env):
     return p
 
 
+EXIT_BUTTON = """(() => { const el = document.querySelector("#ui-fs-exit"); const r = el.getBoundingClientRect();
+    const hit = document.elementFromPoint(innerWidth / 2, 32);
+    return {shown: r.width > 0 && getComputedStyle(el).opacity === "1", blocks: Boolean(hit && hit.closest("#ui-fs-exit"))}; })()"""
+
+
+@test
+def full_screen_is_clear(env):
+    """With a mouse the browser has its own way out, so nothing may cover the remote screen"""
+    p = Page(env)
+    p.click("#tb-fullscreen", 600)
+    assert p.js("Boolean(document.fullscreenElement)"), "not in full screen"
+    eq(p.js(EXIT_BUTTON), {"shown": False, "blocks": False}, "at the start")
+    for (x, y) in ((400, 400), (700, 32), (700, 1)):
+        p.pg.mouse.move(x, y)
+        p.pg.wait_for_timeout(400)
+        eq(p.js(EXIT_BUTTON), {"shown": False, "blocks": False}, f"mouse at {x}, {y}")
+    return p
+
+
+@test
+def full_screen_exit_by_touch(env):
+    p = Page(env, phone=True)
+    p.js("document.querySelector('#tb-fullscreen').click()")
+    p.pg.wait_for_timeout(600)
+    if not p.js("Boolean(document.fullscreenElement)"):  # Needs a real tap
+        p.pg.evaluate("document.body.addEventListener('click', () => document.querySelector('#tb-fullscreen').click(), {once: true, capture: true})")
+        p.pg.touchscreen.tap(195, 300)
+        p.pg.wait_for_timeout(600)
+    assert p.js("Boolean(document.fullscreenElement)"), "not in full screen"
+    eq(p.js(EXIT_BUTTON), {"shown": True, "blocks": True}, "at the start")
+    over = p.js("[[60, 28], [300, 296], [100, innerHeight - 20]].filter(([x, y]) => !document.elementFromPoint(x, y).closest('#stream-window')).length")
+    eq(over, 0, "bars on top of the picture")
+    p.pg.wait_for_timeout(3400)
+    eq(p.js(EXIT_BUTTON), {"shown": False, "blocks": False}, "after a moment")
+    p.pg.touchscreen.tap(60, 400)
+    p.pg.wait_for_timeout(400)
+    eq(p.js(EXIT_BUTTON), {"shown": False, "blocks": False}, "after a tap in the middle")
+    p.pg.touchscreen.tap(60, 20)
+    p.pg.wait_for_timeout(400)
+    eq(p.js(EXIT_BUTTON), {"shown": True, "blocks": True}, "after a tap at the top")
+    p.tap("#ui-fs-exit", 500)
+    assert not p.js("Boolean(document.fullscreenElement)"), "still in full screen"
+    return p
+
+
 @test
 def onscreen_keyboard_close_button(env):
     p = Page(env)
