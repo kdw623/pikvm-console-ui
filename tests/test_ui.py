@@ -372,6 +372,8 @@ def windows_shortcuts(env):
     p = Page(env)
     eq(p.sent(lambda: p.click(".cad.os-win")), ["ControlLeft+", "AltLeft+", "Delete+", "Delete-", "AltLeft-", "ControlLeft-"])
     eq(p.sent(lambda: p.click(".sc.os-win[data-keyboard-shortcut='MetaLeft KeyL']")), ["MetaLeft+", "KeyL+", "KeyL-", "MetaLeft-"])
+    eq(p.sent(lambda: p.click(".sc.os-win[data-keyboard-shortcut='MetaLeft ShiftLeft KeyS']")),
+       ["MetaLeft+", "ShiftLeft+", "KeyS+", "KeyS-", "ShiftLeft-", "MetaLeft-"])
     return p
 
 
@@ -380,6 +382,9 @@ def mac_mode_is_shared(env):
     p = Page(env)
     p.click("label[for=ui-host-os-mac]", 500)
     eq(p.sent(lambda: p.click(".cad.os-mac")), ["MetaLeft+", "AltLeft+", "Escape+", "Escape-", "AltLeft-", "MetaLeft-"])
+    eq(p.sent(lambda: p.click(".sc.os-mac[data-keyboard-shortcut='ControlLeft ShiftLeft MetaLeft Digit4']")),
+       ["ControlLeft+", "ShiftLeft+", "MetaLeft+", "Digit4+", "Digit4-", "MetaLeft-", "ShiftLeft-", "ControlLeft-"])
+    eq(p.spill(".pbody"), [], "sticking out of the panel")
     p.ctx.close()
     p = Page(env)  # Another browser
     eq(p.js("document.documentElement.dataset.hostOs"), "mac")
